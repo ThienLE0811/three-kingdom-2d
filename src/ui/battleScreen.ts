@@ -119,9 +119,9 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     }
     if (index === 0 && mode === 'story' && !over) {
       const [m1, m2] = starters.filter((d) => d.role === 'melee');
-      const archer = starters.find((d) => d.role === 'ranged')!;
+      const archer = starters.find((d) => d.role === 'ranged');
       if (!battle.units.some((u) => u.def.role === 'melee')) return `Bấm thẻ ${m1.name} hoặc ${m2.name} rồi đặt lên đường để chặn giặc.`;
-      if (!battle.units.some((u) => u.def.role === 'ranged')) return `Giờ đặt ${archer.name} hoặc Cung thủ ngoài đường, gần khúc cua.`;
+      if (!battle.units.some((u) => u.def.role === 'ranged')) return `Giờ đặt ${archer ? `${archer.name} hoặc ` : ''}Cung thủ ngoài đường, gần khúc cua.`;
       if (battle.wave === 0) return 'Đội hình đã sẵn sàng. Bấm "Bắt đầu" để khai chiến.';
       if (battle.wave <= 2 && !battle.units.some((u) => u.level > 1)) return 'Bấm vào tướng trên bản đồ để nâng cấp.';
       if (battle.wave <= 3 && battle.units.some((u) => u.def.skill && u.skillCd <= 0)) return battle.autoSkill ? 'Thẻ tướng sáng là chiêu đã đầy: có địch trong tầm thì tướng tự tung.' : 'Thẻ tướng đang sáng: bấm vào thẻ để tung tuyệt kỹ.';
