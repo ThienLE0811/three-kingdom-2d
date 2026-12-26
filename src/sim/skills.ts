@@ -346,13 +346,21 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   },
 
   tuanuc(b, u) {
-    if (!b.units.some((o) => o.down <= 0 && (o.hp < o.maxHp || o.stun > 0))) return false;
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => c.hp - a.hp).slice(0, 8);
+    if (!hit.length) return false;
+    // Từng cặp một xô vào nhau; lẻ người thì tên cuối ăn đòn của tên đầu.
+    for (let i = 0; i < hit.length; i += 2) {
+      const e = hit[i], foe = hit[i + 1] ?? hit[0];
+      b.events.push({ k: 'bolt', pts: [[e.x, e.y - 0.3], [foe.x, foe.y - 0.3]], color: '#a5f0c0' });
+    }
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.2, { magic: true });
+      b.slowEnemy(e, e.def.boss ? 0.2 : 0.4, 4);
+    }
     b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#a5f0c0' });
     for (const o of b.units) {
-      b.healUnit(o, o.maxHp * 0.45);
+      b.healUnit(o, o.maxHp * 0.25);
       o.stun = 0;
-      o.guard = 0.3;
-      o.guardUntil = b.time + 6;
     }
     return true;
   },

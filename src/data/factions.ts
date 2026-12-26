@@ -37,7 +37,7 @@ export const FACTIONS: Faction[] = [
     id: 'nguy', name: 'Ngụy', lord: 'taothao', escorts: ['hahaudon', 'huachu'], color: '#2f5f9e', dark: '#17305a',
     style: 'Tuyến đầu lì đòn. Tuyến sau làm chậm, đóng băng và khiến địch chịu thêm sát thương.',
     starters: ['daobinh', 'cungthu', 'hahaudon', 'dienvi', 'hahauuyen', 'taothao'],
-    line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'truongcap', 'taophi', 'tuhoang', 'taonhan', 'tuanuc', 'chanco', 'giahu', 'nhactien', 'vucam', 'bangduc', 'dangngai', 'chunghoi'],
+    line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'tuanuc', 'truongcap', 'taophi', 'tuhoang', 'taonhan', 'chanco', 'giahu', 'nhactien', 'vucam', 'bangduc', 'dangngai', 'chunghoi'],
     chapters: NGUY_CHAPTERS,
     acts: ['Phụng thiên tử', 'Bình định phương bắc', 'Giữ ba mặt trận', 'Cơ nghiệp Đại Ngụy', 'Thiên hạ một nhà'],
     endlessBosses: [
