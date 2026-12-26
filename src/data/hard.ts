@@ -14,11 +14,11 @@ export const squadSize = (hard: boolean): number => (hard ? HARD_SQUAD : SQUAD_S
  */
 const POWER: Record<string, number> = {
   // Ngụy
-  duyenchau: 1.1, dinhdao: 1.12, huado: 1.19, uyenthanh: 1.71, thoxuan: 1.68,
-  haphi: 1.36, quando: 1.42, nghiepthanh: 1.31, bachlang: 1.31, gianglang: 1.42,
-  dongquan: 1.82, nhutunguy: 1.43, duongbinh: 1.19, hopphi: 1.21, phannguy: 1.15,
-  tranthuong: 1.2, vinam: 1.1, lieudong: 1.66, tanthanh: 1.21, doancoc: 1.23,
-  hoainam: 1.13, duongan: 1.23, mientruc: 1.31, thiettoa: 1.1, kiennghiep: 1.1,
+  duyenchau: 1.1, dinhdao: 1.1, huado: 1.1, uyenthanh: 1.55, thoxuan: 1.5,
+  haphi: 1.13, quando: 1.18, nghiepthanh: 1.1, bachlang: 1.2, gianglang: 1.18,
+  dongquan: 1.52, nhutunguy: 1.36, duongbinh: 1.16, hopphi: 1.21, phannguy: 1.1,
+  tranthuong: 1.17, vinam: 1.16, lieudong: 1.38, tanthanh: 1.1, doancoc: 1.18,
+  hoainam: 1.1, duongan: 1.12, mientruc: 1.1, thiettoa: 1.22, kiennghiep: 1.1,
   // Thục
   khanvang: 1.9, holao: 1.83, bachai: 1.57, tieubai: 1.42, cothanh: 1.6,
   bacvong: 1.58, tanda: 1.58, truongban: 1.58, xichbich: 1.58, linhlang: 1.42,
