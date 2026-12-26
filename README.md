@@ -1,0 +1,66 @@
+# Tam Quốc Thủ Thành
+
+Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 20 trận chia làm 4 hồi, đội hình và liên kết riêng. Bản đồ nào đã thắng thì mở thêm chế độ vô tận.
+
+```bash
+npm install
+npm run dev      # chạy thử, tự nạp lại khi sửa mã
+npm test         # luật chơi, dữ liệu và độ khó
+npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng được
+```
+
+## Sửa nội dung ở đâu
+
+| Muốn sửa | Tệp |
+| --- | --- |
+| Phe: tướng khởi đầu, màu cờ, tên các hồi, thứ tự trùm vô tận | `src/data/factions.ts` |
+| Số tướng mang vào trận, liên kết gợi ý, bước chọn đội hình | `src/data/squad.ts`, `src/ui/squadDialog.ts` |
+| Tướng Thục, lính, liên kết của cả ba phe | `src/data/units.ts` |
+| Tướng và lính tinh nhuệ của Ngụy, Ngô | `src/data/units-nguy.ts`, `src/data/units-ngo.ts` |
+| Ngoại hình người vừa là tướng nhà vừa là địch | `src/data/looks.ts` |
+| Lính địch, chủ tướng địch và chiêu của họ | `src/data/enemies.ts`, `src/data/commanders.ts` |
+| Bản đồ, đường đi, đợt quân, lời thoại, tướng mở khóa | `src/data/chapters-nguy.ts`, `chapters-thuc.ts`, `chapters-ngo.ts` |
+| Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
+| Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
+| Luật giao tranh | `src/sim/battle.ts` |
+| Mô hình 3D: mũ, râu, giáp, vũ khí, ngựa, tư thế | `src/render/model.ts` |
+| Mặt đất 3D: cỏ, sông, đường, cầu | `src/render/ground.ts` |
+| Thành trì, cây, núi 3D | `src/render/scenery.ts` |
+| Khối cơ bản và chất liệu dùng chung | `src/render/clay.ts` |
+| Mắt và hóa trang trên mặt | `src/render/face.ts` |
+| Ánh sáng và viền mực của nhân vật | `src/render/studio.ts` |
+| Kho ảnh nhân vật cho trận đánh, chân dung | `src/render/figures.ts` (`flat.ts` là nét vẽ phẳng dự phòng khi máy không có WebGL) |
+| Chuẩn bị hình của trận từng chút lúc còn ở bản đồ | `src/ui/prepare.ts`, `src/render/ahead.ts` |
+| Bảng xếp hạng | `src/cloud/board.ts`, `src/cloud/rank.ts`, `src/ui/boardDialog.ts` |
+| Lưu tiến độ theo tài khoản, mã tiến độ | `src/cloud/progress.ts`, `src/cloud/code.ts`, `src/ui/progressDialog.ts` |
+
+`src/sim` không phụ thuộc trình duyệt nên chạy được trong test. `tests/bot.ts` là một bot tự chơi: mỗi chương, bot phải thắng từ 2 sao trở lên, còn không đặt tướng nào thì phải thua. Sau khi chỉnh số, chạy `npm test` để biết chương nào đã thành quá khó hay quá dễ.
+
+Nhân vật là mô hình 3D dựng bằng three.js từ `look` của từng tướng, không có tệp mô hình hay ảnh nào. Mỗi tư thế được chụp thành ảnh một lần rồi dán vào trận, nên trận đông quân vẫn nhẹ.
+
+## Thêm một tướng
+
+1. Thêm một mục vào tệp tướng của phe đó (`src/data/units*.ts`).
+2. Thêm hàm cùng `id` trong `SKILLS` (`src/sim/skills.ts`).
+3. Đưa `id` vào `unlocks` của một chương, hoặc vào `starters` của phe trong `factions.ts`.
+4. Thêm `id` vào `line` của phe: thứ tự xếp đội hình giúp người chơi, cũng là thứ tự bot dùng khi đo độ khó.
+
+Mã chương là khóa lưu tiến độ của người chơi, nên đừng đổi `id` của chương đã phát hành.
+
+Mỗi hồi gồm 5 trận liên tiếp (`ACT_SIZE`), nên số trận của một phe phải bằng số tên trong `acts` nhân 5. Trận mới có thể chen vào giữa: người đã thắng trận sau đó vẫn giữ được chỗ đang chơi.
+
+Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ.
+
+## Lưu tiến độ và bảng xếp hạng
+
+Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngoài ra:
+
+- **Mã tiến độ** chạy ở mọi nơi, không cần máy chủ. Mã là bản chụp lúc lấy, chơi thêm thì phải lấy mã mới.
+- **Lưu theo tài khoản và bảng xếp hạng** dùng kho dữ liệu của trang trên claude.ai (`window.claude`), nên chỉ có trên bản đó. Ở `npm run dev` hay hosting khác, game tự ẩn hai phần này.
+
+| Tài liệu | Nội dung | Quyền |
+| --- | --- | --- |
+| `data/users/<id>/progress` | `{ stars, best, faction }` | chỉ chính người đó đọc và ghi |
+| `endless/<id>` | `{ best }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
+
+Khi hai nơi lệch nhau, game luôn giữ mốc cao hơn. Điểm do trình duyệt của người chơi gửi lên nên có thể bị làm giả; chủ trang xóa tài liệu `endless/<id>` để gỡ.

@@ -1,0 +1,140 @@
+import type { Faction, FactionId } from './data/factions';
+import { SQUAD_SIZE, fitSquad, generalsIn } from './data/squad';
+import { UNIT_BY_ID } from './data/units';
+
+const KEY = 'tam-quoc-thu-thanh';
+
+export interface Progress {
+  stars: Record<string, number>;
+  /** Kỷ lục vô tận: số đợt dọn sạch trên từng bản đồ. */
+  best: Record<string, number>;
+  /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
+  faction?: FactionId;
+  /** Đội hình người chơi đã chọn cho từng phe. */
+  squads?: Partial<Record<FactionId, string[]>>;
+}
+
+interface SaveData extends Progress {
+  muted: boolean;
+  /** Người chơi muốn tự bấm tung chiêu. Mặc định tướng tự tung khi nạp đầy. */
+  manual: boolean;
+  /** Những tướng người chơi đã thấy ở bước chọn đội hình. */
+  known?: string[];
+  /** Tài khoản mà bản lưu này thuộc về; bỏ trống khi chưa từng kết nối. */
+  account?: string;
+}
+
+function read(key: string): Partial<SaveData> {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? '{}') ?? {};
+  } catch {
+    return {}; // Trình duyệt chặn lưu trữ: vẫn chơi được, chỉ không nhớ tiến độ.
+  }
+}
+
+function write(key: string, data: SaveData): void {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+  } catch { /* xem read() */ }
+}
+
+export const save: SaveData = { stars: {}, best: {}, muted: false, manual: false, ...read(KEY) };
+
+export const persist = () => write(KEY, save);
+
+// ---------- Báo cho nơi khác khi tiến độ đổi ----------
+type Listener = (loaded: boolean) => void;
+const listeners = new Set<Listener>();
+/** `loaded` là true khi tiến độ được nạp từ tài khoản hoặc từ mã, false khi vừa chơi mà có. */
+export function onProgress(fn: Listener): void { listeners.add(fn); }
+
+function changed(loaded: boolean): void {
+  persist();
+  listeners.forEach((fn) => fn(loaded));
+}
+
+function raise(to: Record<string, number>, id: string, n: number): boolean {
+  if (n <= (to[id] ?? 0)) return false;
+  to[id] = n;
+  return true;
+}
+
+export function recordWin(id: string, stars: number): void {
+  if (raise(save.stars, id, stars)) changed(false);
+}
+
+export function recordEndless(id: string, cleared: number): void {
+  if (raise(save.best, id, cleared)) changed(false);
+}
+
+/** Gộp tiến độ từ nơi khác, luôn giữ mốc cao hơn. Trả về số mốc được nâng lên. */
+export function mergeProgress(from: Progress): number {
+  let raised = 0;
+  for (const [id, n] of Object.entries(from.stars)) if (raise(save.stars, id, n)) raised++;
+  for (const [id, n] of Object.entries(from.best)) if (raise(save.best, id, n)) raised++;
+  const adopt = !save.faction && from.faction;
+  if (adopt) save.faction = from.faction;
+  let joined = false;
+  for (const [f, squad] of Object.entries(from.squads ?? {}) as [FactionId, string[]][]) {
+    if (save.squads?.[f]) continue;
+    save.squads = { ...save.squads, [f]: squad };
+    joined = true;
+  }
+  if (raised || adopt || joined) changed(true);
+  return raised;
+}
+
+/**
+ * Gắn bản lưu trên máy với một tài khoản. Nếu máy đang giữ tiến độ của tài khoản khác thì cất riêng ra,
+ * để hai người dùng chung máy không lẫn điểm của nhau.
+ */
+export function useAccount(id: string): void {
+  if (save.account === id) return;
+  if (!save.account) {
+    save.account = id;
+    persist();
+    return;
+  }
+  write(`${KEY}:${save.account}`, save);
+  const own = read(`${KEY}:${id}`);
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, faction: own.faction, squads: own.squads, known: own.known, account: id });
+  changed(true);
+}
+
+/**
+ * Vị trí trận xa nhất đang mở: ngay sau trận xa nhất đã thắng.
+ * Không đòi thắng liền mạch, vì trận mới có thể được chen vào giữa những trận người chơi đã qua.
+ */
+export function reachedIndex({ chapters }: Faction): number {
+  return Math.min(chapters.reduce((next, c, i) => (save.stars[c.id] ? i + 1 : next), 0), chapters.length - 1);
+}
+
+export function ownedUnits(f: Faction): string[] {
+  return [...f.starters, ...f.chapters.filter((c) => save.stars[c.id]).flatMap((c) => c.unlocks)];
+}
+
+// ---------- Đội hình ----------
+export const squadOf = (f: Faction): string[] => fitSquad(f, ownedUnits(f), save.squads?.[f.id]);
+
+/** Những thẻ có trong trận: lính và các tướng trong đội hình. */
+export function fieldedUnits(f: Faction): string[] {
+  const squad = squadOf(f);
+  return ownedUnits(f).filter((id) => UNIT_BY_ID[id].soldier || squad.includes(id));
+}
+
+export function setSquad(f: Faction, ids: string[]): void {
+  save.squads = { ...save.squads, [f.id]: ids };
+  persist();
+}
+
+/** Tướng mới tự vào đội khi đội người chơi đã chọn còn chỗ. */
+export function enlist(f: Faction, ids: string[]): void {
+  const squad = save.squads?.[f.id];
+  if (!squad) return;
+  setSquad(f, [...new Set([...squad, ...generalsIn(ids)])].slice(0, Math.max(SQUAD_SIZE, squad.length)));
+}
+
+export function markKnown(ids: string[]): void {
+  save.known = [...new Set([...(save.known ?? []), ...ids])];
+  persist();
+}

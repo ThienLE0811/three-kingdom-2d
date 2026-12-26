@@ -1,0 +1,82 @@
+import { NGO_CHAPTERS } from './chapters-ngo';
+import { NGUY_CHAPTERS } from './chapters-nguy';
+import { THUC_CHAPTERS } from './chapters-thuc';
+import type { Chapter, Look } from './types';
+import { BONDS, UNIT_BY_ID, type Bond } from './units';
+
+export type FactionId = 'nguy' | 'thuc' | 'ngo';
+
+export interface Faction {
+  id: FactionId;
+  name: string;
+  lord: string;
+  /** Hai người đứng hai bên chúa công trên lá cờ chọn phe. */
+  escorts: [string, string];
+  style: string;
+  color: string;
+  /** Màu tối cùng tông, làm nền. */
+  dark: string;
+  starters: string[];
+  /** Thứ tự ưu tiên khi xếp đội hình giúp người chơi. Gồm đủ mọi tướng của phe. */
+  line: string[];
+  chapters: Chapter[];
+  /** Tên các hồi. Mỗi hồi gồm ACT_SIZE trận liên tiếp trong `chapters`. */
+  acts: string[];
+  /** Thứ tự chủ tướng địch ở chế độ vô tận, từ dễ đến khó. */
+  endlessBosses: string[];
+}
+
+/** Số trận trong một hồi, cũng là số cờ hiện cùng lúc trên bản đồ chiến dịch. */
+export const ACT_SIZE = 5;
+
+export const FACTIONS: Faction[] = [
+  {
+    id: 'nguy', name: 'Ngụy', lord: 'taothao', escorts: ['hahaudon', 'huachu'], color: '#2f5f9e', dark: '#17305a',
+    style: 'Tuyến đầu lì đòn. Tuyến sau làm chậm, đóng băng và khiến địch chịu thêm sát thương.',
+    starters: ['daobinh', 'cungthu', 'hahaudon', 'dienvi', 'hahauuyen', 'taothao'],
+    line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'truongcap', 'taophi', 'tuanuc', 'chanco', 'giahu', 'bangduc', 'dangngai'],
+    chapters: NGUY_CHAPTERS,
+    acts: ['Phụng thiên tử', 'Bình định phương bắc', 'Giữ ba mặt trận', 'Cơ nghiệp Đại Ngụy'],
+    endlessBosses: ['caothuan', 'truongtu', 'nhanluong', 'vansu', 'camninh', 'lubu', 'masieu', 'vienthieu', 'tonquyen'],
+  },
+  {
+    id: 'thuc', name: 'Thục', lord: 'luubi', escorts: ['quanvu', 'truongphi'], color: '#2f7d57', dark: '#143f30',
+    style: 'Ngũ Hổ tướng dồn sát thương cực mạnh, đứng gần Lưu Bị lại càng mạnh. Dễ làm quen nhất.',
+    starters: ['daobinh', 'cungthu', 'quanvu', 'truongphi', 'congtontoan', 'luubi'],
+    line: ['congtontoan', 'quanvu', 'truongphi', 'luubi', 'giacatluong', 'chudu', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'hoada', 'dieuthuyen', 'bangthong', 'nguydien', 'khuongduy'],
+    chapters: THUC_CHAPTERS,
+    acts: ['Kết nghĩa vườn đào', 'Ba lần đến lều cỏ', 'Dựng nghiệp Tây Thục', 'Nối chí Khổng Minh'],
+    endlessBosses: ['truonggiac', 'hoahung', 'huachu', 'truongcap', 'lubu', 'hahauuyen', 'taothao', 'tumay'],
+  },
+  {
+    id: 'ngo', name: 'Ngô', lord: 'tonquyen', escorts: ['chudu', 'tonthuonghuong'], color: '#b5301f', dark: '#5a1a14',
+    style: 'Đốt cháy cả đoàn quân, kiếm thêm quân lương, và có những tướng càng đánh lâu càng mạnh.',
+    starters: ['daobinh', 'cungthu', 'tonkien', 'hoangcai', 'handuong', 'tonsach'],
+    line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'hoada', 'tonquyen', 'tieukieu', 'chuthai', 'tuthinh'],
+    chapters: NGO_CHAPTERS,
+    acts: ['Tiểu Bá Vương', 'Lửa trên Trường Giang', 'Đòi lại Kinh Châu', 'Ngôi báu Giang Đông'],
+    endlessBosses: ['hoahung', 'thaisutu', 'thaimao', 'hoangto', 'quanhung', 'truongbao', 'taothao', 'quanvu', 'luubi'],
+  },
+];
+
+export const FACTION_BY_ID = Object.fromEntries(FACTIONS.map((f) => [f.id, f])) as Record<FactionId, Faction>;
+
+export function factionOf(chapter: Chapter): Faction {
+  return FACTIONS.find((f) => f.chapters.includes(chapter))!;
+}
+
+export function rosterOf(f: Faction): string[] {
+  return [...f.starters, ...f.chapters.flatMap((c) => c.unlocks)];
+}
+
+export function bondsOf(f: Faction): Bond[] {
+  const all = rosterOf(f);
+  return BONDS.filter((b) => b.members.every((m) => all.includes(m)));
+}
+
+/** Lính thường mặc màu của phe; danh tướng giữ nguyên trang phục. */
+export function lookIn(f: Faction, unitId: string): Look {
+  const def = UNIT_BY_ID[unitId];
+  return def.soldier ? (uniforms[f.id + unitId] ??= { ...def.look, robe: f.color }) : def.look;
+}
+const uniforms: Record<string, Look> = {};

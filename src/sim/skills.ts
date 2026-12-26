@@ -1,0 +1,465 @@
+import { DRIVE_MAX, type Battle, type Enemy, type Unit } from './battle';
+
+/** Kẻ địch đứng giữa đám đông nhất; chủ tướng tính bằng bốn tên. */
+function crowd(b: Battle, r: number): Enemy | null {
+  let best: Enemy | null = null;
+  let most = 0;
+  for (const e of b.enemies) {
+    const n = b.near(e.x, e.y, r).reduce((s, o) => s + (o.def.boss ? 4 : 1), 0);
+    if (n > most) {
+      most = n;
+      best = e;
+    }
+  }
+  return best;
+}
+
+/** Mỗi hàm trả về false nếu không có mục tiêu, khi đó tuyệt kỹ không bị tiêu. */
+export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
+  quanvu(b, u) {
+    const hit = b.near(u.x, u.y, 2.2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.2, color: '#7fe0b0' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 3.5);
+    return true;
+  },
+
+  truongphi(b, u) {
+    const hit = b.near(u.x, u.y, 2.5);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.5, color: '#f2ead8' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 1.2);
+      e.stun = Math.max(e.stun, e.def.boss ? 1.5 : 3);
+    }
+    return true;
+  },
+
+  congtontoan(b, u) {
+    if (!b.near(u.x, u.y, u.def.range).length) return false;
+    u.speedBuff = 1.5;
+    u.speedBuffUntil = b.time + 5;
+    return true;
+  },
+
+  luubi(b, u) {
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
+    for (const o of b.units) {
+      b.healUnit(o, o.maxHp * 0.35);
+      o.atkBuff = 0.25;
+      o.atkBuffUntil = b.time + 6;
+    }
+    return true;
+  },
+
+  hoada(b, u) {
+    if (!b.units.some((o) => o.down > 0 || o.hp < o.maxHp)) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#a5f0c0' });
+    for (const o of b.units) {
+      if (o.down > 0) b.revive(o, 0.6);
+      else b.healUnit(o, o.maxHp * 0.6);
+    }
+    return true;
+  },
+
+  dieuthuyen(b, u) {
+    const hit = b.near(u.x, u.y, 2.6).filter((e) => !e.def.boss);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.6, color: '#f7a8c8' });
+    for (const e of hit) e.charm = 4;
+    return true;
+  },
+
+  trieuvan(b, u) {
+    const hit = b.near(u.x, u.y, 2.6);
+    if (!hit.length) return false;
+    u.invulnUntil = b.time + 4;
+    for (let i = 0; i < 7; i++) {
+      const alive = hit.filter((e) => !e.dead);
+      if (!alive.length) break;
+      const e = alive[i % alive.length];
+      b.events.push({ k: 'bolt', pts: [[u.x, u.y - 0.4], [e.x, e.y - 0.3]], color: '#ffffff' });
+      b.hurtEnemy(e, b.attackOf(u) * 1.6);
+    }
+    return true;
+  },
+
+  giacatluong(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#bfe8ff' });
+    for (const e of [...b.enemies]) {
+      b.hurtEnemy(e, b.attackOf(u) * 1.8, { magic: true });
+      b.slowEnemy(e, e.def.boss ? 0.35 : 0.6, 5);
+    }
+    return true;
+  },
+
+  chudu(b, u) {
+    const best = crowd(b, 1.7);
+    if (!best) return false;
+    const { x, y } = best;
+    b.events.push({ k: 'fire', x, y, r: 1.7 });
+    for (const e of b.near(x, y, 1.7)) {
+      b.hurtEnemy(e, b.attackOf(u) * 3, { magic: true });
+      b.burnEnemy(e, b.attackOf(u) * 0.8, 5);
+    }
+    return true;
+  },
+
+  hoangtrung(b, u) {
+    const target = b.enemies.filter((e) => !e.dead).sort((a, c) => c.hp - a.hp)[0];
+    if (!target) return false;
+    u.facing = target.x > u.x ? 1 : -1;
+    b.shoot('bigArrow', u, target, 0, () => b.hurtEnemy(target, b.attackOf(u) * 8, { pierce: true, crit: true }));
+    return true;
+  },
+
+  tonthuonghuong(b, u) {
+    const hit = b.near(u.x, u.y, 3.5);
+    if (!hit.length) return false;
+    for (const e of hit) b.shoot('arrow', u, e, 0.1, () => b.hurtEnemy(e, b.attackOf(u) * 2.8));
+    return true;
+  },
+
+  masieu(b, u) {
+    const hit = b.near(u.x, u.y, 2.4);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.4, color: '#ffc27a' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 3, { pierce: true });
+      if (!e.dead && !e.def.unblockable) {
+        e.blocker = null;
+        b.moveEnemy(e, e.def.boss ? -0.7 : -1.5);
+      }
+    }
+    return true;
+  },
+
+  bangthong(b, u) {
+    const best = crowd(b, 2.2);
+    if (!best) return false;
+    const linked = b.near(best.x, best.y, 2.2).sort((a, c) => c.hp - a.hp).slice(0, 6);
+    b.events.push({ k: 'bolt', pts: [[u.x, u.y - 0.7], ...linked.map((e) => [e.x, e.y - 0.3] as [number, number])], color: '#ffc27a' });
+    // Đánh trước rồi mới xích, để nhát này không lan qua lại.
+    for (const e of linked) b.hurtEnemy(e, b.attackOf(u) * 1.6, { magic: true });
+    for (const e of linked) e.linkUntil = b.time + 8;
+    return true;
+  },
+
+  nguydien(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => a.lane.len - a.d - (c.lane.len - c.d)).slice(0, 5);
+    if (!hit.length) return false;
+    for (const e of hit) {
+      b.events.push({ k: 'swing', x: e.x, y: e.y, tx: e.x - 1, ty: e.y, r: 0.9, wide: true });
+      b.strike(u, e, b.attackOf(u) * 2.6);
+    }
+    return true;
+  },
+
+  khuongduy(b, u) {
+    const hit = b.near(u.x, u.y, 2.4);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.4, color: '#7fe0b0' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 2.6, { pierce: true });
+    u.drive = Math.min(DRIVE_MAX, u.drive + 1);
+    return true;
+  },
+
+  // ---------- Ngụy ----------
+
+  taothao(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#9fc4ff' });
+    for (const o of b.units) {
+      if (o !== u && o.def.id !== 'taothao') o.skillCd = Math.max(0, o.skillCd - 8);
+      b.healUnit(o, o.maxHp * 0.15);
+    }
+    return true;
+  },
+
+  hahaudon(b, u) {
+    if (!b.near(u.x, u.y, 1.6).length) return false;
+    b.healUnit(u, u.maxHp * 0.45);
+    u.atkBuff = 1;
+    u.atkBuffUntil = b.time + 6;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 1.4, color: '#ff8a5c' });
+    return true;
+  },
+
+  dienvi(b, u) {
+    if (!b.near(u.x, u.y, 2).length) return false;
+    u.invulnUntil = b.time + 6;
+    u.extraBlock = 4;
+    u.extraBlockUntil = b.time + 6;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 1.6, color: '#ffffff' });
+    return true;
+  },
+
+  hahauuyen(b, u) {
+    const hit = b.near(u.x, u.y, u.def.range);
+    if (!hit.length) return false;
+    const dmg = b.attackOf(u) * 1.3;
+    for (let i = 0; i < 10; i++) {
+      const e = hit[i % hit.length];
+      b.shoot('arrow', u, e, i * 0.05, () => b.hurtEnemy(e, dmg));
+    }
+    return true;
+  },
+
+  tuanuc(b, u) {
+    if (!b.units.some((o) => o.down <= 0 && (o.hp < o.maxHp || o.stun > 0))) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#a5f0c0' });
+    for (const o of b.units) {
+      b.healUnit(o, o.maxHp * 0.45);
+      o.stun = 0;
+      o.guard = 0.3;
+      o.guardUntil = b.time + 6;
+    }
+    return true;
+  },
+
+  huachu(b, u) {
+    const hit = b.near(u.x, u.y, 1.8);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 1.8, color: '#ffc27a' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.8);
+      b.stunEnemy(e, 2);
+    }
+    return true;
+  },
+
+  quachgia(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#c9b8f0' });
+    for (const e of b.enemies) {
+      e.weak = 0.3;
+      e.weakUntil = b.time + 6;
+      b.slowEnemy(e, e.def.boss ? 0.18 : 0.35, 6);
+    }
+    return true;
+  },
+
+  truonglieu(b, u) {
+    const hit = b.near(u.x, u.y, 2.6);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.6, color: '#9fc4ff' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.4);
+      if (!e.def.boss && !e.def.unblockable) e.charm = Math.max(e.charm, 2.5);
+    }
+    return true;
+  },
+
+  truongcap(b, u) {
+    const hit = b.near(u.x, u.y, 2.6);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.6, color: '#bfe8ff' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 3, { pierce: true });
+      b.slowEnemy(e, e.def.boss ? 0.25 : 0.5, 4);
+    }
+    return true;
+  },
+
+  chanco(b, u) {
+    const hit = b.near(u.x, u.y, 2.8);
+    if (!hit.length) return false;
+    b.events.push({ k: 'frost', x: u.x, y: u.y, r: 2.8 });
+    for (const e of hit) e.stun = Math.max(e.stun, e.def.boss ? 1 : 2.8);
+    return true;
+  },
+
+  taophi(b, u) {
+    const target = b.near(u.x, u.y, u.def.range).sort((a, c) => c.hp - a.hp)[0];
+    if (!target) return false;
+    const dmg = b.attackOf(u) * 1.7;
+    for (let i = 0; i < 7; i++) b.shoot('arrow', u, target, i * 0.07, () => b.hurtEnemy(target, dmg, { crit: true }));
+    return true;
+  },
+
+  tumay(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => c.hp - a.hp).slice(0, 5);
+    if (!hit.length) return false;
+    for (const e of hit) {
+      b.events.push({ k: 'bolt', pts: [[e.x + 0.3, e.y - 3], [e.x, e.y - 0.3]], color: '#d9c7ff' });
+      b.hurtEnemy(e, b.attackOf(u) * 3.2, { magic: true });
+      b.stunEnemy(e, 2);
+    }
+    return true;
+  },
+
+  giahu(b, u) {
+    const hit = b.near(u.x, u.y, 3);
+    if (!hit.length) return false;
+    b.events.push({ k: 'poison', x: u.x, y: u.y, r: 3 });
+    for (const e of hit) {
+      b.hurtEnemy(e, e.maxHp * (e.def.boss ? 0.03 : 0.14), { magic: true });
+      if (!e.def.boss) b.stunEnemy(e, 2);
+    }
+    return true;
+  },
+
+  bangduc(b, u) {
+    const target = b.near(u.x, u.y, 2.5).sort((a, c) => c.hp - a.hp)[0];
+    if (!target) return false;
+    b.events.push({ k: 'swing', x: target.x, y: target.y, tx: target.x + 1, ty: target.y, r: 1.2, wide: true });
+    b.hurtEnemy(target, b.attackOf(u) * 6.5, { pierce: true, crit: true });
+    if (target.dead) b.healUnit(u, u.maxHp * 0.3);
+    return true;
+  },
+
+  dangngai(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead && e.d < e.lane.len / 2);
+    if (!hit.length) return false;
+    const dmg = b.attackOf(u) * 2;
+    for (const e of hit) b.shoot('arrow', { x: e.x - 0.8, y: e.y - 2.2 }, e, 0.1, () => {
+      b.hurtEnemy(e, dmg, { pierce: true });
+      b.slowEnemy(e, e.def.boss ? 0.2 : 0.4, 4);
+    });
+    return true;
+  },
+
+  // ---------- Ngô ----------
+
+  tonkien(b, u) {
+    const hit = b.near(u.x, u.y, 2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2, color: '#ffb39c' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 3.2);
+    for (const o of b.units) {
+      if (Math.hypot(o.x - u.x, o.y - u.y) > 3) continue;
+      o.atkBuff = 0.3;
+      o.atkBuffUntil = b.time + 6;
+    }
+    return true;
+  },
+
+  hoangcai(b, u) {
+    const hit = b.near(u.x, u.y, 2.3);
+    if (!hit.length) return false;
+    u.hp *= 0.8;
+    b.events.push({ k: 'fire', x: u.x, y: u.y, r: 2.3 });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.5, { magic: true });
+      b.burnEnemy(e, b.attackOf(u) * 0.5, 5);
+    }
+    return true;
+  },
+
+  handuong(b, u) {
+    const hit = b.near(u.x, u.y, 3.2);
+    if (!hit.length) return false;
+    const atk = b.attackOf(u);
+    for (const e of hit) b.shoot('arrow', u, e, 0.1, () => {
+      b.hurtEnemy(e, atk * 1.7);
+      b.burnEnemy(e, atk * 0.7, 3);
+      b.events.push({ k: 'fire', x: e.x, y: e.y, r: 0.4 });
+    });
+    return true;
+  },
+
+  tonsach(b, u) {
+    if (!b.near(u.x, u.y, 1.6).length) return false;
+    b.healUnit(u, u.maxHp * 0.35);
+    u.speedBuff = 1;
+    u.speedBuffUntil = b.time + 6;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 1.4, color: '#ffb39c' });
+    return true;
+  },
+
+  thaisutu(b, u) {
+    const target = b.near(u.x, u.y, u.def.range).sort((a, c) => c.hp - a.hp)[0];
+    if (!target) return false;
+    const dmg = b.attackOf(u) * 5;
+    b.shoot('bigArrow', u, target, 0, () => {
+      b.hurtEnemy(target, dmg, { crit: true });
+      b.stunEnemy(target, 4);
+    });
+    return true;
+  },
+
+  camninh(b, u) {
+    const hit = b.near(u.x, u.y, 3.2);
+    if (!hit.length) return false;
+    for (let i = 0; i < 8; i++) {
+      const alive = hit.filter((e) => !e.dead);
+      if (!alive.length) break;
+      const e = alive[i % alive.length];
+      b.events.push({ k: 'swing', x: e.x, y: e.y, tx: e.x + (i % 2 ? 1 : -1), ty: e.y, r: 0.7, wide: false });
+      b.strike(u, e, b.attackOf(u) * 1.4);
+    }
+    return true;
+  },
+
+  lotuc(b, u) {
+    return b.earn(u, 45 + 12 * (u.level - 1));
+  },
+
+  lumong(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => c.hp - a.hp).slice(0, 3);
+    if (!hit.length) return false;
+    for (const e of hit) {
+      b.events.push({ k: 'swing', x: e.x, y: e.y, tx: e.x + 1, ty: e.y, r: 0.9, wide: true });
+      b.hurtEnemy(e, b.attackOf(u) * 4.2, { pierce: true, crit: true });
+    }
+    return true;
+  },
+
+  tonquyen(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
+    for (const o of b.units) {
+      o.guard = 0.6;
+      o.guardUntil = b.time + 6;
+      o.atkBuff = 0.25;
+      o.atkBuffUntil = b.time + 6;
+    }
+    return true;
+  },
+
+  lucton(b, u) {
+    if (!b.enemies.length) return false;
+    const atk = b.attackOf(u);
+    for (const e of [...b.enemies]) {
+      b.events.push({ k: 'fire', x: e.x, y: e.y, r: 0.5 });
+      b.hurtEnemy(e, atk * 1.3, { magic: true });
+      b.burnEnemy(e, atk * 0.7, 5);
+    }
+    return true;
+  },
+
+  tieukieu(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#f7a8c8' });
+    for (const o of b.units) {
+      b.healUnit(o, o.maxHp * 0.12);
+      // Đang có mức nhanh hơn thì giữ nguyên.
+      if (o.speedBuffUntil > b.time && o.speedBuff > 0.35) continue;
+      o.speedBuff = 0.35;
+      o.speedBuffUntil = b.time + 6;
+    }
+    return true;
+  },
+
+  chuthai(b, u) {
+    const n = b.near(u.x, u.y, 2).length;
+    if (!n || u.hp > u.maxHp * 0.75) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2, color: '#a5f0c0' });
+    b.healUnit(u, u.maxHp * Math.min(0.6, n * 0.15));
+    u.guard = 0.5;
+    u.guardUntil = b.time + 6;
+    return true;
+  },
+
+  tuthinh(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead && !e.def.unblockable);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#9ed4d6' });
+    for (const e of hit) {
+      if (e.def.boss) b.slowEnemy(e, 0.4, 3);
+      else e.charm = Math.max(e.charm, 2.5);
+    }
+    return true;
+  },
+};

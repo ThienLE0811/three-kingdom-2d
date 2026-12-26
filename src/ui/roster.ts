@@ -1,0 +1,63 @@
+import { bondsOf, lookIn, rosterOf, type Faction } from '../data/factions';
+import { ROLE_NAME, type UnitDef } from '../data/types';
+import { UNIT_BY_ID } from '../data/units';
+import { ENEMY_BY_ID } from '../data/enemies';
+import { enemyLook, portrait } from '../render/figures';
+import { ownedUnits } from '../save';
+import { SQUAD_SIZE } from '../data/squad';
+import { hasCloud } from '../cloud/host';
+import { h, openDialog } from './dom';
+
+export function openRoster(faction: Faction): void {
+  const owned = new Set(ownedUnits(faction));
+  const row = (u: UnitDef) => {
+    const has = owned.has(u.id);
+    const from = faction.chapters.find((c) => c.unlocks.includes(u.id));
+    const face = portrait(lookIn(faction, u.id), 92, has ? '#1f5f7d' : '#5c6b6b');
+    return h('li', { class: `hero-row${has ? '' : ' locked'}` },
+      face,
+      h('div', {},
+        h('h3', {}, u.name),
+        h('p', { class: `role ${u.role}` }, `${ROLE_NAME[u.role]}, ${u.epithet}`),
+        h('p', {}, u.desc),
+        u.skill ? h('p', {}, h('strong', {}, `${u.skill.name}. `), u.skill.desc) : h('p', {}, `Đặt được ${u.limit} đội, nâng tới cấp ${u.maxLevel}.`),
+        !has && from && h('p', { class: 'unlock-note' }, `Gia nhập sau khi thắng ${from.name}.`)));
+  };
+  const all = rosterOf(faction).map((id) => UNIT_BY_ID[id]);
+  const bonds = bondsOf(faction).map((b) => h('li', {}, h('strong', {}, `${b.name}. `), b.desc));
+  const d = openDialog('sheet', 'Danh tướng', [
+    h('header', {}, h('h2', {}, `Danh tướng nhà ${faction.name}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
+    h('ul', { class: 'hero-list' }, ...all.filter((u) => !u.soldier).map(row)),
+    h('h2', {}, 'Quân lính'),
+    h('ul', { class: 'hero-list' }, ...all.filter((u) => u.soldier).map(row)),
+    h('h2', {}, 'Liên kết'),
+    h('ul', { class: 'plain-list' }, ...bonds),
+  ]);
+}
+
+export function openGuide(faction: Faction): void {
+  const { army } = faction.chapters[0];
+  const foes = ['linh', 'ky', 'thuan', 'cung', 'phap', 'trongtran', 'camtu', 'thichkhach', 'trongky'].map((id) => {
+    const e = ENEMY_BY_ID[id];
+    return h('li', { class: 'foe-row' }, portrait(enemyLook(e, army), 56, '#6e2b25'), h('div', {}, h('strong', {}, `${e.name}. `), e.hint));
+  });
+  const d = openDialog('sheet', 'Cách chơi', [
+    h('header', {}, h('h2', {}, 'Cách chơi'), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
+    h('ul', { class: 'plain-list' },
+      h('li', {}, h('strong', {}, 'Giữ thành. '), 'Địch đi theo đường tới cổng thành. Mỗi tên lọt qua làm giảm độ bền, về 0 là thua.'),
+      h('li', {}, h('strong', {}, 'Tướng cận chiến đứng trên đường. '), 'Họ chặn địch lại để đánh. Mỗi người chỉ chặn được vài tên, số còn lại sẽ đi tiếp.'),
+      h('li', {}, h('strong', {}, 'Tay dài, mưu sĩ và hỗ trợ đứng ngoài đường. '), 'Chọn chỗ nhìn được nhiều khúc cua nhất.'),
+      h('li', {}, h('strong', {}, 'Đội hình. '), `Mỗi trận mang được ${SQUAD_SIZE} tướng, lính thì luôn đi theo. Có nhiều tướng hơn thì chọn người trước khi ra trận.`),
+      h('li', {}, h('strong', {}, 'Tung tuyệt kỹ. '), 'Nạp đầy là tướng tự tung ngay khi có địch trong tầm, riêng chiêu cứu chữa đợi có người bị thương nặng. Muốn tự canh lúc bấm thì tắt "Tự tung chiêu", rồi bấm vào thẻ đang sáng.'),
+      h('li', {}, h('strong', {}, 'Đổi vị trí. '), 'Tướng không giao chiến thì kéo sang ô khác được, không tốn gì. Cũng có thể bấm vào tướng rồi chọn "Di chuyển".'),
+      h('li', {}, h('strong', {}, 'Hết máu thì rút lui. '), 'Tướng trở lại sau 14 giây, không mất hẳn.'),
+      h('li', {}, h('strong', {}, 'Gọi đợt sớm '), 'để nhận thêm quân lương.'),
+      h('li', {}, h('strong', {}, 'Thủ vô tận. '), 'Mở ở mỗi bản đồ sau khi thắng. Địch mạnh dần mãi, tướng nâng được tới cấp 10. Kỷ lục là số đợt đã dọn sạch.'),
+      hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận với những người cùng mở trang này.')),
+    h('h2', {}, 'Quân địch'),
+    h('ul', { class: 'plain-list' }, ...foes,
+      h('li', {}, h('strong', {}, 'Xung xa. '), ENEMY_BY_ID.xungxa.hint)),
+    h('h2', { class: 'desktop-only' }, 'Phím tắt'),
+    h('p', { class: 'desktop-only' }, '1–9 chọn thẻ tướng, Enter gọi đợt, Space tạm dừng, U nâng cấp, Q tung tuyệt kỹ, M di chuyển, Esc hủy chọn.'),
+  ]);
+}

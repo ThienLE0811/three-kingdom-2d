@@ -1,0 +1,183 @@
+import type { UnitDef } from './types';
+import { LOOKS } from './looks';
+import { NGO_UNITS } from './units-ngo';
+import { NGUY_UNITS } from './units-nguy';
+
+const SKIN = '#f1cda6';
+const general = { limit: 1, maxLevel: 5 } as const;
+
+/** Lính chung, tướng Thục và những người từng giúp nhiều phe. */
+const THUC_UNITS: UnitDef[] = [
+  {
+    id: 'daobinh', name: 'Đao thuẫn', epithet: 'Lính cận chiến', role: 'melee', soldier: true, limit: 4, maxLevel: 3,
+    cost: 55, hp: 420, atk: 15, interval: 1, range: 1, block: 2, attack: 'slash',
+    desc: 'Rẻ, cầm chân được hai tên địch. Dùng để bịt các lối tướng chưa giữ.',
+    look: { face: SKIN, robe: '#8c4a35', trim: '#e3b94f', hat: 'helmet', hatColor: '#5d6b70', weapon: 'shield' },
+  },
+  {
+    id: 'cungthu', name: 'Cung thủ', epithet: 'Lính bắn xa', role: 'ranged', soldier: true, limit: 4, maxLevel: 3,
+    cost: 65, hp: 240, atk: 15, interval: 1, range: 2.6, block: 0, attack: 'arrow',
+    desc: 'Rẻ, bắn từng mục tiêu. Hợp để lấp chỗ trống quanh khúc cua.',
+    look: { face: SKIN, robe: '#8c4a35', trim: '#e3b94f', hat: 'cap', hatColor: '#5a2d22', weapon: 'bow' },
+  },
+  {
+    id: 'thuongbinh', name: 'Thương binh', epithet: 'Lính chống kỵ', role: 'melee', soldier: true, limit: 3, maxLevel: 3,
+    cost: 70, hp: 520, atk: 20, interval: 1.1, range: 1.3, block: 2, attack: 'slash', bonusVs: { type: 'ky', mul: 2.5 },
+    desc: 'Chặn hai tên. Thương dài đâm kỵ binh đau gấp 2,5 lần.',
+    look: { face: SKIN, robe: '#8c4a35', trim: '#e3b94f', hat: 'turban', hatColor: '#5a2d22', weapon: 'spear' },
+  },
+  {
+    id: 'liennobinh', name: 'Liên nỏ binh', epithet: 'Lính tinh nhuệ nhà Thục', role: 'ranged', soldier: true, limit: 2, maxLevel: 3,
+    cost: 110, hp: 300, atk: 15, interval: 0.45, range: 2.6, block: 0, attack: 'arrow', pierce: true,
+    desc: 'Nỏ Gia Cát bắn liên tục, tên xuyên qua giáp. Khắc Thuẫn binh.',
+    look: { face: SKIN, robe: '#2f7d57', trim: '#e9c567', hat: 'helmet', hatColor: '#6f7f74', weapon: 'crossbow' },
+  },
+  {
+    ...general, id: 'quanvu', name: 'Quan Vũ', epithet: 'Mỹ Nhiêm Công', role: 'melee',
+    cost: 160, hp: 950, atk: 44, interval: 1.15, range: 1.3, block: 2, attack: 'cleave',
+    desc: 'Mỗi nhát Thanh Long đao chém trúng mọi kẻ địch quanh mình.',
+    skill: { name: 'Thanh Long Trảm', desc: 'Quét một vòng rộng, gây 350% sát thương lên mọi kẻ địch trong 2,2 ô.', cooldown: 16 },
+    look: { face: '#b52a1f', robe: '#2c6b4b', trim: '#e3b94f', hat: 'cap', hatColor: '#2c6b4b', beard: 'long', beardColor: '#17191c', weapon: 'guandao', flags: true },
+  },
+  {
+    ...general, id: 'truongphi', name: 'Trương Phi', epithet: 'Hổ tướng đất Yên', role: 'melee',
+    cost: 140, hp: 1500, atk: 34, interval: 1.2, range: 1.15, block: 3, attack: 'slash',
+    desc: 'Trâu nhất trong các tướng, một mình chặn ba tên địch.',
+    skill: { name: 'Tiếng thét Đương Dương', desc: 'Làm choáng mọi kẻ địch trong 2,5 ô suốt 3 giây.', cooldown: 18 },
+    look: { face: '#5e463d', paint: '#f2ead8', robe: '#33343d', trim: '#c8402b', hat: 'helmet', hatColor: '#17191c', beard: 'wild', beardColor: '#17191c', weapon: 'serpent', flags: true },
+  },
+  {
+    ...general, id: 'congtontoan', name: 'Công Tôn Toản', epithet: 'Bạch Mã tướng quân', role: 'ranged',
+    cost: 110, hp: 380, atk: 18, interval: 0.7, range: 2.8, block: 0, attack: 'arrow',
+    desc: 'Bắn nhanh, giá rẻ, mở trận rất tốt.',
+    skill: { name: 'Bạch Mã Nghĩa Tòng', desc: 'Bắn nhanh gấp 2,5 lần trong 5 giây.', cooldown: 16 },
+    look: { face: SKIN, robe: '#e8e6dc', trim: '#2a6f86', hat: 'helmet', hatColor: '#c9d0d0', weapon: 'bow', flags: true },
+  },
+  {
+    ...general, id: 'luubi', name: 'Lưu Bị', epithet: 'Hoàng thúc nhà Hán', role: 'support',
+    cost: 120, hp: 600, atk: 0, interval: 1, range: 2.2, block: 0, attack: 'none',
+    aura: { atk: 0.2, perLevel: 0.05 },
+    desc: 'Tướng đứng gần được tăng 20% sát thương, mỗi cấp thêm 5%.',
+    skill: { name: 'Nhân Đức', desc: 'Hồi 35% máu cho toàn quân và tăng 25% sát thương trong 6 giây.', cooldown: 24, auto: 'heal' },
+    look: { face: '#f6d9b4', robe: '#b9862b', trim: '#fff1c4', hat: 'crown', hatColor: '#e3b94f', weapon: 'sword' },
+  },
+  {
+    ...general, id: 'hoada', name: 'Hoa Đà', epithet: 'Thần y', role: 'support',
+    cost: 120, hp: 420, atk: 42, interval: 1.2, range: 3, block: 0, attack: 'heal',
+    desc: 'Liên tục chữa cho người bị thương nặng nhất trong tầm.',
+    skill: { name: 'Thanh Nang Thư', desc: 'Hồi 60% máu cho toàn quân và gọi tướng đã rút lui trở lại ngay.', cooldown: 30, auto: 'revive' },
+    look: { face: SKIN, robe: '#8a7350', trim: '#4e9a82', hat: 'bald', hatColor: '#f2ead8', beard: 'long', beardColor: '#f2ead8', weapon: 'gourd' },
+  },
+  {
+    ...general, id: 'dieuthuyen', name: 'Điêu Thuyền', epithet: 'Bế Nguyệt', role: 'support',
+    cost: 160, hp: 400, atk: 17, interval: 0.9, range: 2.4, block: 0, attack: 'petal',
+    aura: { slow: 0.25, perLevel: 0.04 },
+    desc: 'Địch đi qua vùng múa bị chậm 25%, mỗi cấp thêm 4%.',
+    skill: { name: 'Điệu múa Bế Nguyệt', desc: 'Mê hoặc địch trong 2,6 ô, khiến chúng quay đầu đi ngược 4 giây. Chủ tướng không bị ảnh hưởng.', cooldown: 22 },
+    look: { face: '#fbe3d2', paint: '#e58c8f', robe: '#c76b93', trim: '#fbe6c0', hat: 'buns', hatColor: '#1c1a22', weapon: 'ribbon', female: true },
+  },
+  {
+    ...general, id: 'trieuvan', name: 'Triệu Vân', epithet: 'Thường Sơn Triệu Tử Long', role: 'melee',
+    cost: 180, hp: 1100, atk: 38, interval: 0.6, range: 1.25, block: 2, attack: 'slash',
+    desc: 'Thương nhanh, dồn sát thương rất mạnh vào một mục tiêu.',
+    skill: { name: 'Thất tiến thất xuất', desc: 'Đâm bảy nhát vào địch trong 2,6 ô, mỗi nhát 160% sát thương. Bất tử trong 4 giây.', cooldown: 18 },
+    look: { face: '#f8dcc0', paint: '#e58c8f', robe: '#eef0ec', trim: '#2a6f86', hat: 'helmet', hatColor: '#dfe6e6', weapon: 'spear', flags: true },
+  },
+  {
+    ...general, id: 'giacatluong', name: 'Gia Cát Lượng', epithet: 'Ngọa Long', role: 'mage',
+    cost: 240, hp: 420, atk: 44, interval: 1.5, range: 3.2, block: 0, attack: 'lightning', onHit: { slow: 0.25 },
+    desc: 'Gọi sét lan qua ba kẻ địch, bỏ qua giáp và làm chậm 25%.',
+    skill: { name: 'Bát Trận Đồ', desc: 'Mọi kẻ địch trên bản đồ chịu 180% sát thương và chậm 60% trong 5 giây.', cooldown: 26 },
+    look: { face: '#f6dcbc', robe: '#dfe7dc', trim: '#17485a', hat: 'scholar', hatColor: '#17485a', beard: 'goatee', beardColor: '#17191c', weapon: 'fan' },
+  },
+  {
+    ...general, id: 'chudu', name: 'Chu Du', epithet: 'Đại đô đốc Đông Ngô', role: 'mage',
+    cost: 210, hp: 460, atk: 36, interval: 1.8, range: 3, block: 0, attack: 'fire', onHit: { slow: 0.25 },
+    desc: 'Ném lửa nổ lan, thiêu cháy cả đám đông, bỏ qua giáp và làm chậm 25%.',
+    skill: { name: 'Hỏa thiêu liên hoàn', desc: 'Phóng hỏa vào chỗ địch đông nhất: 300% sát thương và cháy dữ dội trong 5 giây.', cooldown: 20 },
+    look: { face: '#f8dcc0', paint: '#e58c8f', robe: '#a92f3c', trim: '#f0cf7a', hat: 'helmet', hatColor: '#e3b94f', weapon: 'torch', plumes: '#8c5a2c' },
+  },
+  {
+    ...general, id: 'hoangtrung', name: 'Hoàng Trung', epithet: 'Lão tướng Nam Dương', role: 'ranged',
+    cost: 200, hp: 420, atk: 105, interval: 2, range: 4.2, block: 0, attack: 'arrow', crit: 0.25, targetStrongest: true, pierce: true,
+    desc: 'Bắn rất xa vào kẻ khỏe nhất, xuyên giáp, 25% cơ hội chí mạng gấp đôi.',
+    skill: { name: 'Bách bộ xuyên dương', desc: 'Một mũi tên 800% sát thương vào kẻ địch khỏe nhất trên cả bản đồ.', cooldown: 18 },
+    look: { face: '#e3b65c', robe: '#a8662a', trim: '#f7e3a1', hat: 'helmet', hatColor: '#b98a2e', beard: 'long', beardColor: '#f2ead8', weapon: 'bow', flags: true },
+  },
+  {
+    ...general, id: 'tonthuonghuong', name: 'Tôn Thượng Hương', epithet: 'Cung Yêu Cơ', role: 'ranged',
+    cost: 180, hp: 400, atk: 26, interval: 0.9, range: 3.1, block: 0, attack: 'multi',
+    desc: 'Mỗi lượt bắn ba mũi tên vào ba mục tiêu khác nhau.',
+    skill: { name: 'Mưa tên Giang Đông', desc: 'Trút tên lên mọi kẻ địch trong 3,5 ô, gây 280% sát thương.', cooldown: 16 },
+    look: { face: '#fbe3d2', paint: '#e58c8f', robe: '#c8402b', trim: '#fbe6c0', hat: 'buns', hatColor: '#2c1d1a', weapon: 'bow', female: true, flags: true },
+  },
+  {
+    ...general, id: 'masieu', name: 'Mã Siêu', epithet: 'Cẩm Mã Siêu', role: 'melee',
+    cost: 200, hp: 1050, atk: 72, interval: 1.2, range: 1.5, block: 2, attack: 'slash', pierce: true, bonusVs: { type: 'ky', mul: 1.6 },
+    desc: 'Thương xuyên giáp, gây thêm 60% sát thương lên kỵ binh.',
+    skill: { name: 'Thiết kỵ Tây Lương', desc: 'Xung phong gây 300% sát thương trong 2,4 ô và đẩy lùi địch 1,5 ô.', cooldown: 18 },
+    look: { face: '#f8dcc0', robe: '#d9dcd6', trim: '#c7772e', hat: 'helmet', hatColor: '#c7772e', weapon: 'spear', flags: true, plumes: '#c7772e' },
+  },
+  {
+    ...general, id: 'bangthong', name: 'Bàng Thống', epithet: 'Phượng Sồ', role: 'mage',
+    cost: 215, hp: 430, atk: 50, interval: 1.2, range: 3.2, block: 0, attack: 'chain',
+    desc: 'Mỗi đòn trúng hai tên, bỏ qua giáp và làm chậm 20%.',
+    skill: { name: 'Liên hoàn kế', desc: 'Xích sáu tên ở chỗ đông nhất trong 8 giây, gây 160% sát thương. Đánh một tên thì những tên cùng xích chịu 20%.', cooldown: 20 },
+    look: { face: '#b8794c', robe: '#6a5a3c', trim: '#e07a3a', hat: 'bald', hatColor: '#2a1c14', beard: 'wild', beardColor: '#2a1c14', weapon: 'gourd' },
+  },
+  {
+    ...general, id: 'nguydien', name: 'Ngụy Diên', epithet: 'Văn Trường', role: 'melee',
+    cost: 180, hp: 1100, atk: 52, interval: 1, range: 1.3, block: 2, attack: 'slash', execute: 0.2,
+    desc: 'Chém gục ngay kẻ địch còn dưới 20% máu, trừ chủ tướng.',
+    skill: { name: 'Kỳ mưu Tý Ngọ', desc: 'Đánh úp năm kẻ gần thành nhất, dù ở đâu trên bản đồ, mỗi tên 260% sát thương.', cooldown: 18 },
+    look: LOOKS.nguydien,
+  },
+  {
+    ...general, id: 'khuongduy', name: 'Khương Duy', epithet: 'Kỳ Lân nhi', role: 'melee',
+    cost: 200, hp: 1100, atk: 48, interval: 0.85, range: 1.5, block: 2, attack: 'slash', pierce: true,
+    desc: 'Thương xuyên giáp. Càng tung nhiều tuyệt kỹ càng mạnh.',
+    skill: { name: 'Cửu phạt Trung Nguyên', desc: 'Gây 260% sát thương xuyên giáp trong 2,4 ô, rồi tăng 6% sát thương cho đến hết trận, cộng dồn tối đa chín lần.', cooldown: 17 },
+    look: LOOKS.khuongduy,
+  },
+];
+
+export const UNITS: UnitDef[] = [...THUC_UNITS, ...NGUY_UNITS, ...NGO_UNITS];
+
+export const UNIT_BY_ID: Record<string, UnitDef> = Object.fromEntries(UNITS.map((u) => [u.id, u]));
+
+export interface Bond {
+  id: string;
+  name: string;
+  members: string[];
+  need: number;
+  desc: string;
+  atk?: number;
+  speed?: number;
+  /** Phần giảm thời gian hồi tuyệt kỹ. */
+  haste?: number;
+}
+
+export const BONDS: Bond[] = [
+  { id: 'daovien', name: 'Đào Viên kết nghĩa', members: ['luubi', 'quanvu', 'truongphi'], need: 3, atk: 0.2, desc: 'Lưu Bị, Quan Vũ, Trương Phi cùng ra trận: ba người tăng 20% sát thương.' },
+  { id: 'dongmon', name: 'Đồng môn Lư Thực', members: ['luubi', 'congtontoan'], need: 2, haste: 0.2, desc: 'Lưu Bị và Công Tôn Toản: tuyệt kỹ hồi nhanh hơn 20%.' },
+  { id: 'nguho', name: 'Ngũ Hổ tướng', members: ['quanvu', 'truongphi', 'trieuvan', 'masieu', 'hoangtrung'], need: 3, speed: 0.2, desc: 'Có ba trong năm Hổ tướng: họ đánh nhanh hơn 20%.' },
+  { id: 'xichbich', name: 'Liên minh Tôn Lưu', members: ['giacatluong', 'chudu'], need: 2, atk: 0.3, desc: 'Gia Cát Lượng và Chu Du: cả hai tăng 30% sát thương.' },
+  { id: 'phuongso', name: 'Ngọa Long Phượng Sồ', members: ['giacatluong', 'bangthong'], need: 2, haste: 0.25, desc: 'Gia Cát Lượng và Bàng Thống: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'bacphat', name: 'Lục xuất Kỳ Sơn', members: ['giacatluong', 'nguydien', 'khuongduy'], need: 2, atk: 0.15, desc: 'Có hai trong ba người Gia Cát Lượng, Ngụy Diên, Khương Duy: họ tăng 15% sát thương.' },
+  { id: 'longphung', name: 'Long Phụng trình tường', members: ['luubi', 'tonthuonghuong'], need: 2, haste: 0.25, desc: 'Lưu Bị và Tôn Thượng Hương: tuyệt kỹ hồi nhanh hơn 25%.' },
+
+  { id: 'hahau', name: 'Anh em Hạ Hầu', members: ['hahaudon', 'hahauuyen'], need: 2, atk: 0.15, desc: 'Hạ Hầu Đôn và Hạ Hầu Uyên: cả hai tăng 15% sát thương.' },
+  { id: 'hove', name: 'Hộ vệ của Ngụy vương', members: ['taothao', 'dienvi', 'huachu'], need: 3, speed: 0.25, desc: 'Tào Tháo có Điển Vi và Hứa Chử hộ giá: hai hộ vệ đánh nhanh hơn 25%.' },
+  { id: 'quansu', name: 'Trướng mưu Hứa Đô', members: ['tuanuc', 'quachgia', 'tumay', 'giahu'], need: 2, haste: 0.25, desc: 'Có hai trong bốn mưu sĩ Tuân Úc, Quách Gia, Tư Mã Ý, Giả Hủ: tuyệt kỹ của họ hồi nhanh hơn 25%.' },
+  { id: 'ngutu', name: 'Ngũ tử lương tướng', members: ['truonglieu', 'truongcap'], need: 2, atk: 0.2, desc: 'Trương Liêu và Trương Cáp: cả hai tăng 20% sát thương.' },
+  { id: 'hangtuong', name: 'Hàng tướng lập công', members: ['truonglieu', 'truongcap', 'bangduc', 'giahu'], need: 3, speed: 0.2, desc: 'Có ba trong bốn người Trương Liêu, Trương Cáp, Bàng Đức, Giả Hủ: họ đánh nhanh hơn 20%.' },
+  { id: 'trinhan', name: 'Con mắt Tư Mã', members: ['tumay', 'dangngai'], need: 2, atk: 0.2, desc: 'Tư Mã Ý và Đặng Ngải: cả hai tăng 20% sát thương.' },
+  { id: 'lacthuy', name: 'Duyên bến Lạc Thủy', members: ['taophi', 'chanco'], need: 2, haste: 0.25, desc: 'Tào Phi và Chân Cơ: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'tamthe', name: 'Tôn gia tam thế', members: ['tonkien', 'tonsach', 'tonquyen'], need: 2, atk: 0.15, desc: 'Có hai trong ba cha con Tôn Kiên, Tôn Sách, Tôn Quyền: họ tăng 15% sát thương.' },
+  { id: 'laotuong', name: 'Lão tướng Giang Đông', members: ['hoangcai', 'handuong'], need: 2, haste: 0.2, desc: 'Hoàng Cái và Hàn Đương: tuyệt kỹ hồi nhanh hơn 20%.' },
+  { id: 'tonggiac', name: 'Tổng giác chi giao', members: ['tonsach', 'chudu'], need: 2, speed: 0.2, desc: 'Đôi bạn Tôn Sách và Chu Du: cả hai đánh nhanh hơn 20%.' },
+  { id: 'dongtuoc', name: 'Khúc đàn lầu Đồng Tước', members: ['chudu', 'tieukieu'], need: 2, haste: 0.25, desc: 'Chu Du và Tiểu Kiều: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'cuuchua', name: 'Liều thân cứu chúa', members: ['tonquyen', 'chuthai'], need: 2, haste: 0.25, desc: 'Tôn Quyền và Chu Thái: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'dodoc', name: 'Tứ đại đô đốc', members: ['chudu', 'lotuc', 'lumong', 'lucton'], need: 3, haste: 0.3, desc: 'Có ba trong bốn đô đốc: tuyệt kỹ của họ hồi nhanh hơn 30%.' },
+  { id: 'hothan', name: 'Giang Biểu hổ thần', members: ['thaisutu', 'camninh', 'hoangcai', 'handuong', 'chuthai', 'tuthinh'], need: 3, speed: 0.2, desc: 'Có ba trong sáu người Thái Sử Từ, Cam Ninh, Hoàng Cái, Hàn Đương, Chu Thái, Từ Thịnh: họ đánh nhanh hơn 20%.' },
+];

@@ -1,0 +1,66 @@
+import '@fontsource/charm/vietnamese-700.css';
+import '@fontsource/charm/latin-700.css';
+import '@fontsource/alegreya-sans/vietnamese-500.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/vietnamese-800.css';
+import '@fontsource/alegreya-sans/latin-800.css';
+import './styles.css';
+import { FACTION_BY_ID, type FactionId } from './data/factions';
+import { campaignScreen } from './ui/campaignScreen';
+import { battleScreen } from './ui/battleScreen';
+import { muster } from './ui/squadDialog';
+import { factionScreen } from './ui/factionScreen';
+import { onProgress, persist, save } from './save';
+import { setMuted, unlockAudio } from './audio';
+import { connectCloud } from './cloud';
+
+const app = document.getElementById('app')!;
+let leave = () => {};
+let screen: 'choose' | 'map' | 'battle' = 'choose';
+/** Đang hỏi phe vì chưa từng chọn, chứ không phải người chơi bấm đổi phe. */
+let firstPick = false;
+
+function choose(): void {
+  leave();
+  screen = 'choose';
+  firstPick = !hasFaction();
+  leave = factionScreen(app, (id: FactionId) => {
+    save.faction = id;
+    persist();
+    showMap();
+  });
+}
+
+const hasFaction = () => !!save.faction && !!FACTION_BY_ID[save.faction];
+const current = () => FACTION_BY_ID[save.faction!];
+
+function showMap(focus?: number): void {
+  leave();
+  screen = 'map';
+  leave = campaignScreen(app, current(), { start: (index, endless) => march(index, endless), change: choose }, focus);
+}
+
+/** Chọn đội hình rồi vào trận. */
+function march(index: number, endless = false, cancel?: () => void): void {
+  muster(current(), index, endless, () => play(index, endless), cancel);
+}
+
+function play(index: number, endless = false): void {
+  leave();
+  screen = 'battle';
+  setMuted(save.muted);
+  unlockAudio();
+  const map = () => showMap(endless ? index : undefined);
+  leave = battleScreen(app, current(), index, endless, { map, play, march: (i, more) => march(i, more, map) });
+}
+
+if (hasFaction()) showMap();
+else choose();
+
+// Tiến độ nạp từ tài khoản hoặc từ mã: vẽ lại màn hình đang mở. Đang đánh thì để yên, về bản đồ sẽ thấy.
+onProgress((loaded) => {
+  if (!loaded || screen === 'battle') return;
+  if (hasFaction() && (screen === 'map' || firstPick)) showMap();
+  else choose();
+});
+void connectCloud();
