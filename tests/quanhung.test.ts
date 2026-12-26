@@ -97,3 +97,54 @@ test('Tạng Bá đẩy lùi, Từ Vinh làm chậm, Lã Linh Khởi giúp cha h
   expect(SKILLS.lulinh(b, l)).toBe(true);
   expect(father.skillCd).toBe(4);
 });
+
+test('Nhan Lương chém đúng hai kẻ khỏe nhất', () => {
+  const b = fresh(), u = put(b, 'nhanluong'), foes = [foe(b, u), foe(b, u, 0.5), foe(b, u, 0.6)];
+  foes[0].hp = 5e5;
+  expect(SKILLS.nhanluong(b, u)).toBe(true);
+  expect(foes[0].hp).toBe(5e5);
+  for (const e of foes.slice(1)) expect(e.maxHp - e.hp).toBeCloseTo(b.attackOf(u) * 4.3, 0);
+});
+
+test('Viên Thiệu và Văn Sú bắn choáng địch, Chúc Dung bắt ba kẻ khỏe nhất', () => {
+  for (const [id, mul, stun] of [['vienthieu', 4.2, 1], ['vansu', 2.6, 1.2], ['chucdung', 4.2, 2]] as const) {
+    const b = fresh(), u = put(b, id), e = foe(b, u);
+    expect(SKILLS[id](b, u)).toBe(true);
+    shots(b);
+    expect(e.maxHp - e.hp, id).toBeCloseTo(b.attackOf(u) * mul, 0);
+    expect(e.stun, id).toBeCloseTo(stun);
+  }
+  const b = fresh(), u = put(b, 'chucdung'), foes = [0.2, 0.3, 0.4, 0.5].map((dx) => foe(b, u, dx));
+  foes.forEach((e, i) => { e.x = u.x + 0.2 + i / 10; e.y = u.y; });
+  foes[2].hp = 5e5;
+  SKILLS.chucdung(b, u);
+  shots(b);
+  expect(foes.map((e) => e.stun > 0)).toEqual([true, true, false, true]);
+});
+
+test('Viên Thiệu giúp tướng đứng gần đánh mạnh hơn', () => {
+  const b = fresh(), u = put(b, 'hoahung'), atk = b.attackOf(u), y = put(b, 'vienthieu');
+  expect(Math.hypot(y.x - u.x, y.y - u.y)).toBeLessThan(2.4);
+  expect(b.attackOf(u)).toBeCloseTo(atk * 1.15);
+});
+
+test('Mạnh Hoạch hồi máu khi tung chiêu, thua thì trở lại nhanh gấp đôi', () => {
+  const b = fresh(), u = put(b, 'manhhoach'), o = put(b, 'hoahung'), e = foe(b, u);
+  u.hp = 100;
+  expect(SKILLS.manhhoach(b, u)).toBe(true);
+  expect(u.hp).toBeCloseTo(100 + u.maxHp * 0.3);
+  expect(e.stun).toBeCloseTo(1.5);
+  b.hurtUnit(u, 1e6);
+  b.hurtUnit(o, 1e6);
+  expect(u.down).toBeCloseTo(o.down / 2);
+});
+
+test('Mộc Lộc xua thú: lính địch chạy ngược, chủ tướng chỉ bị chậm', () => {
+  const b = fresh(), u = put(b, 'mocloc'), e = foe(b, u), chief = b.spawnEnemy('dinhnguyen', b.lanes[0], 6);
+  chief.x = e.x;
+  chief.y = e.y;
+  expect(SKILLS.mocloc(b, u)).toBe(true);
+  expect(e.charm).toBe(2.5);
+  expect(chief.charm).toBe(0);
+  expect(chief.slow).toBe(0.4);
+});

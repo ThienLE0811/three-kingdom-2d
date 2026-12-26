@@ -235,4 +235,8 @@ export const BONDS: Bond[] = [
   { id: 'hamtran', name: 'Lời can Hạ Phì', members: ['trancung', 'caothuan'], need: 2, atk: 0.2, desc: 'Trần Cung và Cao Thuận: cả hai tăng 20% sát thương.' },
   { id: 'muuchu', name: 'Hai đời mưu chủ', members: ['lynho', 'trancung'], need: 2, haste: 0.25, desc: 'Lý Nho và Trần Cung: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'cungky', name: 'Cung kỵ đất Liêu', members: ['congtontoan', 'tuvinh'], need: 2, speed: 0.2, desc: 'Công Tôn Toản và Từ Vinh: cả hai đánh nhanh hơn 20%.' },
+  { id: 'habac', name: 'Bốn châu Hà Bắc', members: ['vienthieu', 'nhanluong', 'vansu'], need: 2, atk: 0.2, speed: 0.15, desc: 'Có hai trong ba người Viên Thiệu, Nhan Lương, Văn Sú: họ tăng 20% sát thương và đánh nhanh hơn 15%.' },
+  { id: 'luongchau', name: 'Thiết kỵ Lương Châu', members: ['masieu', 'bangduc'], need: 2, atk: 0.2, speed: 0.15, desc: 'Mã Siêu và Bàng Đức: cả hai tăng 20% sát thương và đánh nhanh hơn 15%.' },
+  { id: 'cotcach', name: 'Không kém Lã Bố năm xưa', members: ['lubu', 'masieu'], need: 2, atk: 0.2, desc: 'Lã Bố và Mã Siêu: cả hai tăng 20% sát thương.' },
+  { id: 'namman', name: 'Các động Nam Trung', members: ['manhhoach', 'chucdung', 'mocloc'], need: 2, atk: 0.2, haste: 0.2, desc: 'Có hai trong ba người Mạnh Hoạch, Chúc Dung, Mộc Lộc: họ tăng 20% sát thương, tuyệt kỹ hồi nhanh hơn 20%.' },
 ];

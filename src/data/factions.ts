@@ -83,11 +83,11 @@ export const FACTIONS: Faction[] = [
   },
   {
     id: 'quan', name: 'Quần Hùng', house: 'phe Quần Hùng', lord: 'lubu', escorts: ['dongtrac', 'dieuthuyen'], color: '#6b2f63', dark: '#331733',
-    style: 'Chiến dịch ngắn theo Đổng Trác rồi Lã Bố. Cận chiến rất hung, tuyến sau mỏng.',
+    style: 'Đổng Trác, Lã Bố, họ Viên, Mã Siêu, Mạnh Hoạch. Cận chiến rất hung, tuyến sau mỏng.',
     starters: ['daobinh', 'cungthu', 'lubu', 'hoahung', 'dongtrac', 'tuvinh'],
-    line: ['lubu', 'truonglieu', 'dongtrac', 'caothuan', 'dieuthuyen', 'trancung', 'tuvinh', 'tangba', 'hoahung', 'congtontoan', 'lynho', 'lulinh'],
+    line: ['lubu', 'masieu', 'dongtrac', 'dieuthuyen', 'trancung', 'lynho', 'tangba', 'chucdung', 'truonglieu', 'caothuan', 'mocloc', 'tuvinh', 'vienthieu', 'manhhoach', 'hoahung', 'vansu', 'bangduc', 'nhanluong', 'congtontoan', 'lulinh'],
     chapters: QUAN_CHAPTERS,
-    acts: ['Khuynh đảo Lạc Dương', 'Phi tướng không nhà'],
+    acts: ['Loạn ở Lạc Dương', 'Phi tướng không nhà', 'Bốn châu họ Viên', 'Vó ngựa Tây Lương', 'Bảy lần chưa phục'],
     endlessBosses: [
       ['dinhnguyen', 'duongphung', 'truonganh'],
       ['tonkien', 'quachdi', 'truongyen'],

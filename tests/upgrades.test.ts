@@ -14,10 +14,10 @@ async function fresh(data: object = {}, storage = new Map([['tam-quoc-thu-thanh'
 }
 beforeEach(() => () => vi.unstubAllGlobals());
 
-test('mua hết nâng cấp tốn đúng 75 sao: phe đủ 25 trận mua được hết, chiến dịch ngắn thì phải chọn', () => {
+test('mua hết nâng cấp tốn đúng 75 sao, bằng số sao của cả phe', () => {
   for (const f of FACTIONS) {
     expect(spentOn(f.id, full(f))).toBe(75);
-    expect(f.chapters.length * 3).toBeLessThanOrEqual(75);
+    expect(f.chapters.length * 3).toBe(75);
   }
 });
 

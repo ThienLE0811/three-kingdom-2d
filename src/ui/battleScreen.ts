@@ -419,7 +419,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       el.classList.toggle('poor', !fielded && battle.gold < def.cost);
       el.classList.toggle('active', view.placing === def);
       el.classList.toggle('full', fielded && !!def.soldier);
-      el.style.setProperty('--cd', u && !ready ? String(Math.max(0, Math.min(1, u.down > 0 ? u.down / battle.retreatTime : u.skillCd / battle.skillCooldown(u)))) : '0');
+      el.style.setProperty('--cd', u && !ready ? String(Math.max(0, Math.min(1, u.down > 0 ? u.down / battle.retreatOf(u) : u.skillCd / battle.skillCooldown(u)))) : '0');
       setText(sub, u ? (u.down > 0 ? `Lui ${Math.ceil(u.down)}s` : ready ? (battle.autoSkill ? 'Sẵn chiêu' : 'Tung chiêu') : `${Math.ceil(u.skillCd)}s`) : fielded ? 'Đủ quân' : String(def.cost));
       setText(count, def.soldier ? `${n}/${def.limit}` : '');
     }

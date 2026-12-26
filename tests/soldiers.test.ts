@@ -21,12 +21,12 @@ test('mỗi phe có hai lính cũ, Thương binh và một loại tinh nhuệ ri
   for (const f of FACTIONS) {
     expect(rosterOf(f).filter((id) => UNIT_BY_ID[id].soldier)).toEqual(['daobinh', 'cungthu', 'thuongbinh', elite[f.id]]);
     expect(lookIn(f, elite[f.id]).robe).toBe(f.color);
-    // Thương binh có trong hồi 1, tinh nhuệ trong hồi 2. Chiến dịch ngắn thì cả hai trong hồi 1.
+    // Thương binh có trong hồi 1, tinh nhuệ trong hồi 2. Quần Hùng có Phi Hùng quân ngay từ thời Đổng Trác.
     expect(f.chapters.findIndex((c) => c.unlocks.includes('thuongbinh'))).toBeLessThan(5);
     const at = f.chapters.findIndex((c) => c.unlocks.includes(elite[f.id]));
-    const short = f.chapters.length < 25;
-    expect(at).toBeGreaterThanOrEqual(short ? 0 : 5);
-    expect(at).toBeLessThan(short ? 5 : 10);
+    const early = f.id === 'quan';
+    expect(at).toBeGreaterThanOrEqual(early ? 0 : 5);
+    expect(at).toBeLessThan(early ? 5 : 10);
   }
 });
 

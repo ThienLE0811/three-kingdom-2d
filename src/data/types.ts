@@ -67,6 +67,8 @@ export interface UnitDef {
   execute?: number;
   /** Hết máu lần đầu thì còn đánh tiếp bấy nhiêu giây rồi mới lui. */
   lastStand?: number;
+  /** Rút lui chỉ mất bấy nhiêu phần thời gian thường lệ. */
+  comeback?: number;
   /** Chịu thay một phần sát thương cho đồng đội trong tầm. */
   cover?: { range: number; part: number };
   /** Ưu tiên bắn Thuật sĩ và lính trống. */

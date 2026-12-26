@@ -767,4 +767,71 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     if (father) father.skillCd = Math.max(0, father.skillCd - 5);
     return true;
   },
+
+  vienthieu(b, u) {
+    const best = crowd(b, 2.2);
+    if (!best) return false;
+    b.events.push({ k: 'ring', x: best.x, y: best.y, r: 2.2, color: '#ffe48a' });
+    for (const [i, e] of b.near(best.x, best.y, 2.2).entries()) b.shoot('arrow', u, e, 0.1 + i * 0.03, () => {
+      b.hurtEnemy(e, b.attackOf(u) * 4.2);
+      if (!e.dead) b.stunEnemy(e, 1);
+    });
+    return true;
+  },
+
+  nhanluong(b, u) {
+    const hit = b.near(u.x, u.y, 2.4).sort((a, c) => c.hp - a.hp).slice(0, 2);
+    if (!hit.length) return false;
+    for (const e of hit) {
+      b.events.push({ k: 'swing', x: e.x, y: e.y, tx: e.x + 1, ty: e.y, r: 1.2, wide: true });
+      b.hurtEnemy(e, b.attackOf(u) * 4.3, { pierce: true });
+    }
+    return true;
+  },
+
+  vansu(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => a.lane.len - a.d - (c.lane.len - c.d)).slice(0, 5);
+    if (!hit.length) return false;
+    for (const e of hit) b.shoot('arrow', u, e, 0.1, () => {
+      b.hurtEnemy(e, b.attackOf(u) * 2.6);
+      if (!e.dead) b.stunEnemy(e, 1.2);
+    });
+    return true;
+  },
+
+  manhhoach(b, u) {
+    const hit = b.near(u.x, u.y, 2.2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.2, color: '#e8bd2f' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.6);
+      if (!e.dead) b.stunEnemy(e, 1.5);
+    }
+    b.healUnit(u, u.maxHp * 0.3);
+    return true;
+  },
+
+  chucdung(b, u) {
+    const hit = b.near(u.x, u.y, 3.4).sort((a, c) => c.hp - a.hp).slice(0, 3);
+    if (!hit.length) return false;
+    for (const e of hit) b.shoot('fireArrow', u, e, 0.1, () => {
+      b.hurtEnemy(e, b.attackOf(u) * 4.2);
+      if (!e.dead) b.stunEnemy(e, 2);
+    });
+    return true;
+  },
+
+  mocloc(b, u) {
+    const best = crowd(b, 2.2);
+    if (!best) return false;
+    const { x, y } = best;
+    b.events.push({ k: 'ring', x, y, r: 2.2, color: '#ffc27a' });
+    for (const e of b.near(x, y, 2.2)) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.7, { magic: true });
+      if (e.dead) continue;
+      if (e.def.boss) b.slowEnemy(e, 0.4, 3);
+      else if (!e.def.unblockable) e.charm = Math.max(e.charm, 2.5);
+    }
+    return true;
+  },
 };

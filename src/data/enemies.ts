@@ -109,13 +109,13 @@ const list: EnemyDef[] = [
     id: 'nhanluong', name: 'Nhan Lương', hp: 2300, speed: 0.5, atk: 85, interval: 1, armor: 40, reward: 100, leak: 8, boss: true, blockWeight: 2,
     hint: 'Danh tướng Hà Bắc, đòn quét rất đau.',
     abilities: [{ kind: 'shock', name: 'Dũng quán tam quân', every: 9, dmg: 150, stun: 1, radius: 1.6 }],
-    look: { face: '#c97a4a', paint: '#17191c', robe: '#a88422', trim: '#6e3c18', hat: 'helmet', hatColor: '#8a6a1e', beard: 'wild', beardColor: '#17191c', weapon: 'guandao', flags: true, size: 1.2 },
+    look: { ...LOOKS.nhanluong, size: 1.2 },
   },
   {
     id: 'vansu', name: 'Văn Sú', hp: 2300, speed: 0.6, atk: 70, interval: 0.9, armor: 40, reward: 100, leak: 8, boss: true, blockWeight: 2,
     hint: 'Phi ngựa nhanh, vừa chạy vừa bắn.', range: 2.3,
     abilities: [{ kind: 'rally', name: 'Truy kích', every: 10, haste: 0.6, dur: 4, heal: 0 }],
-    look: { face: '#e9c19a', paint: '#6e3c18', robe: '#c39a2b', trim: '#5a2d22', hat: 'helmet', hatColor: '#6e5a2a', beard: 'goatee', beardColor: '#17191c', weapon: 'bow', mount: '#3a2c24', flags: true, size: 1.2 },
+    look: { ...LOOKS.vansu, mount: '#3a2c24', size: 1.2 },
   },
   {
     id: 'vienthieu', name: 'Viên Thiệu', hp: 3700, speed: 0.34, atk: 70, interval: 1.3, armor: 35, reward: 220, leak: 15, boss: true, blockWeight: 2,
@@ -125,7 +125,7 @@ const list: EnemyDef[] = [
       { kind: 'bolt', name: 'Lầu tên bắn xuống', every: 9, dmg: 180, stun: 1.2, n: 3 },
       { kind: 'shield', name: 'Danh môn', every: 16, amount: 0.12 },
     ],
-    look: { face: '#f6d9b4', robe: '#d9a521', trim: '#7c1f16', hat: 'crown', hatColor: '#e3b94f', beard: 'long', beardColor: '#2a211c', weapon: 'sword', size: 1.3 },
+    look: { ...LOOKS.vienthieu, size: 1.3 },
   },
   {
     id: 'masieu', name: 'Mã Siêu', hp: 3500, speed: 0.75, atk: 95, interval: 0.85, armor: 40, reward: 220, leak: 15, boss: true, blockWeight: 2,

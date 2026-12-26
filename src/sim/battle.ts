@@ -552,11 +552,12 @@ export class Battle {
 
   /** Người rút lui bao lâu thì trở lại. */
   get retreatTime(): number { return RETREAT_TIME - this.perks.retreat; }
+  retreatOf(u: Unit): number { return this.retreatTime * (u.def.comeback ?? 1); }
 
   private retreat(u: Unit): void {
     u.hp = 0;
     u.standUntil = 0;
-    u.down = this.retreatTime;
+    u.down = this.retreatOf(u);
     if (!u.def.soldier) this.fallen.add(u.def.id);
     this.events.push({ k: 'down', unit: u });
   }

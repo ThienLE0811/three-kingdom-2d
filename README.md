@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Thêm phe Quần Hùng: chiến dịch ngắn 10 trận của Đổng Trác và Lã Bố. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install

@@ -22,8 +22,11 @@ export const CODE_ORDER = [
   'hoainam', 'kienbinh', 'duongan', 'lachuong', 'mientruc', 'vuxuong', 'thiettoa', 'bankieu', 'thachdau', 'kiennghiep',
   // Hồi kết của Thục.
   'trucson', 'thanhdo', 'vinhan', 'tacoc', 'truongan',
-  // Chiến dịch ngắn Đổng Trác, Lã Bố.
+  // Hai hồi đầu của Quần Hùng: Đổng Trác, Lã Bố.
   'lacduong', 'tythuy', 'holaoquan', 'huynhduong', 'truonganloan', 'thuongson', 'bocduong', 'baylo', 'vaytieubai', 'bachmonlau',
+  // Quần Hùng thêm ba hồi: họ Viên, Mã Siêu, Mạnh Hoạch.
+  'bachma', 'dientan', 'thoson', 'osao', 'giunghiep', 'binhduong', 'catrau', 'vikieu', 'kythanh', 'giamanh',
+  'camdai', 'vuotlo', 'ngoclong', 'ngankhanh', 'banxa',
 ];
 
 /** Bỏ I, L, O, U cho khỏi nhầm khi chép tay. */

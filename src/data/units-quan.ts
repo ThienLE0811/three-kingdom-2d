@@ -4,7 +4,7 @@ import type { UnitDef } from './types';
 const FAIR = '#f8dcc0';
 const general = { limit: 1, maxLevel: 5 } as const;
 
-/** Phe Quần Hùng: quân Tây Lương của Đổng Trác và những người theo Lã Bố. Đánh cận chiến rất hung, tuyến sau mỏng. */
+/** Phe Quần Hùng: Đổng Trác, Lã Bố, họ Viên ở Hà Bắc và các động Nam Man. Mã Siêu và Bàng Đức nằm ở tệp của Thục và Ngụy. */
 export const QUAN_UNITS: UnitDef[] = [
   {
     id: 'phihung', name: 'Phi Hùng quân', epithet: 'Lính tinh nhuệ Tây Lương', role: 'melee', soldier: true, limit: 2, maxLevel: 3,
@@ -91,5 +91,52 @@ export const QUAN_UNITS: UnitDef[] = [
     desc: 'Bắn nhanh. Tướng trong 2 ô đánh nhanh hơn 10%, mỗi cấp thêm 2%.',
     skill: { name: 'Bạch Mã Nghĩa Tòng', desc: 'Bắn nhanh gấp 2,5 lần trong 5 giây, tướng trong 3 ô đánh nhanh hơn 30%.', cooldown: 16 },
     look: { face: '#f1cda6', robe: '#e8e6dc', trim: '#2a6f86', hat: 'helmet', hatColor: '#c9d0d0', weapon: 'bow', flags: true },
+  },
+
+  // ---------- Họ Viên ở Hà Bắc ----------
+  {
+    ...general, id: 'vienthieu', name: 'Viên Thiệu', epithet: 'Minh chủ Quan Đông', role: 'support',
+    cost: 155, hp: 480, atk: 26, interval: 1, range: 2.8, block: 0, attack: 'arrow',
+    aura: { atk: 0.15, perLevel: 0.03, range: 2.4 },
+    desc: 'Tướng trong 2,4 ô tăng 15% sát thương, mỗi cấp thêm 3%.',
+    skill: { name: 'Lầu tên Quan Độ', desc: 'Mưa tên trút xuống chỗ địch đông nhất: 420% sát thương trong 2,2 ô và choáng 1 giây.', cooldown: 18 },
+    look: LOOKS.vienthieu,
+  },
+  {
+    ...general, id: 'nhanluong', name: 'Nhan Lương', epithet: 'Dũng tướng Hà Bắc', role: 'melee',
+    cost: 170, hp: 1200, atk: 48, interval: 1.1, range: 1.35, block: 2, attack: 'slash', crit: 0.25,
+    desc: 'Đòn đánh có 25% cơ hội chí mạng gấp đôi.',
+    skill: { name: 'Chém liền hai tướng', desc: 'Hai kẻ địch khỏe nhất trong 2,4 ô, mỗi tên chịu 430% sát thương xuyên giáp.', cooldown: 16 },
+    look: LOOKS.nhanluong,
+  },
+  {
+    ...general, id: 'vansu', name: 'Văn Sú', epithet: 'Thượng tướng Hà Bắc', role: 'ranged',
+    cost: 170, hp: 440, atk: 46, interval: 1.1, range: 3.2, block: 0, attack: 'arrow', onHit: { stun: 0.6, chance: 0.2 },
+    desc: 'Mũi tên nặng, 20% cơ hội ghim địch đứng yên 0,6 giây.',
+    skill: { name: 'Tên xuyên ngù mũ', desc: 'Bắn năm kẻ địch gần cổng thành nhất, mỗi tên 260% sát thương và choáng 1,2 giây.', cooldown: 17 },
+    look: LOOKS.vansu,
+  },
+
+  // ---------- Nam Man ----------
+  {
+    ...general, id: 'manhhoach', name: 'Mạnh Hoạch', epithet: 'Man vương', role: 'melee',
+    cost: 180, hp: 1450, atk: 46, interval: 1.2, range: 1.3, block: 3, attack: 'slash', comeback: 0.5,
+    desc: 'Chặn ba tên. Thua vẫn chưa phục: rút lui rồi trở lại nhanh gấp đôi.',
+    skill: { name: 'Voi giậm núi rung', desc: 'Gây 260% sát thương trong 2,2 ô, làm choáng 1,5 giây. Mạnh Hoạch hồi 30% máu.', cooldown: 17 },
+    look: LOOKS.manhhoach,
+  },
+  {
+    ...general, id: 'chucdung', name: 'Chúc Dung', epithet: 'Con cháu thần lửa', role: 'ranged',
+    cost: 180, hp: 450, atk: 24, interval: 0.95, range: 3, block: 0, attack: 'multi', onHit: { burn: 0.5 },
+    desc: 'Mỗi lượt phóng ba phi đao lửa vào ba tên, kẻ trúng đao cháy thêm 2 giây.',
+    skill: { name: 'Phi đao bắt tướng', desc: 'Ba kẻ địch khỏe nhất trong 3,4 ô, mỗi tên chịu 420% sát thương và choáng 2 giây.', cooldown: 17 },
+    look: { face: '#c98a5a', paint: '#c8402b', robe: '#b5301f', trim: '#e8bd2f', hat: 'buns', hatColor: '#2a1c14', weapon: 'spear', female: true, flags: true, plumes: '#e8bd2f' },
+  },
+  {
+    ...general, id: 'mocloc', name: 'Mộc Lộc', epithet: 'Đại vương động Bát Nạp', role: 'mage',
+    cost: 215, hp: 420, atk: 46, interval: 1.25, range: 3.1, block: 0, attack: 'chain',
+    desc: 'Mỗi đòn trúng hai tên, bỏ qua giáp và làm chậm 20%.',
+    skill: { name: 'Tù và gọi thú', desc: 'Hổ báo lao vào chỗ địch đông nhất trong 2,2 ô: 270% sát thương, địch sợ quá chạy ngược 2,5 giây. Chủ tướng chỉ bị chậm 40%.', cooldown: 21 },
+    look: { face: '#8a5638', paint: '#e8bd2f', robe: '#c79a4a', trim: '#3a2418', hat: 'crown', hatColor: '#e6dcc0', beard: 'wild', beardColor: '#17191c', weapon: 'staff' },
   },
 ];
