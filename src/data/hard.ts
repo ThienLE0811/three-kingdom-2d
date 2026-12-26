@@ -14,26 +14,26 @@ export const squadSize = (hard: boolean): number => (hard ? HARD_SQUAD : SQUAD_S
  */
 const POWER: Record<string, number> = {
   // Ngụy
-  duyenchau: 1.15, dinhdao: 1.25, huado: 1.4, uyenthanh: 2.05, thoxuan: 2.05,
-  haphi: 1.5, quando: 1.85, nghiepthanh: 1.7, bachlang: 1.7, gianglang: 1.85,
-  dongquan: 2.05, nhutunguy: 1.85, duongbinh: 1.4, hopphi: 1.5, phannguy: 1.4,
-  tranthuong: 1.3, vinam: 1.25, lieudong: 2.05, tanthanh: 1.7, doancoc: 1.4,
-  hoainam: 1.4, duongan: 1.5, mientruc: 1.4, thiettoa: 1.15, kiennghiep: 1.4,
+  duyenchau: 1.1, dinhdao: 1.12, huado: 1.19, uyenthanh: 1.71, thoxuan: 1.68,
+  haphi: 1.36, quando: 1.42, nghiepthanh: 1.31, bachlang: 1.31, gianglang: 1.42,
+  dongquan: 1.97, nhutunguy: 1.49, duongbinh: 1.21, hopphi: 1.27, phannguy: 1.15,
+  tranthuong: 1.3, vinam: 1.1, lieudong: 1.74, tanthanh: 1.31, doancoc: 1.32,
+  hoainam: 1.17, duongan: 1.29, mientruc: 1.4, thiettoa: 1.11, kiennghiep: 1.11,
   // Thục
-  khanvang: 2.05, holao: 2.05, bachai: 1.85, tieubai: 1.7, cothanh: 1.95,
-  bacvong: 2.05, tanda: 2.05, truongban: 2.05, xichbich: 2.05, linhlang: 1.85,
-  lacthanh: 1.15, ngoakhau: 1.2, dinhquan: 1.4, hanthuy: 1.4, phanthanh: 1.45,
-  bachde: 1.3, lothuy: 1.25, nhaidinh: 1.4, kyson: 1.6, kiemcac: 1.15,
-  trucson: 1.5, thanhdo: 1.3, vinhan: 1.15, tacoc: 1.1, truongan: 1.5,
+  khanvang: 1.9, holao: 1.83, bachai: 1.57, tieubai: 1.42, cothanh: 1.6,
+  bacvong: 1.58, tanda: 1.58, truongban: 1.58, xichbich: 1.58, linhlang: 1.42,
+  lacthanh: 1.13, ngoakhau: 1.1, dinhquan: 1.11, hanthuy: 1.25, phanthanh: 1.17,
+  bachde: 1.18, lothuy: 1.1, nhaidinh: 1.11, kyson: 1.23, kiemcac: 1.1,
+  trucson: 1.15, thanhdo: 1.2, vinhan: 1.11, tacoc: 1.1, truongan: 1.15,
   // Ngô
-  duongnhan: 1.95, nguuchu: 1.6, thandinh: 1.4, ngoquan: 1.4, hoike: 1.6,
-  tuyenthanh: 1.4, hoanthanh: 1.3, hakhau: 1.3, olam: 1.25, namquan: 1.4,
-  nhutu: 1.3, ichduong: 1.25, tieudao: 1.3, kinhchau: 1.6, dilang: 2.05,
-  dongkhau: 1.5, quanglang: 1.95, thachdinh: 1.95, donghung: 1.6, taylang: 1.5,
-  kienbinh: 1.6, lachuong: 1.6, vuxuong: 1.95, bankieu: 1.7, thachdau: 1.95,
+  duongnhan: 1.81, nguuchu: 1.43, thandinh: 1.19, ngoquan: 1.17, hoike: 1.31,
+  tuyenthanh: 1.1, hoanthanh: 1.1, hakhau: 1.1, olam: 1.1, namquan: 1.1,
+  nhutu: 1.14, ichduong: 1.2, tieudao: 1.1, kinhchau: 1.45, dilang: 1.71,
+  dongkhau: 1.34, quanglang: 1.63, thachdinh: 1.84, donghung: 1.43, taylang: 1.27,
+  kienbinh: 1.38, lachuong: 1.25, vuxuong: 1.5, bankieu: 1.39, thachdau: 1.5,
   // Quần Hùng
-  lacduong: 2.05, tythuy: 1.95, holaoquan: 1.75, huynhduong: 1.9, truonganloan: 2.05,
-  thuongson: 1.4, bocduong: 1.55, baylo: 1.4, vaytieubai: 1.45, bachmonlau: 1.25,
+  lacduong: 1.9, tythuy: 1.74, holaoquan: 1.48, huynhduong: 1.58, truonganloan: 1.68,
+  thuongson: 1.23, bocduong: 1.38, baylo: 1.11, vaytieubai: 1.27, bachmonlau: 1.1,
 };
 
 export const hardPower = (c: Chapter): number => POWER[c.id];

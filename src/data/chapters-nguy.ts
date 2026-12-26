@@ -20,7 +20,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^..tt....^^^^',
     ],
     lanes: [[[-1, 4], [3, 4], [3, 1], [8, 1], [8, 7], [12, 7], [12, 4], [14, 4]]],
-    gold: 340, hpMul: 1, atkMul: 1,
+    gold: 340, hpMul: 1.08, atkMul: 1.08,
     waves: [
       [g('linh', 6, 1.2)],
       [g('linh', 10, 0.9)],
@@ -58,7 +58,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^.tt...^^^^^^',
     ],
     lanes: [[[-1, 2], [2, 2], [2, 6], [6, 6], [6, 3], [10, 3], [10, 6], [14, 6]]],
-    gold: 400, hpMul: 1.55, atkMul: 1.3,
+    gold: 400, hpMul: 1.74, atkMul: 1.46,
     waves: [
       [g('linh', 8, 0.9)],
       [g('ky', 6, 1)],
@@ -97,7 +97,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^...^^^...^^^',
     ],
     lanes: [[[2, -1], [2, 3], [5, 3], [5, 7], [9, 7], [9, 2], [12, 2], [12, 5], [14, 5]]],
-    gold: 420, hpMul: 1.3, atkMul: 1.15,
+    gold: 420, hpMul: 1.53, atkMul: 1.36,
     waves: [
       [g('linh', 10, 0.8)],
       [g('ky', 7, 0.9)],
@@ -140,7 +140,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [5, 2], [5, 4], [14, 4]],
       [[9, 9], [9, 4], [14, 4]],
     ],
-    gold: 420, hpMul: 1.23, atkMul: 1.06,
+    gold: 420, hpMul: 1.48, atkMul: 1.27,
     waves: [
       [g('linh', 8, 0.9)],
       [g('ky', 6, 1), g('linh', 4, 1, 3, 1)],
@@ -183,7 +183,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 3], [4, 3], [4, 6], [8, 6], [8, 4], [14, 4]],
       [[8, -1], [8, 4], [14, 4]],
     ],
-    gold: 520, hpMul: 1.15, atkMul: 1.05,
+    gold: 520, hpMul: 1.4, atkMul: 1.28,
     waves: [
       [g('linh', 10, 0.7), g('linh', 4, 1, 2, 1)],
       [g('cung', 7, 0.8), g('linh', 5, 0.9, 2, 1)],
@@ -223,7 +223,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^........~~~~~',
     ],
     lanes: [[[-1, 1], [4, 1], [4, 5], [2, 5], [2, 7], [8, 7], [8, 3], [14, 3]]],
-    gold: 560, hpMul: 1.31, atkMul: 1.09,
+    gold: 560, hpMul: 1.44, atkMul: 1.2,
     waves: [
       [g('linh', 10, 0.8)],
       [g('ky', 9, 0.8)],
@@ -266,7 +266,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[2, -1], [2, 3], [6, 3], [6, 6], [14, 6]],
       [[11, -1], [11, 3], [9, 3], [9, 6], [14, 6]],
     ],
-    gold: 700, hpMul: 1.36, atkMul: 1.22,
+    gold: 700, hpMul: 1.77, atkMul: 1.59,
     waves: [
       [g('linh', 9, 0.8), g('linh', 7, 0.9, 1, 1)],
       [g('cung', 6, 0.9), g('ky', 6, 0.9, 2, 1)],
@@ -310,7 +310,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 6], [3, 6], [3, 2], [8, 2], [8, 6], [11, 6], [11, 4], [14, 4]],
       [[3, -1], [3, 2], [8, 2], [8, 6], [11, 6], [11, 4], [14, 4]],
     ],
-    gold: 680, hpMul: 1.55, atkMul: 1.25,
+    gold: 680, hpMul: 2.02, atkMul: 1.63,
     waves: [
       [g('linh', 10, 0.7), g('linh', 6, 0.8, 1, 1)],
       [g('cung', 8, 0.7), g('ky', 6, 0.8, 2, 1)],
@@ -350,7 +350,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^^^^.^^^^^^^^',
     ],
     lanes: [[[-1, 1], [11, 1], [11, 3], [3, 3], [3, 6], [11, 6], [11, 5], [14, 5]]],
-    gold: 660, hpMul: 1.42, atkMul: 1.22,
+    gold: 660, hpMul: 1.85, atkMul: 1.59,
     waves: [
       [g('ky', 12, 0.6)],
       [g('ky', 10, 0.6), g('cung', 6, 0.8, 3)],
@@ -394,7 +394,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[5, 9], [5, 6], [2, 6], [2, 2], [7, 2], [7, 4], [14, 4]],
       [[10, 9], [10, 7], [7, 7], [7, 4], [14, 4]],
     ],
-    gold: 700, hpMul: 1.56, atkMul: 1.2,
+    gold: 700, hpMul: 2.03, atkMul: 1.56,
     waves: [
       [g('linh', 12, 0.6), g('linh', 6, 0.8, 2, 1)],
       [g('cung', 9, 0.7), g('cung', 5, 0.9, 2, 1)],
@@ -435,7 +435,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 7], [3, 7], [3, 4], [1, 4], [1, 1], [6, 1], [6, 6], [10, 6], [10, 2], [14, 2]]],
-    gold: 680, hpMul: 1.71, atkMul: 1.26,
+    gold: 680, hpMul: 1.78, atkMul: 1.31,
     waves: [
       [g('ky', 10, 0.8)],
       [g('linh', 14, 0.5), g('cung', 4, 1, 3)],
@@ -479,7 +479,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[2, 9], [2, 5], [5, 5], [5, 2], [10, 2], [10, 5], [14, 5]],
       [[8, 9], [8, 5], [14, 5]],
     ],
-    gold: 820, hpMul: 1.87, atkMul: 1.57,
+    gold: 820, hpMul: 2.32, atkMul: 1.95,
     waves: [
       [g('cung', 10, 0.6), g('linh', 5, 0.8, 2, 1)],
       [g('linh', 16, 0.4), g('cung', 5, 0.9, 2, 1)],
@@ -519,7 +519,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 4], [2, 4], [2, 1], [5, 1], [5, 7], [9, 7], [9, 4], [12, 4], [12, 2], [14, 2]]],
-    gold: 760, hpMul: 1.45, atkMul: 1.2,
+    gold: 760, hpMul: 1.68, atkMul: 1.39,
     waves: [
       [g('linh', 16, 0.45), g('phap', 2, 2, 3)],
       [g('cung', 12, 0.55), g('phap', 2, 2, 3)],
@@ -564,7 +564,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [4, 2], [4, 4], [8, 4], [8, 2], [12, 2], [12, 5], [14, 5]],
       [[-1, 7], [12, 7], [12, 5], [14, 5]],
     ],
-    gold: 1200, hpMul: 1.57, atkMul: 1.38,
+    gold: 1200, hpMul: 1.85, atkMul: 1.63,
     waves: [
       [g('linh', 10, 0.6), g('linh', 10, 0.6, 1, 1)],
       [g('cung', 10, 0.7), g('ky', 8, 0.7, 1, 1)],
@@ -605,7 +605,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '~~~~~~~~~~~~..^^',
     ],
     lanes: [[[-1, 4], [2, 4], [2, 1], [6, 1], [6, 7], [10, 7], [10, 4], [14, 4]]],
-    gold: 860, hpMul: 2.2, atkMul: 1.62,
+    gold: 860, hpMul: 2.68, atkMul: 1.98,
     waves: [
       [g('linh', 18, 0.42)],
       [g('cung', 14, 0.5), g('ky', 6, 0.7, 4)],
@@ -690,7 +690,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 6], [14, 6]],
       [[11, -1], [11, 6], [14, 6]],
     ],
-    gold: 1150, hpMul: 2.27, atkMul: 2.02,
+    gold: 1150, hpMul: 2.59, atkMul: 2.3,
     waves: [
       [g('linh', 10, 0.6), g('linh', 8, 0.6, 1, 1), g('linh', 4, 1, 2, 2)],
       [g('cung', 8, 0.7), g('ky', 8, 0.7, 1, 1)],
@@ -734,7 +734,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [4, 2], [4, 5], [9, 5], [9, 1], [12, 1], [12, 4], [14, 4]],
       [[-1, 7], [9, 7], [9, 1], [12, 1], [12, 4], [14, 4]],
     ],
-    gold: 1100, hpMul: 2.08, atkMul: 1.61,
+    gold: 1100, hpMul: 2.45, atkMul: 1.9,
     waves: [
       [g('ky', 12, 0.5), g('linh', 12, 0.5, 1, 1)],
       [g('cung', 12, 0.55), g('ky', 10, 0.55, 2, 1)],
@@ -779,7 +779,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 1], [3, 1], [3, 4], [8, 4], [8, 1], [12, 1], [12, 4], [14, 4]],
       [[-1, 7], [8, 7], [8, 1], [12, 1], [12, 4], [14, 4]],
     ],
-    gold: 1150, hpMul: 2.06, atkMul: 1.46,
+    gold: 1150, hpMul: 2.68, atkMul: 1.9,
     waves: [
       [g('linh', 20, 0.35), g('linh', 16, 0.4, 1, 1)],
       [g('cung', 14, 0.5), g('linh', 16, 0.4, 2, 1)],
@@ -824,7 +824,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [3, 2], [3, 6], [7, 6], [7, 3], [11, 3], [11, 5], [14, 5]],
       [[9, 9], [9, 6], [7, 6], [7, 3], [11, 3], [11, 5], [14, 5]],
     ],
-    gold: 1200, hpMul: 2.03, atkMul: 1.74,
+    gold: 1200, hpMul: 2.15, atkMul: 1.84,
     waves: [
       [g('ky', 12, 0.5), g('linh', 12, 0.5, 1, 1)],
       [g('cung', 14, 0.5), g('ky', 10, 0.55, 2, 1)],
@@ -868,7 +868,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 1], [5, 1], [5, 4], [9, 4], [9, 2], [12, 2], [12, 5], [14, 5]],
       [[3, 9], [3, 6], [9, 6], [9, 2], [12, 2], [12, 5], [14, 5]],
     ],
-    gold: 1200, hpMul: 2.24, atkMul: 1.87,
+    gold: 1200, hpMul: 2.69, atkMul: 2.24,
     waves: [
       [g('linh', 18, 0.38), g('linh', 14, 0.45, 1, 1)],
       [g('cung', 12, 0.5), g('ky', 10, 0.5, 2, 1)],
@@ -913,7 +913,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 4], [2, 4], [2, 1], [6, 1], [6, 5], [10, 5], [10, 3], [14, 3]],
       [[6, 9], [6, 5], [10, 5], [10, 3], [14, 3]],
     ],
-    gold: 1250, hpMul: 1.92, atkMul: 1.6,
+    gold: 1250, hpMul: 2.23, atkMul: 1.86,
     waves: [
       [g('ky', 14, 0.45), g('linh', 10, 0.5, 2, 1)],
       [g('cung', 14, 0.45), g('thuan', 6, 0.8, 2, 1)],
@@ -1003,7 +1003,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 3], [4, 3], [4, 6], [8, 6], [8, 3], [12, 3], [12, 5], [14, 5]],
       [[2, -1], [2, 1], [8, 1], [8, 3], [12, 3], [12, 5], [14, 5]],
     ],
-    gold: 1300, hpMul: 2.54, atkMul: 2.04,
+    gold: 1300, hpMul: 2.64, atkMul: 2.12,
     waves: [
       [g('camtu', 6, 0.9), g('linh', 16, 0.4, 1, 1)],
       [g('cung', 14, 0.45), g('cung', 8, 0.6, 2, 1)],
@@ -1047,7 +1047,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 1], [3, 1], [3, 4], [7, 4], [7, 1], [11, 1], [11, 4], [14, 4]],
       [[-1, 7], [11, 7], [11, 4], [14, 4]],
     ],
-    gold: 1400, hpMul: 1.8, atkMul: 1.54,
+    gold: 1400, hpMul: 2.27, atkMul: 1.94,
     waves: [
       [g('linh', 20, 0.35), g('linh', 16, 0.4, 1, 1)],
       [g('ky', 14, 0.42), g('cung', 12, 0.5, 1, 1)],
