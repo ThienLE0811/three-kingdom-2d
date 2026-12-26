@@ -1,6 +1,7 @@
 import type { BossAbility, Chapter, EnemyDef, Group, UnitDef } from '../data/types';
 import { BONDS, UNIT_BY_ID, type Bond } from '../data/units';
 import { factionOf } from '../data/factions';
+import { NO_PERKS, type Perks } from '../data/upgrades';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { BOSS_EVERY, BOSS_LEAK_CAP, ENDLESS_GOLD, MAX_OVERLAP, REPAIR, endlessAtk, endlessBossAtk, endlessBossHp, endlessHp, endlessWave } from './endless';
 import { Lane } from './lane';
@@ -179,7 +180,9 @@ export class Battle {
 
   time = 0;
   gold: number;
-  cityHp = MAX_CITY;
+  /** Độ bền lúc đầu trận, đã tính nâng cấp. */
+  readonly maxCity: number;
+  cityHp: number;
   /** Số đợt đã gọi ra. */
   wave = 0;
   /** Thời điểm đợt kế tiếp tự đến; null khi chưa bắt đầu hoặc đã hết đợt. */
@@ -199,8 +202,9 @@ export class Battle {
   private spawns: Spawn[] = [];
   private uid = 1;
 
-  constructor(readonly chapter: Chapter, readonly rng: () => number = Math.random, readonly endless = false) {
-    this.gold = endless ? ENDLESS_GOLD : chapter.gold;
+  constructor(readonly chapter: Chapter, readonly rng: () => number = Math.random, readonly endless = false, readonly perks: Perks = NO_PERKS) {
+    this.gold = (endless ? ENDLESS_GOLD : chapter.gold) + perks.gold;
+    this.cityHp = this.maxCity = MAX_CITY + perks.city;
     this.lanes = chapter.lanes.map((l) => new Lane(l));
     for (const lane of this.lanes) for (const [c, r] of lane.tiles()) this.road.add(`${c},${r}`);
     this.city = chapter.lanes[0][chapter.lanes[0].length - 1];
@@ -245,8 +249,9 @@ export class Battle {
     const def = UNIT_BY_ID[id];
     if (this.whyNot(def, c, r)) return null;
     this.gold -= def.cost;
+    const hp = this.hpAt(def, 1);
     const u: Unit = {
-      uid: this.uid++, def, c, r, x: c + 0.5, y: r + 0.5, level: 1, hp: def.hp, maxHp: def.hp,
+      uid: this.uid++, def, c, r, x: c + 0.5, y: r + 0.5, level: 1, hp, maxHp: hp,
       cd: 0.3, skillCd: 5, down: 0, stun: 0, atkBuff: 0, atkBuffUntil: 0, speedBuff: 0, speedBuffUntil: 0,
       invulnUntil: 0, guard: 0, guardUntil: 0, extraBlock: 0, extraBlockUntil: 0,
       incomeCd: def.income?.every ?? 0, joined: this.wave, lastHurt: -99, lastAttack: -99, facing: -1, spent: def.cost, stood: false, standUntil: 0, drive: 0, blocking: 0,
@@ -289,6 +294,10 @@ export class Battle {
     return this.endless ? def.maxLevel * 2 : def.maxLevel;
   }
 
+  hpAt(def: UnitDef, level: number): number {
+    return def.hp * levelHp(level) * (1 + this.perks.hp);
+  }
+
   upgrade(u: Unit): boolean {
     if (u.level >= this.maxLevel(u.def)) return false;
     const cost = upgradeCost(u.def, u.level);
@@ -296,7 +305,7 @@ export class Battle {
     this.gold -= cost;
     u.spent += cost;
     u.level++;
-    const max = u.def.hp * levelHp(u.level);
+    const max = this.hpAt(u.def, u.level);
     if (u.down <= 0) u.hp += max - u.maxHp;
     u.maxHp = max;
     return true;
@@ -371,17 +380,17 @@ export class Battle {
     mul += DRIVE * u.drive;
     if (u.standUntil) mul += STAND_ATK;
     if (u.atkBuffUntil > this.time) mul += u.atkBuff;
-    return u.def.atk * levelAtk(u.level) * mul;
+    return u.def.atk * levelAtk(u.level) * mul * (1 + this.perks.atk);
   }
 
   intervalOf(u: Unit): number {
-    let speed = 1 + this.bondSum(u, 'speed') + this.auraSum(u, 'speed');
+    let speed = 1 + this.bondSum(u, 'speed') + this.auraSum(u, 'speed') + (u.def.role === 'ranged' ? this.perks.rapid : 0);
     if (u.speedBuffUntil > this.time) speed += u.speedBuff;
     return u.def.interval / speed;
   }
 
   skillCooldown(u: Unit): number {
-    return u.def.skill ? u.def.skill.cooldown * (1 - Math.min(HASTE_CAP, this.bondSum(u, 'haste'))) : 0;
+    return u.def.skill ? u.def.skill.cooldown * (1 - Math.min(HASTE_CAP, this.bondSum(u, 'haste') + this.perks.haste)) : 0;
   }
 
   // ---------- Đợt quân ----------
@@ -427,7 +436,7 @@ export class Battle {
 
   private startWave(): void {
     this.gold += this.earlyBonus();
-    if (this.wave > 0) this.gold += 35 + this.wave * 10;
+    if (this.wave > 0) this.gold += 35 + this.wave * 10 + this.perks.income;
     let last = 0;
     for (const g of this.upcoming) {
       for (let i = 0; i < g.n; i++) {
@@ -439,8 +448,8 @@ export class Battle {
     this.wave++;
     this.nextAt = this.wave < this.totalWaves ? this.time + last + WAVE_GAP : null;
     this.events.push({ k: 'wave', n: this.wave });
-    if (this.endless && this.wave > 1 && this.wave % BOSS_EVERY === 1 && this.cityHp < MAX_CITY) {
-      const amount = Math.min(REPAIR, MAX_CITY - this.cityHp);
+    if (this.endless && this.wave > 1 && this.wave % BOSS_EVERY === 1 && this.cityHp < this.maxCity) {
+      const amount = Math.min(REPAIR, this.maxCity - this.cityHp);
       this.cityHp += amount;
       this.events.push({ k: 'repair', amount });
     }
@@ -519,7 +528,7 @@ export class Battle {
   private retreat(u: Unit): void {
     u.hp = 0;
     u.standUntil = 0;
-    u.down = RETREAT_TIME;
+    u.down = RETREAT_TIME - this.perks.retreat;
     this.events.push({ k: 'down', unit: u });
   }
 
@@ -595,6 +604,7 @@ export class Battle {
     this.events.push({ k: 'end', won });
   }
 
+  /** Mốc sao tính theo độ bền gốc, nên thành được đắp thêm thì dễ lấy ba sao hơn. */
   get stars(): number {
     if (this.state !== 'won') return 0;
     return this.cityHp >= MAX_CITY * 0.9 ? 3 : this.cityHp >= MAX_CITY * 0.5 ? 2 : 1;
@@ -834,7 +844,7 @@ export class Battle {
       }
     });
 
-    let speed = e.def.speed;
+    let speed = e.def.speed * (1 - this.perks.snare);
     if (e.slowUntil > this.time) speed *= 1 - e.slow;
     const drum = e.drumUntil > this.time ? e.drum : 0;
     speed *= 1 + Math.max(drum, e.hasteUntil > this.time ? e.haste : 0);

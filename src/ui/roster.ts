@@ -51,6 +51,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Tung tuyệt kỹ. '), 'Nạp đầy là tướng tự tung ngay khi có địch trong tầm, riêng chiêu cứu chữa đợi có người bị thương nặng. Muốn tự canh lúc bấm thì tắt "Tự tung chiêu", rồi bấm vào thẻ đang sáng.'),
       h('li', {}, h('strong', {}, 'Đổi vị trí. '), 'Tướng không giao chiến thì kéo sang ô khác được, không tốn gì. Cũng có thể bấm vào tướng rồi chọn "Di chuyển".'),
       h('li', {}, h('strong', {}, 'Hết máu thì rút lui. '), 'Tướng trở lại sau 14 giây, không mất hẳn.'),
+      h('li', {}, h('strong', {}, 'Đổi sao lấy nâng cấp. '), 'Mỗi trận cho tối đa ba sao. Dùng sao ở mục "Nâng cấp" để phe mình mạnh lên lâu dài, muốn chọn lại lúc nào cũng được.'),
       h('li', {}, h('strong', {}, 'Gọi đợt sớm '), 'để nhận thêm quân lương.'),
       h('li', {}, h('strong', {}, 'Thủ vô tận. '), 'Mở ở mỗi bản đồ sau khi thắng. Địch mạnh dần mãi, tướng nâng được tới cấp 10. Kỷ lục là số đợt đã dọn sạch.'),
       hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận với những người cùng mở trang này.')),

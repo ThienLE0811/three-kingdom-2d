@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS } from '../src/data/factions';
+import { upgradesOf } from '../src/data/upgrades';
 import { CODE_ORDER, decodeProgress, encodeProgress } from '../src/cloud/code';
 import { ALL_MAPS, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
 import { readScores } from '../src/cloud/scores';
@@ -125,6 +126,7 @@ describe('kho dữ liệu chung', () => {
     a.save.faction = 'thuc';
     a.setSquad(FACTIONS[1], ['quanvu', 'luubi']);
     FACTIONS[1].chapters.slice(0, 5).forEach((c) => a.recordWin(c.id, 2));
+    a.buyUpgrade(FACTIONS[1], upgradesOf('thuc')[0]);
     await settle();
     expect(a.syncState()).toBe('on');
 
@@ -134,6 +136,7 @@ describe('kho dữ liệu chung', () => {
     expect(b.reachedIndex(FACTIONS[1])).toBe(5);
     expect(b.save.faction).toBe('thuc');
     expect(b.save.squads).toEqual({ thuc: ['quanvu', 'luubi'] });
+    expect(b.starsLeft(FACTIONS[1])).toBe(8);
   });
 
   it('trận mới chen vào giữa không đẩy lùi người đã chơi xa', async () => {

@@ -15,6 +15,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | --- | --- |
 | Phe: tướng khởi đầu, màu cờ, tên các hồi, thứ tự trùm vô tận | `src/data/factions.ts` |
 | Số tướng mang vào trận, liên kết gợi ý, bước chọn đội hình | `src/data/squad.ts`, `src/ui/squadDialog.ts` |
+| Nâng cấp bằng sao: giá, mức tăng | `src/data/upgrades.ts`, `src/ui/upgradeDialog.ts` |
 | Tướng Thục, lính, liên kết của cả ba phe | `src/data/units.ts` |
 | Tướng và lính tinh nhuệ của Ngụy, Ngô | `src/data/units-nguy.ts`, `src/data/units-ngo.ts` |
 | Ngoại hình người vừa là tướng nhà vừa là địch | `src/data/looks.ts` |
@@ -63,7 +64,9 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, faction }` | chỉ chính người đó đọc và ghi |
+| `data/users/<id>/progress` | `{ stars, best, faction, squads, upgrades }` | chỉ chính người đó đọc và ghi |
 | `endless/<id>` | `{ best }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
+
+Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó cũng chơi không nâng cấp.
 
 Khi hai nơi lệch nhau, game luôn giữ mốc cao hơn. Điểm do trình duyệt của người chơi gửi lên nên có thể bị làm giả; chủ trang xóa tài liệu `endless/<id>` để gỡ.

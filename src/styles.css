@@ -396,6 +396,19 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .code-note { margin-top: 8px; color: #ffd84d; }
 .choose-lead { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; }
 
+/* ---------- Nâng cấp ---------- */
+.sheet.upgrades { width: min(680px, calc(100vw - 24px)); }
+.upgrade-purse { position: sticky; top: -24px; padding: 6px 0; background: var(--deep); font-size: 20px; font-weight: 800; color: #ffd84d; }
+.upgrade-list { display: grid; margin: 10px 0 16px; }
+.upgrade-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 11px 0; line-height: 1.33; border-top: 1.5px solid rgb(233 197 103 / 0.25); }
+.upgrade-row h3 { font-size: 23px; color: #fff3cd; }
+.upgrade-row .btn { flex: none; min-width: 104px; }
+.upgrade-now { color: #9fe3bf; }
+.pips { font: 400 15px/1 var(--text); letter-spacing: 2px; color: var(--gold); vertical-align: 2px; white-space: nowrap; }
+.pips .off { color: rgb(247 236 202 / 0.25); }
+.upgrade-foot { display: flex; align-items: center; gap: 16px; line-height: 1.33; }
+.upgrade-foot .btn { flex: none; }
+
 /* ---------- Chọn đội hình ---------- */
 .sheet.squad { width: min(900px, calc(100vw - 24px)); padding-bottom: 0; }
 .squad-foes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -541,7 +554,10 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .flag-name { font-size: 36px; }
   .flag-body { gap: 3px; padding: 0 12px; }
   .world-field { right: 290px; }
-  .title-actions { position: fixed; left: 14px; right: 300px; bottom: 10px; margin: 0; gap: 5px; }
+  /* Một hàng thôi, để không che các trận trên bản đồ */
+  .title-actions { position: fixed; left: 14px; right: 300px; bottom: 10px; margin: 0; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .title-actions .btn { flex: none; }
+  .roomy { display: none; }
   .title-actions .btn { padding: 8px 10px; font-size: 14px; }
   .node { font-size: 14px; padding: 2px; }
   .node-flag { width: 34px; height: 34px; font-size: 20px; }

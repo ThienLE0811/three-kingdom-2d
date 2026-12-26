@@ -3,13 +3,14 @@ import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { portrait } from '../render/figures';
 import { paintCampaign } from '../render/campaignMap';
-import { reachedIndex, save } from '../save';
+import { reachedIndex, save, starsLeft } from '../save';
 import { fill, h, setText, starRow } from './dom';
 import { openGuide, openRoster } from './roster';
 import { onBoard } from '../cloud/board';
 import { hasCloud } from '../cloud/host';
 import { myRank, openBoard } from './boardDialog';
 import { openProgress } from './progressDialog';
+import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { prepareBattle } from './prepare';
 import { musicOn, toggleMusic } from './sound';
 
@@ -44,6 +45,13 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
       h('span', { class: 'act-name' }, name));
   });
   const musicBtn = h('button', { class: 'btn', 'aria-pressed': String(musicOn()), onclick: () => { toggleMusic(); musicBtn.setAttribute('aria-pressed', String(musicOn())); } }, 'Nhạc');
+  const upgradeBtn = h('button', { class: 'btn', onclick: () => openUpgrades(faction, drawUpgrade) });
+  function drawUpgrade(): void {
+    const left = starsLeft(faction);
+    setText(upgradeBtn, left ? `Nâng cấp ${left}★` : 'Nâng cấp');
+    upgradeBtn.classList.toggle('primary', canBuyUpgrade(faction));
+  }
+  drawUpgrade();
   const detail = h('section', { class: 'brief', 'aria-live': 'polite' });
   const field = h('div', { class: 'world-field' }, map, nodeBox);
   const screen = h('main', { class: 'campaign', style: `--faction:${faction.color};--faction-dark:${faction.dark}` },
@@ -51,9 +59,10 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
     h('header', { class: 'title-block' },
       h('h1', {}, 'Tam Quốc ', h('br'), 'Thủ Thành'),
       h('div', { class: 'title-actions' },
-        h('button', { class: 'btn', onclick: exits.change }, `Phe ${faction.name}, đổi phe`),
+        h('button', { class: 'btn', title: 'Đổi phe', onclick: exits.change }, `Phe ${faction.name}`, h('span', { class: 'roomy' }, ', đổi phe')),
         h('button', { class: 'btn', onclick: () => openRoster(faction) }, 'Danh tướng'),
-        h('button', { class: 'btn', onclick: openProgress }, 'Lưu tiến độ'),
+        upgradeBtn,
+        h('button', { class: 'btn', title: 'Lưu tiến độ', onclick: openProgress }, 'Lưu', h('span', { class: 'roomy' }, ' tiến độ')),
         hasCloud() && h('button', { class: 'btn', onclick: () => openBoard(chapters[chosen].id) }, 'Xếp hạng'),
         h('button', { class: 'btn', onclick: () => openGuide(faction) }, 'Cách chơi'),
         musicBtn)),

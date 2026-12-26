@@ -4,6 +4,7 @@
  */
 import { FACTIONS, FACTION_BY_ID, rosterOf, type FactionId } from '../data/factions';
 import { SQUAD_SIZE, generalsIn } from '../data/squad';
+import { readLevels, type Levels } from '../data/upgrades';
 import { mergeProgress, save, useAccount } from '../save';
 import { isRefused, readFresh, writeQueue, type Session } from './host';
 import { MAX_BEST, MAX_STARS, beats, mergeScores, readScores } from './scores';
@@ -39,9 +40,18 @@ function readSquads(data: unknown): Partial<Record<FactionId, string[]>> {
   return out;
 }
 
+function readUpgrades(data: unknown): Partial<Record<FactionId, Levels>> {
+  const out: Partial<Record<FactionId, Levels>> = {};
+  for (const f of FACTIONS) {
+    const levels = readLevels(f.id, (data as Record<string, unknown> | undefined)?.[f.id]);
+    if (Object.keys(levels).length) out[f.id] = levels;
+  }
+  return out;
+}
+
 function read(data: Record<string, unknown> | undefined) {
   const faction = data?.faction as FactionId;
-  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads) };
+  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads), upgrades: readUpgrades(data?.upgrades) };
 }
 
 const path = () => `data/users/${session!.me}/progress`;
@@ -72,6 +82,7 @@ export async function pushProgress(): Promise<void> {
         best: mergeScores(theirs.best, save.best),
         ...(save.faction && { faction: save.faction }),
         squads: { ...theirs.squads, ...save.squads },
+        upgrades: { ...theirs.upgrades, ...save.upgrades },
       });
     });
     setSync('on');

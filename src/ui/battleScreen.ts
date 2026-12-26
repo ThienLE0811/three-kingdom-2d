@@ -3,15 +3,16 @@ import { lookIn, type Faction } from '../data/factions';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { UNIT_BY_ID } from '../data/units';
 import { debutIn } from '../sim/endless';
-import { Battle, MAX_CITY, STEP, levelAtk, levelHp, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
+import { Battle, STEP, levelAtk, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
 import { BattleView } from '../render/battleView';
 import { enemyLook, portrait } from '../render/figures';
 import { playEvent, playUi, unlockAudio } from '../audio';
 import { playMusic } from '../music';
 import { musicOn, toggleMusic, toggleSound } from './sound';
-import { enlist, fieldedUnits, persist, recordEndless, recordWin, save, squadOf } from '../save';
+import { enlist, fieldedUnits, perksFor, persist, recordEndless, recordWin, save, squadOf, starsLeft } from '../save';
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { mustChoose } from './squadDialog';
+import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { tellStory } from './story';
 import { CARD_FACE, FOE_FACE, fieldWidth, prepareBattle, rememberField } from './prepare';
 import { board, joined, onBoard } from '../cloud/board';
@@ -27,7 +28,8 @@ interface Card { def: UnitDef; el: HTMLButtonElement; sub: HTMLElement; count: H
 export function battleScreen(root: HTMLElement, faction: Faction, index: number, endless: boolean, exits: BattleExits): () => void {
   const { chapters } = faction;
   const chapter = chapters[index];
-  const battle = new Battle(chapter, Math.random, endless);
+  const battle = new Battle(chapter, Math.random, endless, perksFor(faction, endless));
+  const oldStars = save.stars[chapter.id] ?? 0;
   const oldBest = save.best[chapter.id] ?? 0;
   battle.autoSkill = !save.manual;
   const canvas = h('canvas', { class: 'field' });
@@ -319,7 +321,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       }),
       !!def.income && row('Quân lương', `${battle.incomeOf(u)} mỗi ${def.income.every} giây`),
       battle.guardOf(u) > 0 && row('Được che chở', `giảm ${Math.round(battle.guardOf(u) * 100)}%`),
-      row('Máu', u.down > 0 ? `trở lại sau ${Math.ceil(u.down)} giây` : `${Math.ceil(u.hp)}/${Math.round(u.maxHp)}`, u.down > 0 ? undefined : String(Math.round(def.hp * levelHp(u.level + 1)))),
+      row('Máu', u.down > 0 ? `trở lại sau ${Math.ceil(u.down)} giây` : `${Math.ceil(u.hp)}/${Math.round(u.maxHp)}`, u.down > 0 ? undefined : String(Math.round(battle.hpAt(def, u.level + 1)))),
       def.atk > 0 && row('Mỗi đòn', `${battle.intervalOf(u).toFixed(1).replace('.', ',')} giây`),
       def.block > 0 && row('Chặn', `${battle.blockOf(u)} tên`));
     fill(pop,
@@ -365,7 +367,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   // ---------- Đồng bộ giao diện ----------
   let previewWave = -1;
   function sync(): void {
-    setText(city, `${battle.cityHp}/${MAX_CITY}`);
+    setText(city, `${battle.cityHp}/${battle.maxCity}`);
     city.parentElement!.classList.toggle('danger', battle.cityHp <= 6);
     setText(gold, String(Math.floor(battle.gold)));
     setText(wave, endless ? String(battle.wave) : `${battle.wave}/${battle.totalWaves}`);
@@ -462,20 +464,27 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     const last = index === chapters.length - 1;
     const squad = squadOf(faction);
     const waiting = fresh.filter((id) => !UNIT_BY_ID[id].soldier && !squad.includes(id)).map((id) => UNIT_BY_ID[id].name);
+    const gained = Math.max(0, battle.stars - oldStars);
+    const buyable = canBuyUpgrade(faction);
+    const spare = h('p', { class: 'result-note' });
+    const drawSpare = () => setText(spare, `${gained ? `Nhận thêm ${gained} sao. ` : ''}Bạn còn ${starsLeft(faction)} sao chưa dùng.`);
+    drawSpare();
     const go = (fn: () => void) => () => { d.close(); fn(); };
     const d: HTMLDialogElement = openDialog('sheet result', won ? 'Thắng trận' : 'Thất thủ', [
       h('h2', {}, won ? 'Giữ được thành' : 'Thành thất thủ'),
       won ? starRow(battle.stars) : null,
       h('p', {}, won
-        ? `${chapter.place} còn ${battle.cityHp}/${MAX_CITY} độ bền.${battle.stars < 3 ? ' Giữ từ 18 trở lên để được ba sao.' : ''}`
+        ? `${chapter.place} còn ${battle.cityHp}/${battle.maxCity} độ bền.${battle.stars < 3 ? ' Giữ từ 18 trở lên để được ba sao.' : ''}`
         : `Bạn cầm cự được đến đợt ${battle.wave}/${battle.totalWaves}. Thử đặt tướng cận chiến ở nơi nhiều tướng tay dài bắn tới, và nâng cấp sớm hơn.`),
       fresh.length ? h('div', { class: 'joiners' }, ...fresh.map((id) => {
         const u = UNIT_BY_ID[id];
         return h('div', {}, portrait(lookIn(faction, u.id), 120, '#1f5f7d'), h('strong', {}, `${u.name} gia nhập`), h('span', { class: `role ${u.role}` }, ROLE_NAME[u.role]), h('p', {}, u.desc));
       })) : null,
       waiting.length ? h('p', { class: 'result-note' }, `Đội hình đã đủ người nên ${waiting.join(' và ')} đang chờ. Trước trận sau bạn có thể đổi người.`) : null,
+      gained || buyable ? spare : null,
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
+        buyable && h('button', { class: 'btn', onclick: () => openUpgrades(faction, drawSpare) }, 'Nâng cấp'),
         !won && mustChoose(faction) && h('button', { class: 'btn', onclick: go(() => exits.march(index)) }, 'Đổi đội hình'),
         h('button', { class: won && !last ? 'btn' : 'btn primary', autofocus: !won || last, onclick: go(() => exits.play(index)) }, 'Đánh lại'),
         won && !last ? h('button', { class: 'btn primary', autofocus: true, onclick: go(() => exits.march(index + 1)) }, `Sang ${chapters[index + 1].name}`) : null),

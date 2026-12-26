@@ -1,6 +1,7 @@
 import type { Faction, FactionId } from './data/factions';
 import { SQUAD_SIZE, fitSquad, generalsIn } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
+import { NO_PERKS, perksOf, readLevels, spentOn, type Levels, type Perks, type Upgrade } from './data/upgrades';
 
 const KEY = 'tam-quoc-thu-thanh';
 
@@ -12,6 +13,8 @@ export interface Progress {
   faction?: FactionId;
   /** Đội hình người chơi đã chọn cho từng phe. */
   squads?: Partial<Record<FactionId, string[]>>;
+  /** Nâng cấp đã mua bằng sao của từng phe. Sao không bị trừ, chỉ tính là đã dùng. */
+  upgrades?: Partial<Record<FactionId, Levels>>;
 }
 
 interface SaveData extends Progress {
@@ -82,6 +85,11 @@ export function mergeProgress(from: Progress): number {
     save.squads = { ...save.squads, [f]: squad };
     joined = true;
   }
+  for (const [f, levels] of Object.entries(from.upgrades ?? {}) as [FactionId, Levels][]) {
+    if (save.upgrades?.[f]) continue;
+    save.upgrades = { ...save.upgrades, [f]: levels };
+    joined = true;
+  }
   if (raised || adopt || joined) changed(true);
   return raised;
 }
@@ -99,7 +107,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, faction: own.faction, squads: own.squads, known: own.known, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, faction: own.faction, squads: own.squads, upgrades: own.upgrades, known: own.known, account: id });
   changed(true);
 }
 
@@ -135,6 +143,36 @@ export function enlist(f: Faction, ids: string[]): void {
   if (!squad) return;
   setSquad(f, [...new Set([...squad, ...generalsIn(ids)])].slice(0, Math.max(SQUAD_SIZE, squad.length)));
 }
+
+// ---------- Nâng cấp bằng sao ----------
+export const starsOf = (f: Faction): number => f.chapters.reduce((s, c) => s + (save.stars[c.id] ?? 0), 0);
+
+/** Các cấp đang có hiệu lực. Bản lưu dùng quá số sao đang có thì coi như chưa mua gì, để người chơi chọn lại. */
+export function levelsOf(f: Faction): Levels {
+  const levels = readLevels(f.id, save.upgrades?.[f.id]);
+  return spentOn(f.id, levels) <= starsOf(f) ? levels : {};
+}
+
+export const starsLeft = (f: Faction): number => starsOf(f) - spentOn(f.id, levelsOf(f));
+
+/** Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. */
+export const perksFor = (f: Faction, endless: boolean): Perks => (endless ? NO_PERKS : perksOf(f.id, levelsOf(f)));
+
+function setLevels(f: Faction, levels: Levels): void {
+  save.upgrades = { ...save.upgrades, [f.id]: levels };
+  persist();
+}
+
+export function buyUpgrade(f: Faction, u: Upgrade): boolean {
+  const levels = levelsOf(f);
+  const level = levels[u.id] ?? 0;
+  if (level >= u.costs.length || u.costs[level] > starsLeft(f)) return false;
+  setLevels(f, { ...levels, [u.id]: level + 1 });
+  return true;
+}
+
+/** Lấy lại toàn bộ sao đã dùng để chọn lại từ đầu. */
+export const resetUpgrades = (f: Faction): void => setLevels(f, {});
 
 export function markKnown(ids: string[]): void {
   save.known = [...new Set([...(save.known ?? []), ...ids])];

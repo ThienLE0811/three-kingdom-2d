@@ -1,7 +1,7 @@
 import { FACTIONS, rosterOf, type FactionId } from '../data/factions';
 import { UNIT_BY_ID } from '../data/units';
 import { groupPortrait } from '../render/figures';
-import { ownedUnits, save } from '../save';
+import { ownedUnits, save, starsOf } from '../save';
 import { h } from './dom';
 import { openProgress } from './progressDialog';
 
@@ -9,7 +9,7 @@ import { openProgress } from './progressDialog';
 export function factionScreen(root: HTMLElement, onPick: (id: FactionId) => void): () => void {
   const banners = FACTIONS.map((f) => {
     const won = f.chapters.filter((c) => save.stars[c.id]).length;
-    const stars = f.chapters.reduce((n, c) => n + (save.stars[c.id] ?? 0), 0);
+    const stars = starsOf(f);
     const generals = rosterOf(f).filter((id) => !UNIT_BY_ID[id].soldier);
     const have = ownedUnits(f).filter((id) => !UNIT_BY_ID[id].soldier).length;
     const progress = won
