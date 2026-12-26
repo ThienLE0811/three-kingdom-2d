@@ -8,12 +8,14 @@ export const ENDLESS_GOLD = 480;
 export const MAX_OVERLAP = 3;
 
 /** Máu tăng theo cấp số nhân, còn quân lương chỉ tăng đều: sớm muộn thành cũng vỡ. */
-export const endlessHp = (wave: number) => 1.1 * 1.085 ** (wave - 1);
+export const endlessHp = (wave: number) => 1.1 * 1.105 ** (wave - 1);
 /** Chủ tướng vốn đã nhiều máu nên tăng chậm hơn, để đợt có trùm không thành bức tường. */
-export const endlessBossHp = (wave: number) => 0.9 * 1.062 ** (wave - 1);
+export const endlessBossHp = (wave: number) => 0.9 * 1.053 ** (wave - 1);
 /** Một chủ tướng lọt qua thì đau, nhưng không mất thành ngay. */
 export const BOSS_LEAK_CAP = 8;
-export const endlessAtk = (wave: number) => 1.05 * 1.045 ** (wave - 1);
+export const endlessAtk = (wave: number) => 1.05 * 1.052 ** (wave - 1);
+/** Chiêu của chủ tướng đánh cả đội cùng lúc nên cũng phải tăng chậm hơn. */
+export const endlessBossAtk = (wave: number) => 1.05 * 1.035 ** (wave - 1);
 
 const TROOPS: { type: string; from: number; cost: number; gap: number; max?: number }[] = [
   { type: 'linh', from: 1, cost: 1, gap: 0.75 },
@@ -32,7 +34,7 @@ const TROOPS: { type: string; from: number; cost: number; gap: number; max?: num
 /** Loại lính ra mắt ở đợt này, nếu có. */
 export const debutIn = (wave: number) => TROOPS.find((t) => t.from === wave)?.type;
 
-export function endlessWave(wave: number, lanes: number, rng: () => number, bosses: string[]): Group[] {
+export function endlessWave(wave: number, lanes: number, rng: () => number, bosses: string[][]): Group[] {
   const boss = wave % BOSS_EVERY === 0;
   const budget = Math.min(46, 6 + wave * 1.9) * (boss ? 0.6 : 1);
   const pool = TROOPS.filter((t) => t.from <= wave);
@@ -64,7 +66,12 @@ export function endlessWave(wave: number, lanes: number, rng: () => number, boss
   if (boss) {
     const k = wave / BOSS_EVERY - 1;
     const count = Math.min(3, 1 + Math.floor(k / 6));
-    for (let i = 0; i < count; i++) groups.push({ type: bosses[(k + i * 3) % bosses.length], n: 1, gap: 1, at: 4 + i * 4, lane: (k + i) % lanes });
+    // Lên hết các bậc thì xoay vòng ba bậc cuối. Mỗi người cùng ra một đợt thuộc một bậc khác nhau nên không trùng.
+    const loop = Math.min(3, bosses.length);
+    for (let i = 0; i < count; i++) {
+      const tier = bosses[k + i < bosses.length ? k + i : bosses.length - loop + (k + i) % loop];
+      groups.push({ type: tier[Math.floor(rng() * tier.length)], n: 1, gap: 1, at: 4 + i * 4, lane: (k + i) % lanes });
+    }
   }
   return groups;
 }

@@ -115,11 +115,11 @@ test('vô tận: loại mới ra đúng đợt ra mắt, mỗi đợt nhiều nh
   for (const type of NEW) {
     const wave = Array.from({ length: 30 }, (_, i) => i + 1).find((w) => debutIn(w) === type)!;
     expect(wave % 5).not.toBe(0);
-    expect(endlessWave(wave, 1, makeRng(2), ['lubu']).some((g) => g.type === type)).toBe(true);
+    expect(endlessWave(wave, 1, makeRng(2), [['lubu']]).some((g) => g.type === type)).toBe(true);
   }
   const rng = makeRng(4);
   for (let w = 7; w < 80; w++) for (const lanes of [1, 2, 3]) {
-    const groups = endlessWave(w, lanes, rng, ['lubu']);
+    const groups = endlessWave(w, lanes, rng, [['lubu']]);
     expect(groups.filter((g) => g.type === 'trongtran').reduce((n, g) => n + g.n, 0)).toBeLessThanOrEqual(2);
     for (const g of groups) expect(g.n).toBeGreaterThan(0);
   }

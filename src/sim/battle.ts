@@ -2,7 +2,7 @@ import type { BossAbility, Chapter, EnemyDef, Group, UnitDef } from '../data/typ
 import { BONDS, UNIT_BY_ID, type Bond } from '../data/units';
 import { factionOf } from '../data/factions';
 import { ENEMY_BY_ID } from '../data/enemies';
-import { BOSS_EVERY, BOSS_LEAK_CAP, ENDLESS_GOLD, MAX_OVERLAP, REPAIR, endlessAtk, endlessBossHp, endlessHp, endlessWave } from './endless';
+import { BOSS_EVERY, BOSS_LEAK_CAP, ENDLESS_GOLD, MAX_OVERLAP, REPAIR, endlessAtk, endlessBossAtk, endlessBossHp, endlessHp, endlessWave } from './endless';
 import { Lane } from './lane';
 import { SKILLS } from './skills';
 
@@ -410,8 +410,8 @@ export class Battle {
     return this.endless ? endlessHp(wave) : this.chapter.hpMul;
   }
 
-  private atkScale(wave: number): number {
-    return this.endless ? endlessAtk(wave) : this.chapter.atkMul;
+  private atkScale(wave: number, boss = false): number {
+    return this.endless ? (boss ? endlessBossAtk : endlessAtk)(wave) : this.chapter.atkMul;
   }
 
   /** Gọi sớm được thưởng quân lương theo số giây còn lại. */
@@ -454,7 +454,7 @@ export class Battle {
     const p = lane.at(d);
     const e: Enemy = {
       uid: this.uid++, wave, def, lane, d, x: p.x, y: p.y, off: def.boss ? 0 : (this.rng() - 0.5) * 0.44,
-      hp, maxHp: hp, atk: def.atk * this.atkScale(wave), shield: 0, cd: 0.5, stun: 0, charm: 0,
+      hp, maxHp: hp, atk: def.atk * this.atkScale(wave, def.boss), shield: 0, cd: 0.5, stun: 0, charm: 0,
       slow: 0, slowUntil: 0, haste: 0, hasteUntil: 0, burn: 0, burnUntil: 0, weak: 0, weakUntil: 0, linkUntil: 0, poison: 0, poisonUntil: 0, blocker: null,
       drum: 0, drumUntil: 0, slips: def.slips ?? 0, passed: null,
       abilityCd: (def.abilities ?? []).map((a) => a.every * 0.6), lastAttack: -99, facing: 1, moving: true, dead: false,
@@ -912,7 +912,7 @@ export class Battle {
   // ---------- Chiêu của chủ tướng địch ----------
 
   private bossAct(e: Enemy, a: BossAbility): void {
-    const mul = this.atkScale(e.wave);
+    const mul = this.atkScale(e.wave, true);
     const alive = this.units.filter((u) => u.down <= 0);
     this.events.push({ k: 'shout', x: e.x, y: e.y, text: a.name });
     switch (a.kind) {

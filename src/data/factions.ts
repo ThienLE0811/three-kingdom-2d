@@ -22,8 +22,8 @@ export interface Faction {
   chapters: Chapter[];
   /** Tên các hồi. Mỗi hồi gồm ACT_SIZE trận liên tiếp trong `chapters`. */
   acts: string[];
-  /** Thứ tự chủ tướng địch ở chế độ vô tận, từ dễ đến khó. */
-  endlessBosses: string[];
+  /** Chủ tướng địch ở chế độ vô tận, xếp thành sáu bậc từ dễ đến khó. Mỗi lần gặp chọn ngẫu nhiên một người trong bậc. */
+  endlessBosses: string[][];
 }
 
 /** Số trận trong một hồi, cũng là số cờ hiện cùng lúc trên bản đồ chiến dịch. */
@@ -37,7 +37,14 @@ export const FACTIONS: Faction[] = [
     line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'truongcap', 'taophi', 'tuhoang', 'taonhan', 'tuanuc', 'chanco', 'giahu', 'bangduc', 'dangngai', 'chunghoi'],
     chapters: NGUY_CHAPTERS,
     acts: ['Phụng thiên tử', 'Bình định phương bắc', 'Giữ ba mặt trận', 'Cơ nghiệp Đại Ngụy', 'Thiên hạ một nhà'],
-    endlessBosses: ['caothuan', 'truongtu', 'nhanluong', 'vansu', 'camninh', 'lubu', 'masieu', 'vienthieu', 'tonquyen'],
+    endlessBosses: [
+      ['caothuan', 'trancung', 'duongphung'],
+      ['nhanluong', 'vansu'],
+      ['truongtu', 'vienthuong', 'dapdon'],
+      ['camninh', 'chudu', 'lumong'],
+      ['lubu', 'masieu', 'nguydien', 'giacatdan'],
+      ['tonhao', 'giacatchiem', 'giacatluong', 'khuongduy', 'ngongan', 'tonquyen', 'vienthieu'],
+    ],
   },
   {
     id: 'thuc', name: 'Thục', lord: 'luubi', escorts: ['quanvu', 'truongphi'], color: '#2f7d57', dark: '#143f30',
@@ -46,7 +53,14 @@ export const FACTIONS: Faction[] = [
     line: ['congtontoan', 'quanvu', 'truongphi', 'luubi', 'giacatluong', 'chudu', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'hoada', 'dieuthuyen', 'bangthong', 'phapchinh', 'nguydien', 'khuongduy'],
     chapters: THUC_CHAPTERS,
     acts: ['Kết nghĩa vườn đào', 'Ba lần đến lều cỏ', 'Dựng nghiệp Tây Thục', 'Nối chí Khổng Minh', 'Dựng lại cờ Hán'],
-    endlessBosses: ['truonggiac', 'hoahung', 'huachu', 'truongcap', 'lubu', 'hahauuyen', 'taothao', 'tumay'],
+    endlessBosses: [
+      ['truonggiac', 'quanhoi', 'hinhdaovinh'],
+      ['hoahung', 'saiduong', 'truongnham'],
+      ['huachu', 'truongcap', 'hahaudon'],
+      ['hahauuyen', 'bangduc', 'tuhoang'],
+      ['lubu', 'lucton', 'manhhoach', 'holiet', 'giasung'],
+      ['tumachieu', 'lukhang', 'chunghoi', 'tumay', 'taothao'],
+    ],
   },
   {
     id: 'ngo', name: 'Ngô', lord: 'tonquyen', escorts: ['chudu', 'tonthuonghuong'], color: '#b5301f', dark: '#5a1a14',
@@ -55,7 +69,14 @@ export const FACTIONS: Faction[] = [
     line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'tonquyen', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'trinhpho', 'hoada', 'tieukieu', 'chuthai', 'tuthinh', 'dinhphung', 'lukhang'],
     chapters: NGO_CHAPTERS,
     acts: ['Tiểu Bá Vương', 'Lửa trên Trường Giang', 'Đòi lại Kinh Châu', 'Ngôi báu Giang Đông', 'Sáu đường quân Tấn'],
-    endlessBosses: ['hoahung', 'thaisutu', 'thaimao', 'hoangto', 'quanhung', 'truongbao', 'taothao', 'quanvu', 'luubi'],
+    endlessBosses: [
+      ['hoahung', 'truonganh', 'vuonglang'],
+      ['thaisutu', 'nghiembachho', 'tolang'],
+      ['thaimao', 'hoangto', 'luuhuan'],
+      ['quanhung', 'truongbao', 'truonglieu'],
+      ['quanvu', 'taophi', 'taothao', 'duongban', 'dodu'],
+      ['vuongtuan', 'vuonghon', 'vuongnhung', 'luubi', 'hotuan', 'duongtrieu'],
+    ],
   },
 ];
 

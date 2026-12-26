@@ -25,6 +25,20 @@ test('đợt sinh ra luôn hợp lệ, cứ năm đợt có chủ tướng', () 
   }
 });
 
+test('chủ tướng vô tận mạnh dần theo bậc, mỗi ván mỗi khác, cùng đợt thì không trùng', () => {
+  const bossesAt = (w: number, seed: number, f: (typeof FACTIONS)[number]) =>
+    endlessWave(w, 1, makeRng(seed), f.endlessBosses).map((g) => g.type).filter((id) => ENEMY_BY_ID[id].boss);
+  for (const f of FACTIONS) {
+    expect(f.endlessBosses).toHaveLength(6);
+    expect(new Set(f.endlessBosses.flat()).size).toBe(f.endlessBosses.flat().length);
+    const hp = f.endlessBosses.map((t) => t.reduce((n, id) => n + ENEMY_BY_ID[id].hp, 0) / t.length);
+    expect([...hp].sort((a, b) => a - b), f.id).toEqual(hp);
+    f.endlessBosses.forEach((tier, k) => expect(tier).toContain(bossesAt((k + 1) * BOSS_EVERY, 5, f)[0]));
+    expect(new Set(Array.from({ length: 40 }, (_, s) => bossesAt(30, s, f)[0])).size).toBeGreaterThan(2);
+    for (let w = 35; w <= 100; w += BOSS_EVERY) expect(new Set(bossesAt(w, w, f)).size).toBe(bossesAt(w, w, f).length);
+  }
+});
+
 test('quân báo trước đúng là quân sẽ ra', () => {
   const b = fresh();
   const next = b.upcoming;

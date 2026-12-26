@@ -41,7 +41,7 @@ test.each(FACTIONS)('phe $name: đội hình, liên kết và chủ tướng vô
   for (const role of ['melee', 'ranged', 'mage', 'support']) expect(roster.some((id) => UNIT_BY_ID[id].role === role)).toBe(true);
   expect(roster).toContain(f.lord);
   expect(bondsOf(f).length).toBeGreaterThanOrEqual(4);
-  for (const id of f.endlessBosses) expect(ENEMY_BY_ID[id]?.boss, id).toBe(true);
+  for (const id of f.endlessBosses.flat()) expect(ENEMY_BY_ID[id]?.boss, id).toBe(true);
 });
 
 test('lời tả liên kết ghi đúng con số, mỗi phe có ba liên kết đặc biệt', () => {
