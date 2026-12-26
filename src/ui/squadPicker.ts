@@ -17,8 +17,6 @@ export interface PickerOptions {
   squad: string[];
   size: number;
   bonds: Bond[];
-  /** Tướng cần gắn nhãn mới. */
-  fresh?: Set<string>;
   /** Phần giới thiệu trên lưới thẻ. Nhận hàm để hiện chi tiết ở dòng thông tin dưới cùng. */
   intro: (say: (name: string, text: string) => void) => (HTMLElement | null)[];
   /** Câu theo sau số người đã chọn. */
@@ -65,7 +63,7 @@ export function pickSquad(o: PickerOptions): void {
     return { id, el: h('button', { class: `card pick ${u.role}`, onclick: () => toggle(id), onpointerenter: (e: PointerEvent) => e.pointerType === 'mouse' && describe(id) },
       h('span', { class: 'card-face' }, portrait(lookIn(faction, id), ...CARD_FACE), h('span', { class: 'pick-mark', 'aria-hidden': 'true' }, '✓')),
       h('span', { class: 'card-name' }, u.name),
-      h('span', { class: 'card-sub' }, o.fresh?.has(id) ? 'Mới gia nhập' : ROLE_NAME[u.role])) };
+      h('span', { class: 'card-sub' }, ROLE_NAME[u.role])) };
   });
 
   function draw(): void {

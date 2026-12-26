@@ -39,8 +39,6 @@ interface SaveData extends Progress {
   manual: boolean;
   /** Đội hình đã chọn cho thử thách, chỉ dùng trong ngày đó. */
   dailySquad?: { day: string; ids: string[] };
-  /** Những tướng người chơi đã thấy ở bước chọn đội hình. */
-  known?: string[];
   /** Tài khoản mà bản lưu này thuộc về; bỏ trống khi chưa từng kết nối. */
   account?: string;
 }
@@ -152,7 +150,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, daily: own.daily, dailySquad: own.dailySquad, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, known: own.known, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, daily: own.daily, dailySquad: own.dailySquad, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
   changed(true);
 }
 
@@ -219,8 +217,3 @@ export function buyUpgrade(f: Faction, u: Upgrade): boolean {
 
 /** Lấy lại toàn bộ sao đã dùng để chọn lại từ đầu. */
 export const resetUpgrades = (f: Faction): void => setLevels(f, {});
-
-export function markKnown(ids: string[]): void {
-  save.known = [...new Set([...(save.known ?? []), ...ids])];
-  persist();
-}

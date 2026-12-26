@@ -4,7 +4,7 @@ import { ENEMY_BY_ID } from '../data/enemies';
 import { hardExtra, squadSize, type Mode } from '../data/hard';
 import { foesOf, generalsIn } from '../data/squad';
 import { enemyLook, portrait } from '../render/figures';
-import { markKnown, ownedUnits, save, setSquad, squadOf } from '../save';
+import { ownedUnits, setSquad, squadOf } from '../save';
 import { h } from './dom';
 import { pickSquad } from './squadPicker';
 
@@ -15,23 +15,15 @@ export const mustChoose = (faction: Faction, hard = false): boolean => generalsI
 export function muster(faction: Faction, index: number, mode: Mode, go: () => void, cancel: () => void = () => {}): void {
   const owned = generalsIn(ownedUnits(faction));
   const hard = mode === 'hard', size = squadSize(hard);
-  if (!mustChoose(faction, hard)) {
-    markKnown(owned);
-    return go();
-  }
+  if (!mustChoose(faction, hard)) return go();
   const chapter = faction.chapters[index];
-  // Lần đầu dùng bước này với phe đang chơi dở thì không gắn nhãn, kẻo tướng nào cũng thành mới.
-  const known = save.known ?? [];
-  const met = generalsIn(faction.starters).every((id) => known.includes(id));
 
   pickSquad({
-    title: 'Đội hình xuất trận', faction, owned, size, cancel,
+    title: 'Đội hình xuất trận', faction, owned, size, go, cancel,
     squad: squadOf(faction, hard),
     bonds: bondsOf(faction),
-    fresh: new Set(met ? owned.filter((id) => !known.includes(id)) : []),
     lead: 'tướng ra trận. Bấm để thêm hoặc bớt, lính luôn đi theo.',
     store: (ids) => setSquad(faction, ids, hard),
-    go: () => { markKnown(owned); go(); },
     intro: (say) => {
       const foe = (e: EnemyDef) => h('button', { class: `squad-foe${e.boss ? ' boss' : ''}`, onclick: () => say(e.name, e.hint), onpointerenter: (ev: PointerEvent) => ev.pointerType === 'mouse' && say(e.name, e.hint) },
         e.id === 'xungxa' ? null : portrait(enemyLook(e, chapter.army), 40, '#6e2b25'), e.name);
