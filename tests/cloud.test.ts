@@ -275,6 +275,26 @@ describe('kho dữ liệu chung', () => {
     expect(b.save.daily).toEqual(next);
   });
 
+  it('thành tựu: hai máy gộp lại, đủ thì tự đạt, tài khoản khác không thấy', async () => {
+    const won = { chapter: 'xichbich', mode: 'story', won: true, cleared: 0, fallen: [], intact: true } as const;
+    const a = await machine(fakeCloud(docs, 'u1'));
+    await a.connectCloud();
+    await settle();
+    expect(a.recordFight({ ...won, fallen: [], used: ['quanvu'], bonds: ['daovien', 'nguho'] }).map((f) => f.id)).toContain('giodong');
+    expect(a.recordFight({ ...won, fallen: [], used: ['quanvu'], bonds: ['daovien'] })).toEqual([]);
+    await settle();
+    const b = await machine(fakeCloud(docs, 'u1'));
+    b.recordFight({ ...won, chapter: 'khanvang', fallen: [], used: ['giacatluong'], bonds: ['phuongso'] });
+    await b.connectCloud();
+    await settle();
+    // Mỗi máy có một phần liên kết, gộp lại thì đủ.
+    expect(b.settleFeats().map((f) => f.id)).toEqual(['lk-thuc']);
+    await settle();
+    expect(docs.get('data/users/u1/progress')).toMatchObject({ marks: { giodong: 1, 'lk-thuc': 1, 'tuong:quanvu': 1, 'tuong:giacatluong': 1 } });
+    b.useAccount('u2');
+    expect(b.save.marks).toBeUndefined();
+  });
+
   it('hai tài khoản chung một máy không lẫn điểm trong ngày', async () => {
     const one = await machine(null);
     one.useAccount('u1');

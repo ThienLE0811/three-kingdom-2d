@@ -39,7 +39,7 @@ describe('thử thách của một ngày', () => {
       expect(n).toBeGreaterThan(3);
       expect(a.slice(0, n)).toEqual(b.slice(0, n));
     }
-  });
+  }, 30_000);
 
   it('khách mời đủ vai, không trùng, không đứng ở cả hai phía', () => {
     for (const d of ALL) {

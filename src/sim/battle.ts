@@ -195,6 +195,10 @@ export class Battle {
   /** Độ bền lúc đầu trận, đã tính nâng cấp. */
   readonly maxCity: number;
   cityHp: number;
+  /** Ghi lại cho thành tựu: ai đã ra trận, liên kết nào đã kích hoạt, tướng nào từng phải rút lui. */
+  readonly used = new Set<string>();
+  readonly allied = new Set<string>();
+  readonly fallen = new Set<string>();
   /** Số đợt đã gọi ra. */
   wave = 0;
   /** Thời điểm đợt kế tiếp tự đến; null khi chưa bắt đầu hoặc đã hết đợt. */
@@ -269,6 +273,7 @@ export class Battle {
       incomeCd: def.income?.every ?? 0, joined: this.wave, lastHurt: -99, lastAttack: -99, facing: -1, spent: def.cost, stood: false, standUntil: 0, drive: 0, blocking: 0,
     };
     this.units.push(u);
+    this.used.add(id);
     this.refreshBonds();
     return u;
   }
@@ -337,7 +342,10 @@ export class Battle {
   private refreshBonds(): void {
     const before = this.bonds;
     this.bonds = [...BONDS, ...(this.twist.bonds ?? [])].filter((b) => b.members.filter((m) => this.count(m) > 0).length >= b.need);
-    for (const b of this.bonds) if (!before.includes(b)) this.events.push({ k: 'bond', bond: b });
+    for (const b of this.bonds) if (!before.includes(b)) {
+      this.allied.add(b.id);
+      this.events.push({ k: 'bond', bond: b });
+    }
   }
 
   private bondSum(u: Unit, key: 'atk' | 'speed' | 'haste' | 'guard'): number {
@@ -549,6 +557,7 @@ export class Battle {
     u.hp = 0;
     u.standUntil = 0;
     u.down = this.retreatTime;
+    if (!u.def.soldier) this.fallen.add(u.def.id);
     this.events.push({ k: 'down', unit: u });
   }
 

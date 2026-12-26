@@ -1,5 +1,6 @@
 import type { Faction, FactionId } from './data/factions';
 import { dailyBeats, joinDaily, type DailyRecord } from './data/day';
+import { FEATS, dueFeats, marksFrom, type Feat, type Fight, type Marks } from './data/feats';
 import { squadSize } from './data/hard';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
@@ -13,6 +14,8 @@ export interface Progress {
   best: Record<string, number>;
   /** Những trận đã thắng bản Khó, giá trị luôn là 1. */
   hard?: Record<string, number>;
+  /** Thành tựu, cùng những tướng và liên kết đã dùng để đếm thành tựu. Chỉ có thêm, không bớt. */
+  marks?: Marks;
   /** Thành tích của ngày chơi thử thách gần nhất. */
   daily?: DailyRecord;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
@@ -105,6 +108,22 @@ export function recordHard(id: string): void {
   if (raise(save.hard ??= {}, id, 1)) changed(false);
 }
 
+/** Ghi thêm dấu, rồi xem dấu mới có làm đủ thành tựu nào nữa không. Trả về thành tựu vừa đạt. */
+function mark(keys: string[]): Feat[] {
+  const marks = save.marks ??= {};
+  const added = keys.filter((k) => raise(marks, k, 1));
+  const due = dueFeats(save);
+  for (const k of due) raise(marks, k, 1);
+  if (added.length || due.length) changed(false);
+  return FEATS.filter((f) => added.includes(f.id) || due.includes(f.id));
+}
+
+/** Ghi các thành tựu mà trận vừa xong mang lại. Gọi sau khi đã ghi sao và kỷ lục. */
+export const recordFight = (f: Fight): Feat[] => mark(marksFrom(f));
+
+/** Ghi những thành tựu đã đủ nhờ tiến độ có từ trước, ví dụ khi nạp từ tài khoản hoặc từ mã. */
+export const settleFeats = (): Feat[] => mark([]);
+
 function keep<K extends Choice>(kind: K, f: FactionId, value: NonNullable<Progress[K]>[FactionId], at: number): void {
   Object.assign(save, { [kind]: { ...save[kind], [f]: value } });
   if (at) save.chosen = { ...save.chosen, [`${kind}.${f}`]: at };
@@ -123,10 +142,14 @@ export function mergeProgress(from: Progress): number {
   for (const [id, n] of Object.entries(from.stars)) if (raise(save.stars, id, n)) raised++;
   for (const [id, n] of Object.entries(from.best)) if (raise(save.best, id, n)) raised++;
   for (const [id, n] of Object.entries(from.hard ?? {})) if (raise(save.hard ??= {}, id, n)) raised++;
+  let joined = false;
+  for (const id of Object.keys(from.marks ?? {})) if (raise(save.marks ??= {}, id, 1)) joined = true;
   const adopt = !save.faction && from.faction;
   if (adopt) save.faction = from.faction;
-  let joined = dailyBeats(from.daily, save.daily);
-  if (joined) save.daily = joinDaily(save.daily, from.daily);
+  if (dailyBeats(from.daily, save.daily)) {
+    save.daily = joinDaily(save.daily, from.daily);
+    joined = true;
+  }
   for (const kind of CHOICES) for (const [f, value] of Object.entries(from[kind] ?? {}) as [FactionId, never][]) {
     const at = from.chosen?.[`${kind}.${f}`] ?? 0;
     if (save[kind]?.[f] && at <= (save.chosen?.[`${kind}.${f}`] ?? 0)) continue;
@@ -150,7 +173,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, daily: own.daily, dailySquad: own.dailySquad, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
   changed(true);
 }
 

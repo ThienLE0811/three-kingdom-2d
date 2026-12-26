@@ -5,13 +5,14 @@ import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { portrait } from '../render/figures';
 import { paintCampaign } from '../render/campaignMap';
-import { reachedIndex, save, starsLeft, wonHard } from '../save';
+import { reachedIndex, save, settleFeats, starsLeft, wonHard } from '../save';
 import { fill, h, setText, starRow } from './dom';
 import { openGuide, openRoster } from './roster';
 import { onBoard } from '../cloud/board';
 import { hasCloud } from '../cloud/host';
 import { myRank, openBoard } from './boardDialog';
 import { dailyScore } from './dailyDialog';
+import { featCount, openFeats } from './featDialog';
 import { openProgress } from './progressDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { prepareBattle } from './prepare';
@@ -25,6 +26,9 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
   let chosen = Math.min(focusIndex ?? reached, reached);
   const actOf = (i: number) => Math.floor(i / ACT_SIZE);
   let act = actOf(chosen);
+
+  // Tiến độ có từ trước, hoặc vừa nạp từ tài khoản, có thể đã đủ vài thành tựu.
+  settleFeats();
 
   const map = h('canvas', { class: 'world', 'aria-hidden': 'true' });
   const nodes = chapters.map((c, i) => h('button', {
@@ -64,6 +68,7 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
       h('h1', {}, 'Tam Quốc ', h('br'), 'Thủ Thành'),
       h('div', { class: 'title-actions' },
         h('button', { class: `btn daily-go${reached > 0 && !dailyScore(today()) ? ' primary' : ''}`, title: 'Thử thách ngày', onclick: () => exits.daily() }, 'Thử thách', h('span', { class: 'roomy' }, ' ngày')),
+        h('button', { class: 'btn feat-go', onclick: () => openFeats(faction) }, 'Thành tựu', h('span', { class: 'roomy' }, ` ${featCount()}`)),
         h('button', { class: 'btn', title: 'Đổi phe', onclick: exits.change }, `Phe ${faction.name}`, h('span', { class: 'roomy' }, ', đổi phe')),
         h('button', { class: 'btn', onclick: () => openRoster(faction) }, 'Danh tướng'),
         upgradeBtn,

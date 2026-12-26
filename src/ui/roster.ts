@@ -57,6 +57,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Bản Khó. '), `Mở ở mỗi trận sau khi thắng. Địch mạnh hơn, chỉ mang được ${HARD_SQUAD} tướng, thắng thì nhận huy hiệu Khó.`),
       h('li', {}, h('strong', {}, 'Thủ vô tận. '), 'Mở ở mỗi bản đồ sau khi thắng. Địch mạnh dần mãi, tướng nâng được tới cấp 10. Kỷ lục là số đợt đã dọn sạch.'),
       h('li', {}, h('strong', {}, 'Thử thách ngày. '), 'Mỗi ngày một trận vô tận với hai luật lạ. Trà quán mời 12 tướng từ mọi phe, ai cũng chọn trong nhóm đó và gặp cùng những đợt quân. Ba tướng một phe đứng chung thì mạnh hơn. Trận đổi lúc 0 giờ, giờ Việt Nam.'),
+      h('li', {}, h('strong', {}, 'Thành tựu. '), 'Có cả thành tựu theo điển tích, ví dụ thắng Xích Bích mà không dùng Gia Cát Lượng. Xem ở mục "Thành tựu".'),
       hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận và điểm thử thách ngày với những người cùng mở trang này.')),
     h('h2', {}, 'Quân địch'),
     h('ul', { class: 'plain-list' }, ...foes,

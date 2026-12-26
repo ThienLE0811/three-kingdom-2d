@@ -13,9 +13,10 @@ import { enemyLook, portrait } from '../render/figures';
 import { playEvent, playUi, unlockAudio } from '../audio';
 import { playMusic } from '../music';
 import { musicOn, toggleMusic, toggleSound } from './sound';
-import { enlist, fieldedUnits, perksFor, persist, recordDaily, recordEndless, recordHard, recordWin, save, squadOf, starsLeft, wonHard } from '../save';
+import { enlist, fieldedUnits, perksFor, persist, recordDaily, recordEndless, recordFight, recordHard, recordWin, save, squadOf, starsLeft, wonHard } from '../save';
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { dailyScore, streakText } from './dailyDialog';
+import { newFeats } from './featDialog';
 import { mustChoose } from './squadDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { tellStory } from './story';
@@ -445,6 +446,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   }
 
   // ---------- Kết thúc ----------
+  /** Phần báo thành tựu vừa đạt, để đặt vào hộp kết quả. */
+  let earned: HTMLElement | null = null;
   function finish(won: boolean): void {
     over = true;
     playMusic(null); // nhường chỗ cho tiếng báo thắng thua
@@ -456,6 +459,12 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       enlist(faction, fresh);
       recordWin(chapter.id, battle.stars);
     }
+    if (daily) recordDaily(daily.day, battle.cleared);
+    else if (endless) recordEndless(chapter.id, battle.cleared);
+    earned = newFeats(recordFight({
+      chapter: chapter.id, mode: daily ? 'daily' : mode, won, cleared: endless ? battle.cleared : 0,
+      used: [...battle.used], bonds: [...battle.allied], fallen: [...battle.fallen], intact: battle.cityHp === battle.maxCity,
+    }));
     if (won && mode === 'story' && index + 1 < chapters.length) prepareBattle(faction, chapters[index + 1]);
     setTimeout(() => {
       if (!alive) return;
@@ -487,6 +496,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
         return h('div', {}, portrait(lookIn(faction, u.id), 120, '#1f5f7d'), h('strong', {}, `${u.name} gia nhập`), h('span', { class: `role ${u.role}` }, ROLE_NAME[u.role]), h('p', {}, u.desc));
       })) : null,
       waiting.length ? h('p', { class: 'result-note' }, `Đội hình đã đủ người nên ${waiting.join(' và ')} đang chờ. Trước trận sau bạn có thể đổi người.`) : null,
+      earned,
       gained || buyable ? spare : null,
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
@@ -506,6 +516,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       h('p', {}, won
         ? `${chapter.place} còn ${battle.cityHp}/${battle.maxCity} độ bền. ${hadHard ? 'Bạn đã có huy hiệu Khó của trận này.' : 'Bạn nhận huy hiệu Khó của trận này.'}`
         : `Bạn cầm cự được đến đợt ${battle.wave}/${battle.totalWaves}. Bản Khó cần đội hình hợp: thử đổi người cho đủ một liên kết đặc biệt.`),
+      earned,
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
         !won && canBuyUpgrade(faction) && h('button', { class: 'btn', onclick: () => openUpgrades(faction) }, 'Nâng cấp'),
@@ -533,6 +544,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
         : oldBest ? `Kỷ lục của bạn ${where} là ${oldBest} đợt.` : 'Dọn sạch ít nhất một đợt thì mới có điểm.'),
       daily && streakText(daily.day) ? h('p', {}, streakText(daily.day)) : null,
       rank,
+      earned,
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
         hasCloud() && h('button', { class: 'btn', onclick: () => openBoard(daily ? DAILY : chapter.id) }, 'Xếp hạng'),
