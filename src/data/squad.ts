@@ -1,6 +1,6 @@
 /** Đội hình xuất trận: mỗi trận chỉ mang được một số tướng, còn lính thì luôn đi theo. */
 import type { Chapter } from './types';
-import type { Faction } from './factions';
+import { rosterOf, type Faction } from './factions';
 import { ENEMY_BY_ID } from './enemies';
 import { UNIT_BY_ID, type Bond } from './units';
 
@@ -8,13 +8,16 @@ export const SQUAD_SIZE = 8;
 
 export const generalsIn = (owned: string[]): string[] => owned.filter((id) => !UNIT_BY_ID[id].soldier);
 
+/** Đội đã lưu còn người nay thuộc phe khác, chỗ của họ cần người thay. */
+export const hasLeft = (f: Faction, saved: string[]): boolean => saved.some((id) => UNIT_BY_ID[id] && !rosterOf(f).includes(id));
+
 /** Đội hình thật sự ra trận. Chưa chọn lần nào thì lấy theo thứ tự gợi ý của phe. */
 export function fitSquad(f: Faction, owned: string[], saved?: string[], size = SQUAD_SIZE): string[] {
   const all = generalsIn(owned);
   if (all.length <= size) return all;
   const kept = all.filter((id) => saved?.includes(id)).slice(0, size);
-  if (kept.length) return kept;
-  const first = f.line.filter((id) => all.includes(id)).slice(0, size);
+  if (kept.length && !hasLeft(f, saved!)) return kept;
+  const first = [...kept, ...f.line.filter((id) => all.includes(id) && !kept.includes(id))].slice(0, size);
   return all.filter((id) => first.includes(id));
 }
 

@@ -234,7 +234,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [g('ky', 10, 0.6), g('cung', 8, 0.7, 2, 1), g('linh', 7, 0.7, 4, 2)],
       [g('linh', 7, 0.5), g('tolang', 1, 1, 5, 1), g('cung', 6, 0.85, 5), g('linh', 6, 0.8, 7, 2), g('phap', 2, 2, 8), g('thichkhach', 3, 0.8, 2.5)],
     ],
-    unlocks: [],
+    unlocks: ['hoatienbinh'],
     intro: [
       { who: null, text: 'Kiến An năm thứ hai. Tiếng tù và rúc trong rừng, đuốc cháy ba phía. Giáo đã đâm trúng yên ngựa của Tôn Quyền.' },
       { who: 'tolang', text: 'Đêm là của người Sơn Việt! Bắt sống thằng em của Tôn Sách!' },
@@ -275,7 +275,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [g('thuan', 12, 0.7), g('cung', 9, 0.7, 4)],
       [g('linh', 9, 0.42), g('luuhuan', 1, 1, 6), g('thuan', 7, 0.9, 6), g('phap', 3, 1.8, 8), g('camtu', 5, 0.9, 1.5)],
     ],
-    unlocks: ['hoatienbinh', 'tieukieu'],
+    unlocks: ['daikieu', 'tieukieu'],
     intro: [
       { who: null, text: 'Kiến An năm thứ tư. Kiều Công trong thành có hai người con gái, sắc nước hương trời, lại thích đọc binh thư.' },
       { who: 'tonsach', text: 'Công Cẩn, Kiều Công tuy phải lưu lạc, có được hai đứa ta làm rể chắc cũng vui lòng!' },
@@ -286,6 +286,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       { who: 'luuhuan', text: 'Thôi, bỏ hết! Sang chỗ Tào Tháo!' },
       { who: 'chudu', text: 'Khúc đàn vừa rồi sai một nốt, Tiểu Kiều quay lại nhìn. ... Không, ta cố tình đấy.' },
       { who: 'tieukieu', text: 'Chàng còn gảy sai nữa thì thiếp sang ngồi cạnh mà sửa cho đấy, Công Cẩn.' },
+      { who: 'daikieu', text: 'Bá Phù ra trận cứ xông lên trước. Thiếp đi theo, ít ra còn nhắc chàng mặc giáp.' },
     ],
   },
   {

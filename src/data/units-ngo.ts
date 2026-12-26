@@ -100,6 +100,14 @@ export const NGO_UNITS: UnitDef[] = [
     look: { face: '#fbe3d2', paint: '#e58c8f', robe: '#e2909f', trim: '#fff1d8', hat: 'buns', hatColor: '#3a2018', weapon: 'fan', female: true },
   },
   {
+    ...general, id: 'daikieu', name: 'Đại Kiều', epithet: 'Trưởng nữ Kiều Công', role: 'support',
+    cost: 155, hp: 410, atk: 17, interval: 1, range: 2.4, block: 0, attack: 'petal',
+    aura: { guard: 0.12, perLevel: 0.02 },
+    desc: 'Tướng đứng gần nhận ít hơn 12% sát thương, mỗi cấp thêm 2%.',
+    skill: { name: 'Khúc tiễn quân', desc: 'Tướng đánh đau nhất trong 3 ô, trừ tướng hỗ trợ, tung lại được tuyệt kỹ ngay và tăng 40% sát thương trong 6 giây.', cooldown: 26 },
+    look: { face: '#fbe3d2', paint: '#e58c8f', robe: '#5f9e8c', trim: '#fff1d8', hat: 'buns', hatColor: '#1f1716', weapon: 'ribbon', female: true },
+  },
+  {
     ...general, id: 'chuthai', name: 'Chu Thái', epithet: 'Ấu Bình', role: 'melee',
     cost: 165, hp: 1500, atk: 34, interval: 1.1, range: 1.2, block: 2, attack: 'slash', cover: { range: 2.2, part: 0.35 },
     desc: 'Đỡ thay 35% sát thương cho đồng đội trong 2,2 ô, tới khi mình còn dưới 25% máu.',

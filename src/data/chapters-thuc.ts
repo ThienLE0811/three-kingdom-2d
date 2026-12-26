@@ -60,7 +60,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 6], [3, 6], [3, 2], [7, 2], [7, 6], [11, 6], [11, 3], [14, 3]]],
-    gold: 420, hpMul: 1.45, atkMul: 1.14,
+    gold: 420, hpMul: 1.3, atkMul: 1.03,
     waves: [
       [g('linh', 8, 0.9)],
       [g('ky', 7, 1)],
@@ -71,16 +71,16 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('thuan', 8, 1), g('cung', 8, 0.9, 4), g('xungxa', 1, 1, 8)],
       [g('ky', 8, 0.8), g('lubu', 1, 1, 7), g('linh', 10, 0.8, 9)],
     ],
-    unlocks: ['dieuthuyen', 'trieuvan'],
+    unlocks: ['trieuvan'],
     intro: [
       { who: null, text: 'Đổng Trác phế vua, đốt Lạc Dương. Mười tám lộ chư hầu hội binh, dừng chân trước ải Hổ Lao.' },
       { who: 'lubu', text: 'Chư hầu Quan Đông chỉ là đám cỏ rác! Kẻ nào dám ra đấu với Phụng Tiên?' },
       { who: 'truongphi', text: 'Thằng gia nô ba họ kia đừng chạy! Có Trương Phi người đất Yên ở đây!' },
-      { who: 'congtontoan', text: 'Lã Bố dũng mãnh, chớ đấu một mình. Ba anh em vây lấy hắn, ta bắn yểm hộ.' },
+      { who: 'congtontoan', text: 'Lã Bố dũng mãnh, chớ đấu một mình. Ba anh em vây lấy hắn, bạch mã của ta giữ hai cánh.' },
     ],
     outro: [
       { who: 'lubu', text: 'Ba đánh một... Hôm nay tha cho các ngươi!' },
-      { who: 'dieuthuyen', text: 'Gươm giáo không hạ được Lã Bố, nhưng một điệu múa thì có thể. Thiếp xin góp sức trừ gian.' },
+      { who: 'congtontoan', text: 'Tử Long là tay thương giỏi nhất dưới trướng ta, mà một lòng chỉ muốn theo Huyền Đức. Thôi, ta không giữ.' },
       { who: 'trieuvan', text: 'Thường Sơn Triệu Tử Long, nguyện theo minh chủ!' },
     ],
   },
@@ -438,7 +438,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 1], [3, 1], [3, 7], [6, 7], [6, 1], [9, 1], [9, 7], [12, 7], [12, 4], [14, 4]]],
-    gold: 640, hpMul: 2.32, atkMul: 1.61,
+    gold: 640, hpMul: 2.46, atkMul: 1.71,
     waves: [
       [g('cung', 8, 0.8)],
       [g('linh', 14, 0.5), g('cung', 5, 0.9, 3)],
@@ -482,7 +482,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 3], [2, 3], [2, 6], [7, 6], [7, 3], [11, 3], [11, 5], [14, 5]],
       [[7, -1], [7, 3], [11, 3], [11, 5], [14, 5]],
     ],
-    gold: 680, hpMul: 2.97, atkMul: 2.15,
+    gold: 680, hpMul: 3.27, atkMul: 2.37,
     waves: [
       [g('linh', 12, 0.6), g('linh', 5, 0.9, 2, 1)],
       [g('ky', 10, 0.6), g('cung', 5, 0.9, 2, 1)],
@@ -609,7 +609,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 1], [5, 1], [5, 4], [9, 4], [9, 7], [12, 7], [12, 4], [14, 4]],
       [[-1, 7], [5, 7], [5, 4], [9, 4], [9, 7], [12, 7], [12, 4], [14, 4]],
     ],
-    gold: 860, hpMul: 3.01, atkMul: 2.1,
+    gold: 860, hpMul: 3.31, atkMul: 2.31,
     waves: [
       [g('linh', 10, 0.6), g('linh', 10, 0.6, 1, 1)],
       [g('cung', 9, 0.7), g('ky', 9, 0.7, 1, 1)],
@@ -621,7 +621,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('thuan', 12, 0.65), g('cung', 8, 0.55, 1, 1), g('phap', 4, 1.5, 4), g('thichkhach', 4, 0.8, 3.5, 1)],
       [g('thuan', 10, 0.7), g('bangduc', 1, 1, 6, 1), g('ky', 9, 0.5, 5), g('phap', 4, 1.6, 8, 1), g('trongky', 2, 1.5, 6.5)],
     ],
-    unlocks: [],
+    unlocks: ['quanhung'],
     intro: [
       { who: null, text: 'Tháng tám, nước lụt tràn bờ. Từ trên đê cao, Quan Vũ vuốt râu nhìn trại Ngụy nằm giữa chỗ trũng.' },
       { who: 'bangduc', text: 'Ta khiêng theo quan tài đây! Hôm nay hoặc Quan Vũ nằm vào, hoặc là ta!' },
@@ -632,6 +632,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       { who: 'vucam', text: 'Tôi... tôi xin hàng.' },
       { who: 'bangduc', text: 'Thà làm ma nước Ngụy, không làm tướng của giặc!' },
       { who: 'quanvu', text: 'Đáng mặt trượng phu. Trung Nguyên giờ nghe đến tên ta, Tào Tháo còn phải bàn chuyện dời đô.' },
+      { who: 'quanhung', text: 'Phụ thân, con từ Thành Đô đem thư của Hán Trung vương tới. Xin cho con ở lại dưới trướng.' },
     ],
   },
   {
@@ -663,7 +664,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('ky', 16, 0.3), g('phap', 5, 1.4, 3), g('thichkhach', 10, 0.68, 2.5)],
       [g('thuan', 10, 0.65), g('lucton', 1, 1, 6), g('cung', 8, 0.5, 7), g('phap', 4, 1.5, 9), g('camtu', 6, 0.77, 8.5), g('trongtran', 1, 2.55, 2)],
     ],
-    unlocks: [],
+    unlocks: ['truongbao'],
     intro: [
       { who: null, text: 'Chương Vũ năm thứ hai. Lửa cháy suốt bảy trăm dặm. Triệu Vân từ Giang Châu tới kịp, đón được Lưu Bị về Bạch Đế.' },
       { who: 'trieuvan', text: 'Bệ hạ cứ vào thành. Truy binh để tôi!' },
@@ -673,6 +674,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'lucton', text: 'Khổng Minh thật là Ngọa Long, ta không bằng được. Lui quân!' },
       { who: 'luubi', text: 'Thừa tướng... việc lớn nhờ cả vào khanh. Con ta giúp được thì giúp.' },
+      { who: 'truongbao', text: 'Cha tôi mất rồi, còn cây xà mâu này. Từ nay Thừa tướng sai đi đâu, Trương Bào đi đó!' },
     ],
   },
   {
@@ -738,7 +740,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 2], [7, 2], [7, 6], [11, 6], [11, 3], [14, 3]],
       [[-1, 6], [3, 6], [3, 4], [7, 4], [7, 6], [11, 6], [11, 3], [14, 3]],
     ],
-    gold: 1000, hpMul: 2.86, atkMul: 2.11,
+    gold: 1000, hpMul: 3, atkMul: 2.22,
     waves: [
       [g('ky', 10, 0.6), g('linh', 12, 0.5, 1, 1)],
       [g('cung', 10, 0.6), g('ky', 10, 0.6, 2, 1)],
@@ -828,7 +830,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 2], [4, 2], [4, 6], [8, 6], [8, 2], [11, 2], [11, 4], [14, 4]],
       [[-1, 6], [8, 6], [8, 2], [11, 2], [11, 4], [14, 4]],
     ],
-    gold: 1100, hpMul: 2.46, atkMul: 1.8,
+    gold: 1100, hpMul: 2.61, atkMul: 1.91,
     waves: [
       [g('linh', 14, 0.45), g('linh', 12, 0.5, 1, 1)],
       [g('ky', 14, 0.45), g('cung', 10, 0.6, 1, 1)],
@@ -872,7 +874,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 4], [3, 4], [3, 1], [8, 1], [8, 5], [11, 5], [11, 3], [14, 3]],
       [[5, 9], [5, 7], [8, 7], [8, 5], [11, 5], [11, 3], [14, 3]],
     ],
-    gold: 1200, hpMul: 3.12, atkMul: 2.43,
+    gold: 1200, hpMul: 3.37, atkMul: 2.62,
     waves: [
       [g('linh', 16, 0.4), g('linh', 12, 0.5, 1, 1)],
       [g('thichkhach', 6, 0.9), g('cung', 10, 0.55, 1, 1)],
@@ -1003,7 +1005,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 4], [2, 4], [2, 1], [6, 1], [6, 4], [10, 4], [10, 6], [13, 6], [13, 4], [14, 4]],
       [[-1, 7], [6, 7], [6, 4], [10, 4], [10, 6], [13, 6], [13, 4], [14, 4]],
     ],
-    gold: 1250, hpMul: 2.66, atkMul: 2.08,
+    gold: 1250, hpMul: 2.82, atkMul: 2.2,
     waves: [
       [g('ky', 14, 0.45), g('linh', 14, 0.45, 1, 1)],
       [g('thuan', 9, 0.65), g('cung', 12, 0.5, 1, 1)],

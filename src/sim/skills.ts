@@ -74,13 +74,6 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
-  congtontoan(b, u) {
-    if (!b.near(u.x, u.y, u.def.range).length) return false;
-    u.speedBuff = 1.5;
-    u.speedBuffUntil = b.time + 5;
-    return true;
-  },
-
   luubi(b, u) {
     bless(b, u, '#ffe48a');
     return true;
@@ -90,14 +83,6 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     if (!b.units.some((o) => o.down > 0 || o.hp < o.maxHp)) return false;
     b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#a5f0c0' });
     rescue(b, 0.6);
-    return true;
-  },
-
-  dieuthuyen(b, u) {
-    const hit = b.near(u.x, u.y, 2.6).filter((e) => !e.def.boss);
-    if (!hit.length) return false;
-    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.6, color: '#f7a8c8' });
-    for (const e of hit) e.charm = 4;
     return true;
   },
 
@@ -221,6 +206,25 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  quanhung(b, u) {
+    const target = b.near(u.x, u.y, 2.4).sort((a, c) => c.hp - a.hp)[0];
+    if (!target) return false;
+    b.events.push({ k: 'swing', x: target.x, y: target.y, tx: target.x + 1, ty: target.y, r: 1.2, wide: true });
+    b.hurtEnemy(target, b.attackOf(u) * 4.8 * (target.def.boss ? 1.5 : 1), { pierce: true });
+    return true;
+  },
+
+  truongbao(b, u) {
+    const hit = b.near(u.x, u.y, 2.3);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.3, color: '#f2ead8' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2);
+      b.stunEnemy(e, 2);
+    }
+    return true;
+  },
+
   tuthu(b, u) {
     if (!b.enemies.length) return false;
     b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#ffe48a' });
@@ -263,6 +267,28 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     u.extraBlockUntil = b.time + 6;
     for (const o of b.units) if (Math.hypot(o.x - u.x, o.y - u.y) <= 3) protect(b, o, 0.4, 6);
     for (const e of hit) b.slowEnemy(e, e.def.boss ? 0.2 : 0.4, 6);
+    return true;
+  },
+
+  nhactien(b, u) {
+    const hit = b.near(u.x, u.y, 1.8);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 1.8, color: '#ffc27a' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 2.4);
+    for (const o of b.units) if (o.def.role === 'melee') hurry(b, o, 0.35, 6);
+    return true;
+  },
+
+  vucam(b, u) {
+    if (!b.near(u.x, u.y, 2.2).length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#9fc4ff' });
+    for (const o of b.units) {
+      o.stun = 0;
+      protect(b, o, 0.25, 6);
+      if (!o.def.soldier) continue;
+      cheer(b, o, 0.6, 8);
+      hurry(b, o, 0.3, 8);
+    }
     return true;
   },
 
@@ -581,6 +607,18 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  daikieu(b, u) {
+    if (!b.enemies.length) return false;
+    const best = b.units
+      .filter((o) => o.def.skill && o.def.role !== 'support' && o.down <= 0 && o.skillCd > 0 && Math.hypot(o.x - u.x, o.y - u.y) <= 3)
+      .sort((a, c) => b.attackOf(c) - b.attackOf(a))[0];
+    if (!best) return false;
+    b.events.push({ k: 'ring', x: best.x, y: best.y, r: 1.4, color: '#a5f0c0' });
+    best.skillCd = 0;
+    cheer(b, best, 0.4, 6);
+    return true;
+  },
+
   chuthai(b, u) {
     const n = b.near(u.x, u.y, 2).length;
     if (!n || u.hp > u.maxHp * 0.75) return false;
@@ -603,6 +641,21 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   },
 
   // ---------- Quần Hùng ----------
+
+  congtontoan(b, u) {
+    if (!b.near(u.x, u.y, u.def.range).length) return false;
+    for (const o of b.units) if (o !== u && Math.hypot(o.x - u.x, o.y - u.y) <= 3) hurry(b, o, 0.3, 5);
+    hurry(b, u, 1.5, 5);
+    return true;
+  },
+
+  dieuthuyen(b, u) {
+    const hit = b.near(u.x, u.y, 2.6).filter((e) => !e.def.boss);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.6, color: '#f7a8c8' });
+    for (const e of hit) e.charm = 4;
+    return true;
+  },
 
   lubu(b, u) {
     const hit = b.near(u.x, u.y, 2.4);

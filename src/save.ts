@@ -1,6 +1,6 @@
 import type { Faction, FactionId } from './data/factions';
 import { squadSize } from './data/hard';
-import { fitSquad, generalsIn } from './data/squad';
+import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
 import { NO_PERKS, perksOf, readLevels, spentOn, type Levels, type Perks, type Upgrade } from './data/upgrades';
 
@@ -166,7 +166,8 @@ export function setSquad(f: Faction, ids: string[], hard = false): void {
 /** Tướng mới tự vào đội khi đội người chơi đã chọn còn chỗ. */
 export function enlist(f: Faction, ids: string[]): void {
   for (const hard of [false, true]) {
-    const squad = save[hard ? 'hardSquads' : 'squads']?.[f.id];
+    const saved = save[hard ? 'hardSquads' : 'squads']?.[f.id];
+    const squad = saved && hasLeft(f, saved) ? squadOf(f, hard) : saved;
     if (squad) setSquad(f, [...new Set([...squad, ...generalsIn(ids)])].slice(0, Math.max(squadSize(hard), squad.length)), hard);
   }
 }

@@ -68,7 +68,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [g('thuan', 7, 1), g('phap', 2, 2.5, 3)],
       [g('linh', 12, 0.6), g('trancung', 1, 1, 6), g('ky', 6, 0.9, 7), g('cung', 5, 1, 9)],
     ],
-    unlocks: ['thuongbinh'],
+    unlocks: ['thuongbinh', 'nhactien'],
     intro: [
       { who: null, text: 'Hưng Bình năm thứ hai. Châu chấu ăn trụi đồng, một hộc lúa năm mươi vạn tiền. Hai bên đánh nhau vì mấy thửa ruộng cuối cùng.' },
       { who: 'trancung', text: 'Mạnh Đức, năm xưa ta bỏ chức quan theo ông, chẳng ngờ ông là người như vậy.' },
@@ -78,6 +78,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'trancung', text: 'Biết là có phục binh... mà vẫn không cản nổi Phụng Tiên.' },
       { who: 'taothao', text: 'Lấy lại được Duyện Châu rồi. Gặt cho xong lúa đi, lính đói thì ta cũng thua.' },
+      { who: 'nhactien', text: 'Nhạc Tiến người nhỏ, nhưng thành nào cũng xin lên đầu tiên. Lúa thì để người khác gặt.' },
     ],
   },
   {
@@ -193,7 +194,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [g('ky', 12, 0.5), g('cung', 6, 0.9, 2, 1), g('phap', 2, 2, 5)],
       [g('thuan', 7, 0.9), g('vienthuat', 1, 1, 5), g('linh', 5, 0.7, 5, 1), g('phap', 2, 2, 8), g('trongtran', 1, 3, 6, 1)],
     ],
-    unlocks: [],
+    unlocks: ['vucam'],
     intro: [
       { who: null, text: 'Kiến An năm thứ hai. Trong cung Thọ Xuân thừa thịt thừa rượu, ngoài thành người chết đói nằm dọc bờ sông Hoài.' },
       { who: 'vienthuat', text: 'Ngọc tỷ ở trong tay trẫm, "Đại Hán đường cao" chính là nói về trẫm!' },
@@ -203,6 +204,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'vienthuat', text: 'Mật ong... trẫm chỉ muốn một bát nước mật ong...' },
       { who: 'quachgia', text: 'Kẻ đầu tiên xưng đế luôn là kẻ ngã trước. Còn lại Lã Bố, Viên Thiệu... từng người một.' },
+      { who: 'vucam', text: 'Trại đắp xong, hào đào xong, tôi mới dám vào gặp chúa công. Lính cướp của dân, tôi đã chém rồi.' },
     ],
   },
   {

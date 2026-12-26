@@ -37,7 +37,7 @@ export const FACTIONS: Faction[] = [
     id: 'nguy', name: 'Ngụy', lord: 'taothao', escorts: ['hahaudon', 'huachu'], color: '#2f5f9e', dark: '#17305a',
     style: 'Tuyến đầu lì đòn. Tuyến sau làm chậm, đóng băng và khiến địch chịu thêm sát thương.',
     starters: ['daobinh', 'cungthu', 'hahaudon', 'dienvi', 'hahauuyen', 'taothao'],
-    line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'truongcap', 'taophi', 'tuhoang', 'taonhan', 'tuanuc', 'chanco', 'giahu', 'bangduc', 'dangngai', 'chunghoi'],
+    line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'truongcap', 'taophi', 'tuhoang', 'taonhan', 'tuanuc', 'chanco', 'giahu', 'nhactien', 'vucam', 'bangduc', 'dangngai', 'chunghoi'],
     chapters: NGUY_CHAPTERS,
     acts: ['Phụng thiên tử', 'Bình định phương bắc', 'Giữ ba mặt trận', 'Cơ nghiệp Đại Ngụy', 'Thiên hạ một nhà'],
     endlessBosses: [
@@ -52,8 +52,8 @@ export const FACTIONS: Faction[] = [
   {
     id: 'thuc', name: 'Thục', lord: 'luubi', escorts: ['quanvu', 'truongphi'], color: '#2f7d57', dark: '#143f30',
     style: 'Ngũ Hổ tướng dồn sát thương cực mạnh, đứng gần Lưu Bị lại càng mạnh. Dễ làm quen nhất.',
-    starters: ['daobinh', 'cungthu', 'quanvu', 'truongphi', 'congtontoan', 'luubi'],
-    line: ['congtontoan', 'quanvu', 'truongphi', 'luubi', 'giacatluong', 'nguyetanh', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'hoada', 'dieuthuyen', 'bangthong', 'phapchinh', 'nguydien', 'khuongduy'],
+    starters: ['daobinh', 'cungthu', 'quanvu', 'truongphi', 'luubi'],
+    line: ['quanvu', 'truongphi', 'luubi', 'giacatluong', 'nguyetanh', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'hoada', 'bangthong', 'phapchinh', 'nguydien', 'truongbao', 'quanhung', 'khuongduy'],
     chapters: THUC_CHAPTERS,
     acts: ['Kết nghĩa vườn đào', 'Ba lần đến lều cỏ', 'Dựng nghiệp Tây Thục', 'Nối chí Khổng Minh', 'Dựng lại cờ Hán'],
     endlessBosses: [
@@ -69,7 +69,7 @@ export const FACTIONS: Faction[] = [
     id: 'ngo', name: 'Ngô', lord: 'tonquyen', escorts: ['chudu', 'tonthuonghuong'], color: '#b5301f', dark: '#5a1a14',
     style: 'Đốt cháy cả đoàn quân, kiếm thêm quân lương, và có những tướng càng đánh lâu càng mạnh.',
     starters: ['daobinh', 'cungthu', 'tonkien', 'hoangcai', 'handuong', 'tonsach'],
-    line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'tonquyen', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'trinhpho', 'hoada', 'tieukieu', 'chuthai', 'tuthinh', 'dinhphung', 'lukhang'],
+    line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'tonquyen', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'trinhpho', 'hoada', 'tieukieu', 'daikieu', 'chuthai', 'tuthinh', 'dinhphung', 'lukhang'],
     chapters: NGO_CHAPTERS,
     acts: ['Tiểu Bá Vương', 'Lửa trên Trường Giang', 'Đòi lại Kinh Châu', 'Ngôi báu Giang Đông', 'Sáu đường quân Tấn'],
     endlessBosses: [
@@ -85,7 +85,7 @@ export const FACTIONS: Faction[] = [
     id: 'quan', name: 'Quần Hùng', house: 'phe Quần Hùng', lord: 'lubu', escorts: ['dongtrac', 'dieuthuyen'], color: '#6b2f63', dark: '#331733',
     style: 'Chiến dịch ngắn theo Đổng Trác rồi Lã Bố. Cận chiến rất hung, tuyến sau mỏng.',
     starters: ['daobinh', 'cungthu', 'lubu', 'hoahung', 'dongtrac', 'tuvinh'],
-    line: ['lubu', 'truonglieu', 'dongtrac', 'caothuan', 'dieuthuyen', 'trancung', 'tuvinh', 'tangba', 'hoahung', 'lynho', 'lulinh'],
+    line: ['lubu', 'truonglieu', 'dongtrac', 'caothuan', 'dieuthuyen', 'trancung', 'tuvinh', 'tangba', 'hoahung', 'congtontoan', 'lynho', 'lulinh'],
     chapters: QUAN_CHAPTERS,
     acts: ['Khuynh đảo Lạc Dương', 'Phi tướng không nhà'],
     endlessBosses: [

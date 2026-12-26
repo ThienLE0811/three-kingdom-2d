@@ -236,7 +236,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [g('thichkhach', 6, 0.7), g('thuan', 8, 0.9, 3), g('camtu', 4, 0.9, 6)],
       [g('ky', 10, 0.6), g('truongyen', 1, 1, 6), g('linh', 12, 0.4, 7), g('phap', 3, 2, 8)],
     ],
-    unlocks: ['trancung'],
+    unlocks: ['trancung', 'congtontoan'],
     intro: [
       { who: null, text: 'Viên Thuật không nhận, Lã Bố lên Hà Bắc với Viên Thiệu. Người đời có câu: người thì Lã Bố, ngựa thì Xích Thố.' },
       { who: 'truongyen', text: 'Ta nhảy qua hào sâu như chim én nên người ta gọi là Phi Yến. Xem ngươi bay nhanh hay ta bay nhanh!' },
@@ -247,6 +247,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       { who: 'truongyen', text: 'Mấy chục kỵ mà phá nát trận của ta... Rút lên núi!' },
       { who: null, text: 'Đánh thắng rồi, Viên Thiệu lại sai người đến giết. Lã Bố cho gảy đàn trong trướng, còn mình đi từ lúc nào.' },
       { who: 'trancung', text: 'Tào Tháo dốc quân sang Từ Châu, Duyện Châu bỏ trống. Tướng quân có muốn một nơi của riêng mình không?' },
+      { who: 'congtontoan', text: 'Kẻ thù của Viên Thiệu là bạn ta. Bạch mã U Châu xin cùng Ôn hầu đi một đoạn đường.' },
     ],
   },
   {

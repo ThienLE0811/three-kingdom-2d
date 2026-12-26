@@ -31,7 +31,7 @@ test('liên kết: báo cái đang đủ, cái còn thiếu ai, bỏ qua cái ch
   const state = (squad: string[], owned = everyone) => Object.fromEntries(bondStates(bonds, squad, owned).map((s) => [s.bond.id, s]));
   const s = state(['luubi', 'quanvu', 'truongphi']);
   expect(s.daovien.on).toBe(true);
-  expect(s.dongmon).toMatchObject({ on: false, missing: ['congtontoan'] });
+  expect(s.phututruong).toMatchObject({ on: false, missing: ['truongbao'] });
   expect(s.longtrung).toBeUndefined();
   expect(state(['luubi'], ['luubi', 'quanvu']).daovien).toBeUndefined();
 });
@@ -42,6 +42,14 @@ test('danh sách địch của trận không trùng và có chủ tướng ở c
     expect(new Set(foes).size).toBe(foes.length);
     expect(ENEMY_BY_ID[foes[foes.length - 1]].boss).toBe(true);
   }
+});
+
+test('đội đã lưu có người nay sang phe khác thì được lấp đủ chỗ', () => {
+  const old = ['quanvu', 'hoada', 'congtontoan', 'dieuthuyen'];
+  const squad = fitSquad(thuc, everyone, old);
+  expect(squad).toHaveLength(SQUAD_SIZE);
+  expect(squad).toEqual(expect.arrayContaining(['quanvu', 'hoada']));
+  expect(squad).not.toContain('congtontoan');
 });
 
 // ---------- Bản lưu ----------
@@ -69,6 +77,12 @@ test('tướng mới tự vào đội khi còn chỗ, đội đầy thì đứng
   expect(m.save.squads!.thuc).toEqual([...generals.slice(0, 7), generals[8]]);
   m.enlist(thuc, [generals[10]]);
   expect(m.save.squads!.thuc).toHaveLength(SQUAD_SIZE);
+});
+
+test('tướng mới vào đội cũ: người đã sang phe khác không còn giữ chỗ', async () => {
+  const m = await fresh({ stars: starsUpTo(1), squads: { thuc: ['quanvu', 'truongphi', 'congtontoan', 'luubi'] } });
+  m.enlist(thuc, ['hoada']);
+  expect([...m.save.squads!.thuc!].sort()).toEqual(['hoada', 'luubi', 'quanvu', 'truongphi']);
 });
 
 test('mỗi phe nhớ đội hình riêng, đội hình từ máy khác không đè lên đội đã chọn', async () => {

@@ -20,11 +20,11 @@ const POWER: Record<string, number> = {
   tranthuong: 1.3, vinam: 1.25, lieudong: 2.05, tanthanh: 1.7, doancoc: 1.4,
   hoainam: 1.4, duongan: 1.5, mientruc: 1.4, thiettoa: 1.15, kiennghiep: 1.4,
   // Thục
-  khanvang: 2.05, holao: 2.05, bachai: 1.95, tieubai: 1.7, cothanh: 1.95,
+  khanvang: 2.05, holao: 2.05, bachai: 1.85, tieubai: 1.7, cothanh: 1.95,
   bacvong: 2.05, tanda: 2.05, truongban: 2.05, xichbich: 2.05, linhlang: 1.85,
-  lacthanh: 1.15, ngoakhau: 1.3, dinhquan: 1.4, hanthuy: 1.4, phanthanh: 1.6,
+  lacthanh: 1.15, ngoakhau: 1.2, dinhquan: 1.4, hanthuy: 1.4, phanthanh: 1.45,
   bachde: 1.3, lothuy: 1.25, nhaidinh: 1.4, kyson: 1.6, kiemcac: 1.15,
-  trucson: 1.6, thanhdo: 1.3, vinhan: 1.15, tacoc: 1.1, truongan: 1.5,
+  trucson: 1.5, thanhdo: 1.3, vinhan: 1.15, tacoc: 1.1, truongan: 1.5,
   // Ngô
   duongnhan: 1.95, nguuchu: 1.6, thandinh: 1.4, ngoquan: 1.4, hoike: 1.6,
   tuyenthanh: 1.4, hoanthanh: 1.3, hakhau: 1.3, olam: 1.25, namquan: 1.4,

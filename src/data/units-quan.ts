@@ -76,4 +76,20 @@ export const QUAN_UNITS: UnitDef[] = [
     skill: { name: 'Hổ nữ xông vây', desc: 'Bắn 12 mũi tên vào địch trong 3,4 ô, mỗi mũi 130% sát thương. Tuyệt kỹ của Lã Bố hồi nhanh thêm 5 giây.', cooldown: 16 },
     look: { face: FAIR, paint: '#e58c8f', robe: '#7a2f4a', trim: '#f0cf7a', hat: 'buns', hatColor: '#2a1a1e', weapon: 'crossbow', female: true, flags: true, plumes: '#c8402b' },
   },
+  {
+    ...general, id: 'dieuthuyen', name: 'Điêu Thuyền', epithet: 'Bế Nguyệt', role: 'support',
+    cost: 160, hp: 400, atk: 17, interval: 0.9, range: 2.4, block: 0, attack: 'petal',
+    aura: { slow: 0.25, perLevel: 0.04 },
+    desc: 'Địch đi qua vùng múa bị chậm 25%, mỗi cấp thêm 4%.',
+    skill: { name: 'Điệu múa Bế Nguyệt', desc: 'Mê hoặc địch trong 2,6 ô, khiến chúng quay đầu đi ngược 4 giây. Chủ tướng không bị ảnh hưởng.', cooldown: 22 },
+    look: { face: '#fbe3d2', paint: '#e58c8f', robe: '#c76b93', trim: '#fbe6c0', hat: 'buns', hatColor: '#1c1a22', weapon: 'ribbon', female: true },
+  },
+  {
+    ...general, id: 'congtontoan', name: 'Công Tôn Toản', epithet: 'Bạch Mã tướng quân', role: 'ranged',
+    cost: 135, hp: 400, atk: 20, interval: 0.75, range: 2.8, block: 0, attack: 'arrow',
+    aura: { speed: 0.1, perLevel: 0.02, range: 2 },
+    desc: 'Bắn nhanh. Tướng trong 2 ô đánh nhanh hơn 10%, mỗi cấp thêm 2%.',
+    skill: { name: 'Bạch Mã Nghĩa Tòng', desc: 'Bắn nhanh gấp 2,5 lần trong 5 giây, tướng trong 3 ô đánh nhanh hơn 30%.', cooldown: 16 },
+    look: { face: '#f1cda6', robe: '#e8e6dc', trim: '#2a6f86', hat: 'helmet', hatColor: '#c9d0d0', weapon: 'bow', flags: true },
+  },
 ];

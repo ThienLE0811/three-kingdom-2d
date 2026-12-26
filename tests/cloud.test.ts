@@ -119,13 +119,13 @@ describe('kho dữ liệu chung', () => {
   let docs: Map<string, Doc>;
   beforeEach(() => { vi.useFakeTimers(); docs = new Map(); return () => { vi.useRealTimers(); vi.unstubAllGlobals(); }; });
 
-  it('máy A qua 5 màn, máy B cùng tài khoản chơi tiếp', async () => {
+  it('máy A qua 6 màn, máy B cùng tài khoản chơi tiếp', async () => {
     const a = await machine(fakeCloud(docs, 'u1'));
     await a.connectCloud();
     await settle();
     a.save.faction = 'thuc';
     a.setSquad(FACTIONS[1], ['quanvu', 'luubi']);
-    FACTIONS[1].chapters.slice(0, 5).forEach((c) => a.recordWin(c.id, 2));
+    FACTIONS[1].chapters.slice(0, 6).forEach((c) => a.recordWin(c.id, 2));
     a.buyUpgrade(FACTIONS[1], upgradesOf('thuc')[0]);
     a.recordHard('khanvang');
     a.setSquad(FACTIONS[1], ['quanvu'], true);
@@ -135,10 +135,10 @@ describe('kho dữ liệu chung', () => {
     const b = await machine(fakeCloud(docs, 'u1'));
     await b.connectCloud();
     await settle();
-    expect(b.reachedIndex(FACTIONS[1])).toBe(5);
+    expect(b.reachedIndex(FACTIONS[1])).toBe(6);
     expect(b.save.faction).toBe('thuc');
     expect(b.save.squads).toEqual({ thuc: ['quanvu', 'luubi'] });
-    expect(b.starsLeft(FACTIONS[1])).toBe(8);
+    expect(b.starsLeft(FACTIONS[1])).toBe(10);
     expect(b.wonHard('khanvang')).toBe(true);
     expect(b.squadOf(FACTIONS[1], true)).toEqual(['quanvu']);
   });

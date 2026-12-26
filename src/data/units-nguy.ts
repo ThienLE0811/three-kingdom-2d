@@ -135,6 +135,20 @@ export const NGUY_UNITS: UnitDef[] = [
     look: LOOKS.taonhan,
   },
   {
+    ...general, id: 'nhactien', name: 'Nhạc Tiến', epithet: 'Văn Khiêm', role: 'melee',
+    cost: 145, hp: 1000, atk: 31, interval: 0.7, range: 1.25, block: 2, attack: 'slash', crit: 0.15,
+    desc: 'Giá rẻ, đánh nhanh, 15% cơ hội chí mạng gấp đôi.',
+    skill: { name: 'Tiên đăng', desc: 'Gây 240% sát thương trong 1,8 ô. Mọi tướng và lính cận chiến đánh nhanh hơn 35% trong 6 giây.', cooldown: 20 },
+    look: LOOKS.nhactien,
+  },
+  {
+    ...general, id: 'vucam', name: 'Vu Cấm', epithet: 'Văn Tắc', role: 'melee',
+    cost: 150, hp: 1450, atk: 31, interval: 1.2, range: 1.2, block: 3, attack: 'slash',
+    desc: 'Chặn ba tên. Tuyệt kỹ làm lính thường mạnh hẳn lên.',
+    skill: { name: 'Quân lệnh như núi', desc: 'Lính tăng 60% sát thương và đánh nhanh hơn 30% trong 8 giây. Cả đội hết choáng, giảm 25% sát thương nhận vào trong 6 giây.', cooldown: 22 },
+    look: LOOKS.vucam,
+  },
+  {
     ...general, id: 'chunghoi', name: 'Chung Hội', epithet: 'Sĩ Quý', role: 'mage',
     cost: 220, hp: 420, atk: 46, interval: 1.2, range: 3.2, block: 0, attack: 'chain',
     desc: 'Mỗi đòn trúng hai tên, bỏ qua giáp và làm chậm 20%.',
