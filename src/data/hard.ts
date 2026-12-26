@@ -2,8 +2,8 @@
 import { SQUAD_SIZE } from './squad';
 import type { Chapter } from './types';
 
-/** Kiểu chơi của một trận: theo truyện, bản Khó, hoặc thủ vô tận. */
-export type Mode = 'story' | 'hard' | 'endless';
+/** Kiểu chơi của một trận: theo truyện, bản Khó, thủ vô tận, hoặc một trận của chuyến viễn chinh. */
+export type Mode = 'story' | 'hard' | 'endless' | 'trek';
 
 export const HARD_SQUAD = 6;
 export const squadSize = (hard: boolean): number => (hard ? HARD_SQUAD : SQUAD_SIZE);

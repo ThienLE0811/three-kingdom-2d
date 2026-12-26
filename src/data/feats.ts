@@ -14,13 +14,15 @@ export interface FeatState {
   best: Record<string, number>;
   hard?: Record<string, number>;
   daily?: DailyRecord;
+  /** Mức viễn chinh cao nhất đã đi trọn. */
+  trek?: number;
   marks?: Marks;
 }
 
 /** Tóm tắt một trận vừa kết thúc. */
 export interface Fight {
   chapter: string;
-  mode: 'story' | 'hard' | 'endless' | 'daily';
+  mode: 'story' | 'hard' | 'endless' | 'daily' | 'trek';
   won: boolean;
   /** Số đợt dọn sạch, chỉ dùng cho vô tận và thử thách ngày. */
   cleared: number;
@@ -42,7 +44,7 @@ export interface Feat {
   desc: string;
   /** Xếp vào mục của phe này. Bỏ trống thì nằm ở mục chung. */
   faction?: FactionId;
-  group: 'phe' | 'binhphap' | 'votan';
+  group: 'phe' | 'binhphap' | 'votan' | 'vienchinh';
   /** Đạt được nhờ một trận. */
   fight?: (f: Fight) => boolean;
   /** Đạt được khi đếm đủ. */
@@ -123,7 +125,15 @@ const STANDS: Feat[] = [
   { id: 'chuoi7', group: 'votan', name: 'Bảy ngày không xuống ngựa', desc: 'Có điểm thử thách bảy ngày liền.', tally: (s) => reach(s.daily?.streak ?? 0, 7) },
 ];
 
-export const FEATS: Feat[] = [...FACTIONS.flatMap((f) => [...ofFaction(f), ...TALES.filter((t) => t.faction === f.id)]), ...ARTS, ...STANDS];
+const trekTo = (level: number) => (s: FeatState) => reach(s.trek ?? 0, level);
+const TREKS: Feat[] = [
+  { id: 'vienchinh1', group: 'vienchinh', name: 'Mười trận một thành', desc: 'Đi trọn một chuyến viễn chinh.', tally: trekTo(1) },
+  { id: 'vienchinh4', group: 'vienchinh', name: 'Vó ngựa bốn phương', desc: 'Đi trọn viễn chinh mức 4.', tally: trekTo(4) },
+  { id: 'vienchinh7', group: 'vienchinh', name: 'Danh chấn Hoa Hạ', desc: 'Đi trọn viễn chinh mức 7.', tally: trekTo(7) },
+  { id: 'vienchinh10', group: 'vienchinh', name: 'Thiên hạ vô song', desc: 'Đi trọn viễn chinh mức 10.', tally: trekTo(10) },
+];
+
+export const FEATS: Feat[] = [...FACTIONS.flatMap((f) => [...ofFaction(f), ...TALES.filter((t) => t.faction === f.id)]), ...ARTS, ...STANDS, ...TREKS];
 
 const KEYS: ReadonlySet<string> = new Set([...FEATS.map((f) => f.id), ...generalsIn(UNITS.map((u) => u.id)).map((id) => `tuong:${id}`), ...BONDS.map((b) => `lk:${b.id}`)]);
 
@@ -152,6 +162,7 @@ export function featSections(current: FactionId): { title: string; feats: Feat[]
   return [
     ofPhe(current),
     { title: 'Binh pháp', feats: ARTS },
+    { title: 'Viễn chinh', feats: TREKS },
     { title: 'Vô tận và thử thách ngày', feats: STANDS },
     ...FACTIONS.filter((f) => f.id !== current).map((f) => ofPhe(f.id)),
   ].map((s) => ({ ...s, title: s.title[0].toUpperCase() + s.title.slice(1) }));

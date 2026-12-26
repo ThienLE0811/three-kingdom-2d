@@ -723,7 +723,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     ],
   },
   {
-    id: 'nhaidinh', name: 'Giữ lấy Nhai Đình', year: '228', place: 'Nhai Đình', mapPos: [0.13, 0.42],
+    id: 'nhaidinh', name: 'Giữ lấy Nhai Đình', year: '228', place: 'Nhai Đình', mapPos: [0.13, 0.48],
     summary: 'Nhai Đình là cổ họng của Hán Trung. Lần này không ai được đóng quân trên núi: giữ ngay giữa đường, gần nguồn nước.',
     army: { name: 'Quân Ngụy', robe: '#3a3560', trim: '#b8a5d6', hat: 'helmet', hatColor: '#4c4a63' },
     tiles: [

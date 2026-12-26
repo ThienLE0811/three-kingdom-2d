@@ -18,7 +18,7 @@ import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { prepareBattle } from './prepare';
 import { musicOn, toggleMusic } from './sound';
 
-export interface CampaignExits { start: (index: number, mode?: Mode) => void; change: () => void; daily: () => void }
+export interface CampaignExits { start: (index: number, mode?: Mode) => void; change: () => void; daily: () => void; trek: () => void }
 
 export function campaignScreen(root: HTMLElement, faction: Faction, exits: CampaignExits, focusIndex?: number): () => void {
   const { chapters } = faction;
@@ -67,8 +67,9 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
     h('header', { class: 'title-block' },
       h('h1', {}, 'Tam Quốc ', h('br'), 'Thủ Thành'),
       h('div', { class: 'title-actions' },
-        h('button', { class: `btn daily-go${reached > 0 && !dailyScore(today()) ? ' primary' : ''}`, title: 'Thử thách ngày', onclick: () => exits.daily() }, 'Thử thách', h('span', { class: 'roomy' }, ' ngày')),
-        h('button', { class: 'btn feat-go', onclick: () => openFeats(faction) }, 'Thành tựu', h('span', { class: 'roomy' }, ` ${featCount()}`)),
+        h('button', { class: `btn daily-go${reached > 0 && !dailyScore(today()) ? ' primary' : ''}`, title: 'Thử thách ngày', onclick: () => exits.daily() }, 'Thử thách'),
+        h('button', { class: 'btn trek-go', onclick: () => exits.trek() }, 'Viễn chinh'),
+        h('button', { class: 'btn feat-go', title: `Đã đạt ${featCount()}`, onclick: () => openFeats(faction) }, 'Thành tựu'),
         h('button', { class: 'btn', title: 'Đổi phe', onclick: exits.change }, `Phe ${faction.name}`, h('span', { class: 'roomy' }, ', đổi phe')),
         h('button', { class: 'btn', onclick: () => openRoster(faction) }, 'Danh tướng'),
         upgradeBtn,

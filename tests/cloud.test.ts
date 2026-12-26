@@ -295,6 +295,32 @@ describe('kho dữ liệu chung', () => {
     expect(b.save.marks).toBeUndefined();
   });
 
+  it('viễn chinh: mức cao nhất theo tài khoản, chuyến đang đi ở lại trên máy', async () => {
+    const run = { seed: 5, level: 1, faction: 'thuc', route: ['khanvang'], city: 20, heroes: ['quanvu'], squad: ['quanvu'], relics: [] } as const;
+    const a = await machine(fakeCloud(docs, 'u1'));
+    await a.connectCloud();
+    await settle();
+    a.recordTrek(3);
+    a.recordTrek(2);
+    a.setTrek({ ...run, route: [...run.route], heroes: [...run.heroes], squad: [...run.squad], relics: [] });
+    a.holdTrek(12);
+    expect(a.currentTrek()).toMatchObject({ city: 12, fighting: true });
+    a.holdTrek(0);
+    expect(a.currentTrek()?.city).toBe(12);
+    await settle();
+    expect(docs.get('data/users/u1/progress')).toMatchObject({ trek: 3 });
+    expect(docs.get('data/users/u1/progress')).not.toHaveProperty('trekRun');
+    const b = await machine(fakeCloud(docs, 'u1'));
+    await b.connectCloud();
+    await settle();
+    expect(b.save.trek).toBe(3);
+    expect(b.currentTrek()).toBeUndefined();
+    a.useAccount('u2');
+    expect([a.save.trek, a.currentTrek()]).toEqual([undefined, undefined]);
+    a.useAccount('u1');
+    expect([a.save.trek, a.currentTrek()?.city]).toEqual([3, 12]);
+  });
+
   it('hai tài khoản chung một máy không lẫn điểm trong ngày', async () => {
     const one = await machine(null);
     one.useAccount('u1');

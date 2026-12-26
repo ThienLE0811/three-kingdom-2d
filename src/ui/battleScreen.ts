@@ -7,37 +7,40 @@ import { UNIT_BY_ID } from '../data/units';
 import { dailySquad, type Daily } from '../sim/daily';
 import { debutIn } from '../sim/endless';
 import { firstBattleTip } from '../sim/tips';
+import { chapterOf, flee, soldiersOf, trekBattle, win, type Trek } from '../sim/trek';
+import { TREK_LENGTH } from '../data/trek';
 import { Battle, STEP, levelAtk, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
 import { BattleView } from '../render/battleView';
 import { enemyLook, portrait } from '../render/figures';
 import { playEvent, playUi, unlockAudio } from '../audio';
 import { playMusic } from '../music';
 import { musicOn, toggleMusic, toggleSound } from './sound';
-import { enlist, fieldedUnits, perksFor, persist, recordDaily, recordEndless, recordFight, recordHard, recordWin, save, squadOf, starsLeft, wonHard } from '../save';
+import { enlist, fieldedUnits, holdTrek, perksFor, persist, recordDaily, recordEndless, recordFight, recordHard, recordTrek, recordWin, save, setTrek, squadOf, starsLeft, wonHard } from '../save';
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { dailyScore, streakText } from './dailyDialog';
 import { newFeats } from './featDialog';
 import { mustChoose } from './squadDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { tellStory } from './story';
+import { freshTrek, trekOver } from './trekDialog';
 import { CARD_FACE, FOE_FACE, fieldWidth, prepareBattle, rememberField } from './prepare';
 import { board, joined, onBoard } from '../cloud/board';
 import { hasCloud } from '../cloud/host';
 import { DAILY } from '../cloud/rank';
 import { myRank, openBoard } from './boardDialog';
 
-export interface BattleExits { map: () => void; play: (index: number, mode: Mode) => void; /** Chọn lại đội hình rồi mới đánh. */ march: (index: number, mode: Mode) => void }
+export interface BattleExits { map: () => void; play: (index: number, mode: Mode) => void; /** Chọn lại đội hình rồi mới đánh. */ march: (index: number, mode: Mode) => void; /** Thắng một trận viễn chinh: chọn thưởng rồi đi tiếp. */ onward?: (news: HTMLElement | null) => void }
 
 const AURA_ROWS = [['atk', 'Tăng sát thương'], ['speed', 'Tăng tốc đánh'], ['guard', 'Che chở'], ['slow', 'Làm chậm'], ['haste', 'Hồi chiêu nhanh']] as const;
 
 interface Card { def: UnitDef; el: HTMLButtonElement; sub: HTMLElement; count: HTMLElement }
 
-/** Thử thách ngày là trận vô tận (`mode` là endless) có thêm `daily`. */
-export function battleScreen(root: HTMLElement, faction: Faction, index: number, mode: Mode, exits: BattleExits, daily?: Daily): () => void {
+/** Thử thách ngày là trận vô tận (`mode` là endless) có thêm `daily`. Trận viễn chinh lấy bản đồ từ `trek`, `index` không dùng tới. */
+export function battleScreen(root: HTMLElement, faction: Faction, index: number, mode: Mode, exits: BattleExits, { daily, trek }: { daily?: Daily; trek?: Trek } = {}): () => void {
   const { chapters } = faction;
   const endless = mode === 'endless', hard = mode === 'hard';
-  const chapter = hard ? harden(chapters[index]) : chapters[index];
-  const battle = new Battle(chapter, Math.random, endless, daily?.perks ?? perksFor(faction, endless), daily?.twist());
+  const chapter = trek ? chapterOf(trek) : hard ? harden(chapters[index]) : chapters[index];
+  const battle = trek ? trekBattle(trek) : new Battle(chapter, Math.random, endless, daily?.perks ?? perksFor(faction, endless), daily?.twist());
   const oldStars = save.stars[chapter.id] ?? 0;
   const hadHard = wonHard(chapter.id);
   const bestNow = () => (daily ? dailyScore(daily.day) : save.best[chapter.id] ?? 0);
@@ -76,7 +79,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     h('div', { class: 'hud-tools' }, speedBtn, pauseBtn, autoBtn, musicBtn, soundBtn, quit));
 
   // ---------- Thẻ tướng ----------
-  const fielded = daily ? [...daily.soldiers, ...dailySquad(daily, save.dailySquad)] : fieldedUnits(faction, hard);
+  const fielded = trek ? [...soldiersOf(trek), ...trek.squad] : daily ? [...daily.soldiers, ...dailySquad(daily, save.dailySquad)] : fieldedUnits(faction, hard);
   const cards: Card[] = fielded.map((id) => {
     const def = UNIT_BY_ID[id];
     const sub = h('span', { class: 'card-sub' });
@@ -381,6 +384,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       else recordEndless(chapter.id, battle.cleared);
       setText(record, String(bestNow()));
     }
+    if (trek && battle.wave > 0 && !over) holdTrek(battle.cityHp);
     setText(speedBtn, `Tốc độ ${speed}×`);
     setText(pauseBtn, paused ? 'Tiếp tục' : 'Tạm dừng');
     pauseBtn.setAttribute('aria-pressed', String(paused));
@@ -453,9 +457,14 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     playMusic(null); // nhường chỗ cho tiếng báo thắng thua
     setPlacing(null);
     select(null);
-    const fresh = won && !save.stars[chapter.id] ? chapter.unlocks : [];
+    const best = save.trek ?? 0;
+    const next = trek && won ? win(trek, battle.cityHp) : null;
+    if (trek && next?.done) recordTrek(trek.level);
+    // Hết chuyến thì mở sẵn một chuyến mới: đi trọn thì ở mức kế, thành vỡ thì ở mức cũ.
+    if (trek) setTrek(next && !next.done ? next.trek : freshTrek(trek.level + (won ? 1 : 0), faction));
+    const fresh = won && !trek && !save.stars[chapter.id] ? chapter.unlocks : [];
     if (won && hard) recordHard(chapter.id);
-    else if (won) {
+    else if (won && !trek) {
       enlist(faction, fresh);
       recordWin(chapter.id, battle.stars);
     }
@@ -469,7 +478,9 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     setTimeout(() => {
       if (!alive) return;
       playMusic('calm');
-      if (endless) endlessResult();
+      if (trek && next && !next.done) exits.onward?.(earned);
+      else if (trek) trekOver(next?.trek ?? trek, won, save.trek !== best, earned, { map: exits.map, again: () => exits.march(index, mode) });
+      else if (endless) endlessResult();
       else if (hard) hardResult(won);
       else if (won) tellStory(chapter, 'outro', () => alive && result(true, fresh));
       else result(false, []);
@@ -558,10 +569,12 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     paused = true;
     const d = openDialog('sheet small', 'Rời trận', [
       h('h2', {}, 'Rời trận này?'),
-      h('p', {}, endless ? 'Trận này sẽ dừng lại, kỷ lục vẫn được giữ.' : 'Tiến độ của trận đang đánh sẽ mất.'),
+      h('p', {}, trek
+        ? (battle.wave ? `Thành sẽ còn ${flee({ ...trek, city: battle.cityHp }).city} độ bền, và lần sau phải đánh lại trận này từ đầu.` : 'Bạn chưa khai chiến nên chuyến đi không mất gì.')
+        : endless ? 'Trận này sẽ dừng lại, kỷ lục vẫn được giữ.' : 'Tiến độ của trận đang đánh sẽ mất.'),
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: () => { d.close(); exits.map(); } }, 'Rời trận'),
-        h('button', { class: 'btn primary', onclick: () => d.close() }, 'Đánh tiếp')),
+        h('button', { class: 'btn primary', autofocus: true, onclick: () => d.close() }, 'Đánh tiếp')),
     ], { onClose: () => { paused = was; } });
   }
 
@@ -628,6 +641,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   screen.addEventListener('pointerdown', unlockAudio);
   raf = requestAnimationFrame(frame);
   if (daily) announce(`Thử thách ngày ${dayLabel(daily.day)}`, daily.rules.map((r) => `${r.name}: ${r.desc}`).join(' '));
+  else if (trek) announce(`Viễn chinh, trận ${trek.route.length}/${TREK_LENGTH}`, `${chapter.name}, ${chapter.place}. Thành còn ${battle.cityHp}/${battle.maxCity} độ bền.`);
   else if (endless) announce('Thủ vô tận', `${chapter.place}. Cứ 5 đợt có chủ tướng địch, qua được thì thành được sửa 2 độ bền.`);
   else if (hard) announce('Bản Khó', `${chapter.place}. Máu và sức đánh của địch hơn ${hardExtra(chapter)}.`);
   else tellStory(chapter, 'intro', () => { talking = false; });

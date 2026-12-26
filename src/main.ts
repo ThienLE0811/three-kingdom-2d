@@ -13,6 +13,8 @@ import { campaignScreen } from './ui/campaignScreen';
 import { battleScreen } from './ui/battleScreen';
 import { muster } from './ui/squadDialog';
 import { musterDaily } from './ui/dailyDialog';
+import { openTrek } from './ui/trekDialog';
+import type { Trek } from './sim/trek';
 import { prepareBattle } from './ui/prepare';
 import { factionScreen } from './ui/factionScreen';
 import { onProgress, persist, save } from './save';
@@ -46,11 +48,12 @@ function showMap(focus?: number): void {
   leave();
   screen = 'map';
   playMusic('calm');
-  leave = campaignScreen(app, current(), { start: march, change: choose, daily: openDaily }, focus);
+  leave = campaignScreen(app, current(), { start: march, change: choose, daily: openDaily, trek: () => march(0, 'trek') }, focus);
 }
 
 /** Chọn đội hình rồi vào trận. */
-function march(index: number, mode: Mode = 'story', cancel?: () => void): void {
+function march(index: number, mode: Mode = 'story', cancel: () => void = () => {}): void {
+  if (mode === 'trek') return openTrek(current(), { go: playTrek, cancel });
   muster(current(), index, mode, () => play(index, mode), cancel);
 }
 
@@ -60,6 +63,15 @@ function play(index: number, mode: Mode = 'story'): void {
   unlockAudio();
   const map = () => showMap(mode === 'story' ? undefined : index);
   leave = battleScreen(app, current(), index, mode, { map, play, march: (i, next) => march(i, next, map) });
+}
+
+/** Trận kế của chuyến viễn chinh. */
+function playTrek(t: Trek): void {
+  leave();
+  screen = 'battle';
+  unlockAudio();
+  const map = () => showMap(), faction = FACTION_BY_ID[t.faction];
+  leave = battleScreen(app, faction, 0, 'trek', { map, play: () => playTrek(t), march: () => openTrek(current(), { go: playTrek, cancel: map }), onward: (news) => openTrek(faction, { go: playTrek, cancel: map }, news) }, { trek: t });
 }
 
 /** Thử thách của hôm nay: xem luật, chọn tướng rồi vào trận. */
@@ -76,7 +88,7 @@ function playDaily(d: Daily): void {
   const map = () => showMap();
   const again = () => openDaily(map);
   // Qua nửa đêm thì "Thủ lại" mở trận của ngày mới.
-  leave = battleScreen(app, d.faction, d.index, 'endless', { map, play: () => (d.day === today() ? playDaily(d) : again()), march: again }, d);
+  leave = battleScreen(app, d.faction, d.index, 'endless', { map, play: () => (d.day === today() ? playDaily(d) : again()), march: again }, { daily: d });
 }
 
 applySound();

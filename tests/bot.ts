@@ -5,6 +5,7 @@ import { HARD_SQUAD, harden } from '../src/data/hard';
 import { SQUAD_SIZE } from '../src/data/squad';
 import { perksOf, spentOn, upgradesOf, type Levels } from '../src/data/upgrades';
 import { UNIT_BY_ID } from '../src/data/units';
+import { accept, bondsAmong, depart, newTrek, offersOf, recruits, trekBattle, win } from '../src/sim/trek';
 import type { UnitDef } from '../src/data/types';
 
 export function rosterFor(chapterIndex: number, f: Faction = FACTION_BY_ID.thuc): string[] {
@@ -47,6 +48,11 @@ export function playChapter(index: number, seed: number, opts: { build?: boolean
   const line = faction.line.filter((id) => roster.includes(id));
   const picked = hard && [...line.filter((id) => hard.includes(id)), ...line.filter((id) => !hard.includes(id))].slice(0, HARD_SQUAD);
   const plan = picked ? line.filter((id) => picked.includes(id)) : line.slice(0, SQUAD_SIZE);
+  return drive(b, plan, { build, reaction });
+}
+
+/** Đặt tướng theo `plan`, nâng cấp, và đánh tới khi xong trận. */
+function drive(b: Battle, plan: string[], { build = true, reaction = 1 } = {}): Battle {
   let think = 0;
   const act = () => {
     for (let guard = 0; guard < 30; guard++) {
@@ -67,13 +73,40 @@ export function playChapter(index: number, seed: number, opts: { build?: boolean
   };
   if (build) act();
   b.callWave();
-  while (b.state === 'playing' && b.time < (endless ? 4000 : 1500)) {
+  while (b.state === 'playing' && b.time < (b.endless ? 4000 : 1500)) {
     b.step(1 / 30);
     b.events.length = 0;
     think -= 1 / 30;
     if (build && think <= 0) { think = reaction; act(); }
   }
   return b;
+}
+
+/** Xen kẽ cận chiến với tuyến sau, người rẻ ra trước. */
+function trekLine(squad: string[]): string[] {
+  const by = (role: string) => squad.filter((id) => UNIT_BY_ID[id].role === role).sort((x, y) => UNIT_BY_ID[x].cost - UNIT_BY_ID[y].cost);
+  const [melee, ranged, support, mage] = ['melee', 'ranged', 'support', 'mage'].map(by);
+  const out: string[] = [];
+  while (out.length < squad.length) for (const list of [melee, ranged, melee, support, mage]) if (list.length) out.push(list.shift()!);
+  return out.length < 5 ? [...out.slice(0, 2), 'daobinh', 'cungthu', ...out.slice(2)] : out;
+}
+
+/** Đi một chuyến viễn chinh, trả về số trận thắng: gom đủ bảy tướng rồi tới bảo vật, thành yếu thì sửa. */
+export function playTrek(seed: number, level = 1, build = true): number {
+  let t = newTrek(seed, level, 'thuc');
+  t = depart(t, recruits(t).slice(0, 3));
+  for (;;) {
+    const b = trekBattle(t, makeRng(seed * 101 + t.route.length));
+    b.autoSkill = true;
+    drive(b, trekLine(t.squad), { build });
+    if (b.state !== 'won') return t.route.length - 1;
+    const w = win(t, b.cityHp);
+    if (w.done) return t.route.length;
+    const offers = offersOf(w.trek), ties = (ids: string[]) => bondsAmong(ids).length;
+    const { heroes } = w.trek, [hero, relic, last] = offers;
+    const helps = hero.kind === 'hero' && heroes.length < SQUAD_SIZE && (heroes.length < 7 || ties([...heroes, hero.id]) > ties(heroes));
+    t = accept(w.trek, last.kind === 'repair' && w.trek.city <= 11 ? last : helps ? hero : relic);
+  }
 }
 
 /** Mua đều các nâng cấp, cấp thấp trước, cho tới khi hết sao. */

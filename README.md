@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của cả bốn phe, với tướng và bảo vật nhặt dọc đường. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -24,6 +24,8 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
 | Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
+| Viễn chinh: bảo vật, các mức khó, sức địch ở từng chặng | `src/data/trek.ts` |
+| Viễn chinh: cách bốc bản đồ, tướng, phần thưởng | `src/sim/trek.ts`, `src/ui/trekDialog.ts` |
 | Thử thách ngày: các luật lạ, số tướng trà quán mời, chung cờ | `src/sim/daily.ts`, `src/ui/dailyDialog.ts` |
 | Cách tính ngày, điểm trong ngày, chuỗi ngày | `src/data/day.ts` |
 | Thành tựu | `src/data/feats.ts`, `src/ui/featDialog.ts` |
@@ -68,12 +70,14 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, hard, daily, marks, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
+| `data/users/<id>/progress` | `{ stars, best, hard, daily, marks, trek, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
 | `endless/<id>` | `{ best, daily }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
 
 Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cùng ngày thì cùng bản đồ, luật, tướng và đợt quân. Ngày đổi lúc 0 giờ Việt Nam. Vì vậy, sửa luật, danh sách tướng hay bản đồ rồi phát hành giữa ngày sẽ đổi luôn trận của hôm đó, còn điểm đã ghi vẫn giữ. `daily` chỉ giữ ngày chơi gần nhất: `{ day, score, streak }`, và không nằm trong mã tiến độ.
 
 `marks` ghi thành tựu đã đạt, cùng tướng và liên kết đã dùng để đếm. Đừng đổi `id` của thành tựu đã phát hành. `marks` không nằm trong mã tiến độ, nhưng nạp mã xong thì các thành tựu tính theo sao và kỷ lục tự có lại.
+
+`trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Viễn chinh cũng không tính nâng cấp bằng sao.
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó cũng chơi không nâng cấp.
 

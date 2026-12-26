@@ -90,7 +90,7 @@ test('đếm tiến độ: đủ mới đạt, mọi thành tựu loại đếm 
   const all = FACTIONS.flatMap((f) => f.chapters.map((c) => c.id));
   const every = (n: number) => Object.fromEntries(all.map((id) => [id, n]));
   const marks = Object.fromEntries(FACTIONS.flatMap((f) => [...generalsIn(rosterOf(f)).map((id) => `tuong:${id}`), ...bondsOf(f).map((b) => `lk:${b.id}`)]).map((k) => [k, 1]));
-  const full: FeatState = { stars: every(3), best: every(30), hard: every(1), daily: { day: '2026-12-26', score: 5, streak: 7 }, marks };
+  const full: FeatState = { stars: every(3), best: every(30), trek: 10, hard: every(1), daily: { day: '2026-12-26', score: 5, streak: 7 }, marks };
   expect(readMarks(marks)).toEqual(marks);
   expect(dueFeats(full).sort()).toEqual(FEATS.filter((f) => f.tally).map((f) => f.id).sort());
   expect(dueFeats({ stars: {}, best: {} })).toEqual([]);

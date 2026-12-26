@@ -16,6 +16,8 @@ export interface PickerOptions {
   owned: string[];
   squad: string[];
   size: number;
+  /** Phải chọn ít nhất bấy nhiêu người, bỏ trống là một. */
+  least?: number;
   bonds: Bond[];
   /** Phần giới thiệu trên lưới thẻ. Nhận hàm để hiện chi tiết ở dòng thông tin dưới cùng. */
   intro: (say: (name: string, text: string) => void) => (HTMLElement | null)[];
@@ -24,6 +26,7 @@ export interface PickerOptions {
   store: (ids: string[]) => void;
   /** Bấm xuất trận. */
   go: () => void;
+  goLabel?: string;
   cancel: () => void;
   onClose?: () => void;
 }
@@ -41,7 +44,7 @@ export function pickSquad(o: PickerOptions): void {
     o.store([...squad]);
     d.close();
     o.go();
-  } }, 'Xuất trận');
+  } }, o.goLabel ?? 'Xuất trận');
 
   const say = (name: string, text: string) => fill(info, h('strong', {}, `${name}. `), text);
   const describe = (id: string) => {
@@ -69,7 +72,7 @@ export function pickSquad(o: PickerOptions): void {
   function draw(): void {
     for (const { id, el } of cards) el.setAttribute('aria-pressed', String(squad.has(id)));
     setText(count, `${squad.size}/${size}`);
-    ready.disabled = !squad.size;
+    ready.disabled = squad.size < (o.least ?? 1);
     fill(links, ...bondStates(o.bonds, [...squad], owned).map(({ bond, on, have, missing }) => h('li', { class: `${on ? 'on' : ''}${bond.special ? ' special' : ''}` },
       h('strong', {}, `${bond.name}. `),
       bond.special ? h('em', {}, 'Đặc biệt') : null, bond.special ? ' ' : null,

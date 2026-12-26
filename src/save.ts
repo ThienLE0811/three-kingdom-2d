@@ -4,6 +4,7 @@ import { FEATS, dueFeats, marksFrom, type Feat, type Fight, type Marks } from '.
 import { squadSize } from './data/hard';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
+import { readTrek, type Trek } from './sim/trek';
 import { NO_PERKS, perksOf, readLevels, spentOn, type Levels, type Perks, type Upgrade } from './data/upgrades';
 
 const KEY = 'tam-quoc-thu-thanh';
@@ -18,6 +19,8 @@ export interface Progress {
   marks?: Marks;
   /** Thành tích của ngày chơi thử thách gần nhất. */
   daily?: DailyRecord;
+  /** Mức viễn chinh cao nhất đã đi trọn. */
+  trek?: number;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
   faction?: FactionId;
   /** Đội hình người chơi đã chọn cho từng phe. */
@@ -42,6 +45,8 @@ interface SaveData extends Progress {
   manual: boolean;
   /** Đội hình đã chọn cho thử thách, chỉ dùng trong ngày đó. */
   dailySquad?: { day: string; ids: string[] };
+  /** Chuyến viễn chinh đang đi, chỉ có trên máy này. */
+  trekRun?: Trek;
   /** Tài khoản mà bản lưu này thuộc về; bỏ trống khi chưa từng kết nối. */
   account?: string;
 }
@@ -102,6 +107,27 @@ export function setDailySquad(day: string, ids: string[]): void {
   persist();
 }
 
+// ---------- Viễn chinh ----------
+export const currentTrek = (): Trek | undefined => readTrek(save.trekRun);
+
+export function setTrek(t: Trek): void {
+  save.trekRun = t;
+  persist();
+}
+
+/** Ghi độ bền thành trong lúc đánh, để rời trận hay đóng trang cũng không lấy lại được phần đã mất. */
+export function holdTrek(city: number): void {
+  const t = save.trekRun;
+  if (t && city > 0 && !(t.fighting && t.city === city)) setTrek({ ...t, city, fighting: true });
+}
+
+/** Đi trọn một chuyến ở mức này. */
+export function recordTrek(level: number): void {
+  if (level <= (save.trek ?? 0)) return;
+  save.trek = level;
+  changed(false);
+}
+
 export const wonHard = (id: string): boolean => !!save.hard?.[id];
 
 export function recordHard(id: string): void {
@@ -144,6 +170,10 @@ export function mergeProgress(from: Progress): number {
   for (const [id, n] of Object.entries(from.hard ?? {})) if (raise(save.hard ??= {}, id, n)) raised++;
   let joined = false;
   for (const id of Object.keys(from.marks ?? {})) if (raise(save.marks ??= {}, id, 1)) joined = true;
+  if ((from.trek ?? 0) > (save.trek ?? 0)) {
+    save.trek = from.trek;
+    joined = true;
+  }
   const adopt = !save.faction && from.faction;
   if (adopt) save.faction = from.faction;
   if (dailyBeats(from.daily, save.daily)) {
@@ -173,7 +203,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
   changed(true);
 }
 
