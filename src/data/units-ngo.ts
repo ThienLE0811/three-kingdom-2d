@@ -71,10 +71,10 @@ export const NGO_UNITS: UnitDef[] = [
   },
   {
     ...general, id: 'tonquyen', name: 'Tôn Quyền', epithet: 'Ngô Đại Đế', role: 'support',
-    cost: 170, hp: 560, atk: 0, interval: 1, range: 2.3, block: 0, attack: 'none',
-    aura: { guard: 0.2, perLevel: 0.03 },
-    desc: 'Tướng đứng gần nhận ít hơn 20% sát thương, mỗi cấp thêm 3%.',
-    skill: { name: 'Tọa đoạn Đông Nam', desc: 'Cả đội giảm 60% sát thương nhận vào và tăng 25% sát thương gây ra trong 6 giây.', cooldown: 24 },
+    cost: 170, hp: 560, atk: 42, interval: 1.2, range: 3, block: 0, attack: 'heal',
+    aura: { atk: 0.2, speed: 0.1, guard: 0.1, perLevel: 0.05, range: 2.3 },
+    desc: 'Liên tục chữa cho người bị thương nặng nhất trong tầm. Tướng đứng gần tăng 20% sát thương, 10% tốc đánh và nhận ít hơn 10% sát thương, mỗi cấp thêm 5%.',
+    skill: { name: 'Tọa đoạn Đông Nam', desc: 'Hồi 60% máu cho toàn quân, gọi tướng đã rút lui trở lại ngay, tăng 25% sát thương và 25% tốc đánh, giảm 45% sát thương nhận vào trong 8 giây.', cooldown: 30, auto: 'heal' },
     look: LOOKS.tonquyen,
   },
   {

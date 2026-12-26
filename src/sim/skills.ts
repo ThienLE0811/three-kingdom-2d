@@ -43,6 +43,16 @@ function expose(b: Battle, e: Enemy, weak: number, sec: number): void {
   e.weakUntil = b.time + sec;
 }
 
+/** Chiêu chung của ba vị chúa công: cứu chữa toàn quân rồi cổ vũ. */
+function bless(b: Battle, u: Unit, color: string): void {
+  b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color });
+  rescue(b, 0.6);
+  for (const o of b.units) {
+    cheer(b, o, 0.25, 8);
+    hurry(b, o, 0.25, 8);
+  }
+}
+
 /** Mỗi hàm trả về false nếu không có mục tiêu, khi đó tuyệt kỹ không bị tiêu. */
 export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   quanvu(b, u) {
@@ -72,12 +82,7 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   },
 
   luubi(b, u) {
-    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
-    rescue(b, 0.6);
-    for (const o of b.units) {
-      cheer(b, o, 0.25, 8);
-      hurry(b, o, 0.25, 8);
-    }
+    bless(b, u, '#ffe48a');
     return true;
   },
 
@@ -259,12 +264,8 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   },
 
   taothao(b, u) {
-    if (!b.enemies.length) return false;
-    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#9fc4ff' });
-    for (const o of b.units) {
-      if (o !== u && o.def.id !== 'taothao') o.skillCd = Math.max(0, o.skillCd - 8);
-      b.healUnit(o, o.maxHp * 0.15);
-    }
+    bless(b, u, '#9fc4ff');
+    for (const o of b.units) if (o !== u) o.skillCd = Math.max(0, o.skillCd - 8);
     return true;
   },
 
@@ -536,14 +537,8 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   },
 
   tonquyen(b, u) {
-    if (!b.enemies.length) return false;
-    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
-    for (const o of b.units) {
-      o.guard = 0.6;
-      o.guardUntil = b.time + 6;
-      o.atkBuff = 0.25;
-      o.atkBuffUntil = b.time + 6;
-    }
+    bless(b, u, '#ffc27a');
+    for (const o of b.units) protect(b, o, 0.45, 8);
     return true;
   },
 

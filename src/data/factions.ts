@@ -52,7 +52,7 @@ export const FACTIONS: Faction[] = [
     id: 'ngo', name: 'Ngô', lord: 'tonquyen', escorts: ['chudu', 'tonthuonghuong'], color: '#b5301f', dark: '#5a1a14',
     style: 'Đốt cháy cả đoàn quân, kiếm thêm quân lương, và có những tướng càng đánh lâu càng mạnh.',
     starters: ['daobinh', 'cungthu', 'tonkien', 'hoangcai', 'handuong', 'tonsach'],
-    line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'trinhpho', 'hoada', 'tonquyen', 'tieukieu', 'chuthai', 'tuthinh', 'dinhphung', 'lukhang'],
+    line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'tonquyen', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'trinhpho', 'hoada', 'tieukieu', 'chuthai', 'tuthinh', 'dinhphung', 'lukhang'],
     chapters: NGO_CHAPTERS,
     acts: ['Tiểu Bá Vương', 'Lửa trên Trường Giang', 'Đòi lại Kinh Châu', 'Ngôi báu Giang Đông', 'Sáu đường quân Tấn'],
     endlessBosses: ['hoahung', 'thaisutu', 'thaimao', 'hoangto', 'quanhung', 'truongbao', 'taothao', 'quanvu', 'luubi'],

@@ -14,10 +14,10 @@ export const NGUY_UNITS: UnitDef[] = [
   },
   {
     ...general, id: 'taothao', name: 'Tào Tháo', epithet: 'Trị thế năng thần', role: 'support',
-    cost: 130, hp: 620, atk: 0, interval: 1, range: 2.2, block: 0, attack: 'none',
-    aura: { speed: 0.18, perLevel: 0.04 },
-    desc: 'Tướng đứng gần đánh nhanh hơn 18%, mỗi cấp thêm 4%.',
-    skill: { name: 'Vọng mai chỉ khát', desc: 'Tuyệt kỹ của mọi tướng khác hồi nhanh thêm 8 giây, cả đội hồi 15% máu.', cooldown: 26 },
+    cost: 130, hp: 620, atk: 42, interval: 1.2, range: 3, block: 0, attack: 'heal',
+    aura: { atk: 0.2, speed: 0.15, perLevel: 0.05, range: 2.2 },
+    desc: 'Liên tục chữa cho người bị thương nặng nhất trong tầm. Tướng đứng gần tăng 20% sát thương và 15% tốc đánh, mỗi cấp thêm 5%.',
+    skill: { name: 'Vọng mai chỉ khát', desc: 'Hồi 60% máu cho toàn quân, gọi tướng đã rút lui trở lại ngay, tăng 25% sát thương và 25% tốc đánh trong 8 giây. Tuyệt kỹ của mọi tướng khác hồi nhanh thêm 8 giây.', cooldown: 30, auto: 'heal' },
     look: LOOKS.taothao,
   },
   {

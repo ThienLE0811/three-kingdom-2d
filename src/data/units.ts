@@ -197,7 +197,7 @@ export const BONDS: Bond[] = [
   { id: 'dinhquanson', name: 'Phất cờ Định Quân', members: ['phapchinh', 'hoangtrung'], need: 2, haste: 0.25, desc: 'Pháp Chính và Hoàng Trung: tuyệt kỹ hồi nhanh hơn 25%.' },
 
   { id: 'hahau', name: 'Anh em Hạ Hầu', members: ['hahaudon', 'hahauuyen'], need: 2, atk: 0.15, desc: 'Hạ Hầu Đôn và Hạ Hầu Uyên: cả hai tăng 15% sát thương.' },
-  { id: 'hove', name: 'Hộ vệ của Ngụy vương', members: ['taothao', 'dienvi', 'huachu'], need: 3, special: true, atk: 0.25, speed: 0.3, guard: 0.2, desc: 'Tào Tháo có Điển Vi và Hứa Chử hộ giá: hai hộ vệ tăng 25% sát thương, đánh nhanh hơn 30%, cả ba giảm 20% sát thương nhận vào.' },
+  { id: 'hove', name: 'Hộ vệ của Ngụy vương', members: ['taothao', 'dienvi', 'huachu'], need: 3, special: true, atk: 0.25, speed: 0.3, guard: 0.2, desc: 'Tào Tháo có Điển Vi và Hứa Chử hộ giá: ba người tăng 25% sát thương, 30% tốc đánh và giảm 20% sát thương nhận vào.' },
   { id: 'quansu', name: 'Trướng mưu Hứa Đô', members: ['tuanuc', 'quachgia', 'tumay', 'giahu'], need: 2, special: true, atk: 0.2, haste: 0.35, desc: 'Có hai trong bốn mưu sĩ Tuân Úc, Quách Gia, Tư Mã Ý, Giả Hủ: họ tăng 20% sát thương, tuyệt kỹ hồi nhanh hơn 35%.' },
   { id: 'ngutu', name: 'Ngũ tử lương tướng', members: ['truonglieu', 'truongcap', 'tuhoang'], need: 2, special: true, atk: 0.3, speed: 0.15, desc: 'Có hai trong ba người Trương Liêu, Trương Cáp, Từ Hoảng: họ tăng 30% sát thương và đánh nhanh hơn 15%.' },
   { id: 'hangtuong', name: 'Hàng tướng lập công', members: ['truonglieu', 'truongcap', 'bangduc', 'giahu'], need: 3, speed: 0.2, desc: 'Có ba trong bốn người Trương Liêu, Trương Cáp, Bàng Đức, Giả Hủ: họ đánh nhanh hơn 20%.' },

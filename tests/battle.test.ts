@@ -89,27 +89,28 @@ describe('giao tranh', () => {
     expect(b.guardOf(quan)).toBeCloseTo(0.2);
     expect(b.intervalOf(quan)).toBeCloseTo(1.15 / 1.25);
   });
-  test('Lưu Bị chữa thương và tăng tốc đánh cho người đứng gần', () => {
+  test.each([['luubi', 0.1], ['taothao', 0.15], ['tonquyen', 0.1]])('chúa công %s chữa thương, tăng sát thương và tốc đánh cho người đứng gần', (lord, speed) => {
     const b = fresh();
     const quan = b.place('quanvu', 4, 4)!;
-    b.place('luubi', 5, 5);
-    expect(b.intervalOf(quan)).toBeCloseTo(1.15 / 1.1);
+    b.place(lord, 5, 5);
+    expect(b.attackOf(quan)).toBeCloseTo(44 * 1.2);
+    expect(b.intervalOf(quan)).toBeCloseTo(1.15 / (1 + speed));
     quan.hp = 100;
     quan.lastHurt = b.time; // chưa đủ lâu để tự hồi, máu tăng là do được chữa
     run(b, 1);
     expect(quan.hp).toBeCloseTo(142);
   });
-  test('Nhân Đức hồi máu, gọi tướng về, tăng sát thương và tốc đánh', () => {
+  test.each(['luubi', 'taothao', 'tonquyen'])('chiêu của chúa công %s hồi máu, gọi tướng về, tăng sát thương và tốc đánh', (lord) => {
     const b = fresh();
     const quan = b.place('quanvu', 4, 4)!;
     const phi = b.place('truongphi', 9, 5)!;
-    const bi = b.place('luubi', 5, 5)!;
+    const chua = b.place(lord, 5, 5)!;
     quan.hp = 100;
     phi.hp = 0;
     phi.down = 10;
     const [atk, interval] = [b.attackOf(quan), b.intervalOf(quan)];
-    bi.skillCd = 0;
-    expect(b.castSkill(bi)).toBe(true);
+    chua.skillCd = 0;
+    expect(b.castSkill(chua)).toBe(true);
     expect(quan.hp).toBeCloseTo(100 + 950 * 0.6);
     expect(phi.down).toBeLessThanOrEqual(0);
     expect(b.attackOf(quan)).toBeGreaterThan(atk);
@@ -190,10 +191,10 @@ describe('cơ chế của Ngụy và Ngô', () => {
     const b = fresh();
     const u = b.place('dienvi', 4, 4)!;
     b.place('taothao', 5, 5);
-    expect(b.intervalOf(u)).toBeCloseTo(1.2 / 1.18);
+    expect(b.intervalOf(u)).toBeCloseTo(1.2 / 1.15);
     b.place('tonquyen', 3, 4);
     b.hurtUnit(u, 100);
-    expect(u.maxHp - u.hp).toBeCloseTo(80);
+    expect(u.maxHp - u.hp).toBeCloseTo(90);
   });
   test('Lỗ Túc chỉ góp lương khi trận đã bắt đầu', () => {
     const b = fresh();
