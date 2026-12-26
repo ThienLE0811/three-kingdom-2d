@@ -481,6 +481,8 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 @media (max-height: 520px) and (orientation: landscape) {
   .hud { flex-wrap: nowrap; padding: 3px 6px; gap: 6px; overflow-x: auto; justify-content: space-between; }
   .hud .btn { padding: 7px 8px; font-size: 13px; }
+  .hud-tools { gap: 4px; }
+  .hud-tools .btn { padding: 7px 5px; font-size: 12px; }
   .hud-stats { gap: 10px; }
   .preview { display: none; }
   .call { min-width: 130px; min-height: 34px; }

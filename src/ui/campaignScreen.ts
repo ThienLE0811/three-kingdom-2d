@@ -11,6 +11,7 @@ import { hasCloud } from '../cloud/host';
 import { myRank, openBoard } from './boardDialog';
 import { openProgress } from './progressDialog';
 import { prepareBattle } from './prepare';
+import { musicOn, toggleMusic } from './sound';
 
 export interface CampaignExits { start: (index: number, endless?: boolean) => void; change: () => void }
 
@@ -42,6 +43,7 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
       h('span', { class: 'act-count' }, `${won}/${part.length}`),
       h('span', { class: 'act-name' }, name));
   });
+  const musicBtn = h('button', { class: 'btn', 'aria-pressed': String(musicOn()), onclick: () => { toggleMusic(); musicBtn.setAttribute('aria-pressed', String(musicOn())); } }, 'Nhạc');
   const detail = h('section', { class: 'brief', 'aria-live': 'polite' });
   const field = h('div', { class: 'world-field' }, map, nodeBox);
   const screen = h('main', { class: 'campaign', style: `--faction:${faction.color};--faction-dark:${faction.dark}` },
@@ -53,7 +55,8 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
         h('button', { class: 'btn', onclick: () => openRoster(faction) }, 'Danh tướng'),
         h('button', { class: 'btn', onclick: openProgress }, 'Lưu tiến độ'),
         hasCloud() && h('button', { class: 'btn', onclick: () => openBoard(chapters[chosen].id) }, 'Xếp hạng'),
-        h('button', { class: 'btn', onclick: () => openGuide(faction) }, 'Cách chơi'))),
+        h('button', { class: 'btn', onclick: () => openGuide(faction) }, 'Cách chơi'),
+        musicBtn)),
     h('nav', { class: 'acts', 'aria-label': 'Các hồi' }, ...tabs),
     detail);
 

@@ -1,5 +1,5 @@
 /** Dựng sẵn hình của trận sắp đánh trong lúc người chơi còn xem bản đồ hoặc bảng kết quả. */
-import { setMuted, warmAudio } from '../audio';
+import { warmAudio } from '../audio';
 import { lookIn, type Faction } from '../data/factions';
 import { ENEMY_BY_ID } from '../data/enemies';
 import type { Chapter } from '../data/types';
@@ -8,7 +8,7 @@ import { ahead, type Steps } from '../render/ahead';
 import { BattleView, scaleFor } from '../render/battleView';
 import { enemyLook, preparePortrait } from '../render/figures';
 import { terrainFor } from '../render/terrain';
-import { ownedUnits, save } from '../save';
+import { ownedUnits } from '../save';
 import { Battle, COLS, ROWS } from '../sim/battle';
 import { storyFace } from './story';
 
@@ -31,7 +31,6 @@ function guessField(): number {
 
 let sound = false;
 function* openSound(): Steps {
-  setMuted(save.muted);
   warmAudio();
 }
 

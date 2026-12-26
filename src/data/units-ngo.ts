@@ -106,4 +106,25 @@ export const NGO_UNITS: UnitDef[] = [
     skill: { name: 'Thành giả trăm dặm', desc: 'Dựng thành giả dọc sông: mọi kẻ địch trên bản đồ hoảng sợ quay lui 2,5 giây, chủ tướng chậm 40% trong 3 giây. Xung xa vẫn đi tiếp.', cooldown: 24 },
     look: { face: '#e0a878', robe: '#9c3a2a', trim: '#9ed4d6', hat: 'helmet', hatColor: '#5c6c78', beard: 'goatee', beardColor: '#17191c', weapon: 'crossbow', flags: true },
   },
+  {
+    ...general, id: 'trinhpho', name: 'Trình Phổ', epithet: 'Đức Mưu', role: 'melee',
+    cost: 140, hp: 1200, atk: 34, interval: 1.1, range: 1.7, block: 2, attack: 'slash', pierce: true,
+    desc: 'Xà mâu sắt vươn xa gần hai ô và xuyên giáp.',
+    skill: { name: 'Phá vây cứu chúa', desc: 'Gây 240% sát thương trong 2 ô và đẩy lùi địch 1 ô, đồng đội trong 2,5 ô hồi 20% máu.', cooldown: 18 },
+    look: { face: '#d9a77c', robe: '#7a3b2a', trim: '#c9d0d0', hat: 'helmet', hatColor: '#6d6a68', beard: 'long', beardColor: '#cfcabb', weapon: 'serpent', flags: true },
+  },
+  {
+    ...general, id: 'dinhphung', name: 'Đinh Phụng', epithet: 'Thừa Uyên', role: 'melee',
+    cost: 175, hp: 950, atk: 36, interval: 0.7, range: 1.25, block: 2, attack: 'slash', crit: 0.25,
+    desc: 'Đoản đao chém nhanh, 25% cơ hội chí mạng gấp đôi.',
+    skill: { name: 'Cởi giáp trong tuyết', desc: 'Lao vào sáu nhát trong 2,6 ô, mỗi nhát 150% sát thương và hồi 5% máu.', cooldown: 17 },
+    look: { face: '#e0a878', robe: '#dfe6e6', trim: '#a5322a', hat: 'turban', hatColor: '#a5322a', beard: 'goatee', beardColor: '#17191c', weapon: 'sword', flags: true },
+  },
+  {
+    ...general, id: 'lukhang', name: 'Lục Kháng', epithet: 'Ấu Tiết', role: 'mage',
+    cost: 225, hp: 430, atk: 40, interval: 1.4, range: 3.2, block: 0, attack: 'ice',
+    desc: 'Tháo nước đập cuốn cả nhóm địch, bỏ qua giáp và làm chậm 35%.',
+    skill: { name: 'Vòng lũy Tây Lăng', desc: 'Địch trong 3,5 ô chịu 150% sát thương và đứng im 2,5 giây, chủ tướng một nửa. Cả đội giảm 30% sát thương nhận vào trong 6 giây.', cooldown: 24 },
+    look: { face: FAIR, robe: '#5f8f8a', trim: '#e6dcc0', hat: 'scholar', hatColor: '#35595c', beard: 'goatee', beardColor: '#17191c', weapon: 'sword' },
+  },
 ];

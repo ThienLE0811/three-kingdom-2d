@@ -6,7 +6,9 @@ import { debutIn } from '../sim/endless';
 import { Battle, MAX_CITY, STEP, levelAtk, levelHp, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
 import { BattleView } from '../render/battleView';
 import { enemyLook, portrait } from '../render/figures';
-import { playEvent, playUi, setMuted, unlockAudio } from '../audio';
+import { playEvent, playUi, unlockAudio } from '../audio';
+import { playMusic } from '../music';
+import { musicOn, toggleMusic, toggleSound } from './sound';
 import { enlist, fieldedUnits, persist, recordEndless, recordWin, save, squadOf } from '../save';
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { mustChoose } from './squadDialog';
@@ -48,7 +50,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   const speedBtn = h('button', { class: 'btn', title: 'Đổi tốc độ', onclick: () => { speed = (speed % 3) + 1; sync(); } });
   const pauseBtn = h('button', { class: 'btn', onclick: () => togglePause() });
   const autoBtn = h('button', { class: 'btn', onclick: () => { battle.autoSkill = !battle.autoSkill; save.manual = !battle.autoSkill; persist(); sync(); } }, 'Tự tung chiêu');
-  const soundBtn = h('button', { class: 'btn', onclick: () => { save.muted = !save.muted; setMuted(save.muted); unlockAudio(); persist(); sync(); } });
+  const soundBtn = h('button', { class: 'btn', onclick: () => { toggleSound(); sync(); } });
+  const musicBtn = h('button', { class: 'btn', onclick: () => { toggleMusic(); sync(); } }, 'Nhạc');
   const quit = h('button', { class: 'btn', onclick: () => confirmQuit() }, 'Rời trận');
   const hud = h('header', { class: 'hud' },
     h('div', { class: 'hud-stats' },
@@ -57,7 +60,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       h('span', { class: 'stat' }, 'Đợt ', wave),
       endless && h('span', { class: 'stat' }, 'Kỷ lục ', record)),
     h('div', { class: 'hud-next' }, preview, callBtn),
-    h('div', { class: 'hud-tools' }, speedBtn, pauseBtn, autoBtn, soundBtn, quit));
+    h('div', { class: 'hud-tools' }, speedBtn, pauseBtn, autoBtn, musicBtn, soundBtn, quit));
 
   // ---------- Thẻ tướng ----------
   const cards: Card[] = fieldedUnits(faction).map((id) => {
@@ -376,6 +379,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     pauseBtn.setAttribute('aria-pressed', String(paused));
     autoBtn.setAttribute('aria-pressed', String(battle.autoSkill));
     setText(soundBtn, save.muted ? 'Bật tiếng' : 'Tắt tiếng');
+    musicBtn.setAttribute('aria-pressed', String(musicOn()));
+    if (!over) playMusic(battle.wave === 0 ? 'calm' : battle.enemies.some((e) => e.def.boss) ? 'boss' : 'battle');
 
     const more = battle.wave < battle.totalWaves;
     const crowded = more && !battle.canCall;
@@ -436,6 +441,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   // ---------- Kết thúc ----------
   function finish(won: boolean): void {
     over = true;
+    playMusic(null); // nhường chỗ cho tiếng báo thắng thua
     setPlacing(null);
     select(null);
     const fresh = won && !save.stars[chapter.id] ? chapter.unlocks : [];
@@ -446,6 +452,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     if (won && !endless && index + 1 < chapters.length) prepareBattle(faction, chapters[index + 1]);
     setTimeout(() => {
       if (!alive) return;
+      playMusic('calm');
       if (endless) endlessResult();
       else if (won) tellStory(chapter, 'outro', () => alive && result(true, fresh));
       else result(false, []);
@@ -572,7 +579,6 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   window.addEventListener('pointerup', onUp);
   window.addEventListener('pointercancel', onCancel);
   screen.addEventListener('pointerdown', unlockAudio);
-  setMuted(save.muted);
   raf = requestAnimationFrame(frame);
   if (endless) announce('Thủ vô tận', `${chapter.place}. Cứ 5 đợt có chủ tướng địch, qua được thì thành được sửa 2 độ bền.`);
   else tellStory(chapter, 'intro', () => { talking = false; });

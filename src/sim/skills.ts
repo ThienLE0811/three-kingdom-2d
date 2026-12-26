@@ -14,6 +14,23 @@ function crowd(b: Battle, r: number): Enemy | null {
   return best;
 }
 
+/** Đang có mức mạnh hơn thì giữ nguyên, để hai chiêu cổ vũ không cắt của nhau. */
+function cheer(b: Battle, o: Unit, atk: number, sec: number): void {
+  if (o.atkBuffUntil > b.time && o.atkBuff > atk) return;
+  o.atkBuff = atk;
+  o.atkBuffUntil = b.time + sec;
+}
+function protect(b: Battle, o: Unit, guard: number, sec: number): void {
+  if (o.guardUntil > b.time && o.guard > guard) return;
+  o.guard = guard;
+  o.guardUntil = b.time + sec;
+}
+function expose(b: Battle, e: Enemy, weak: number, sec: number): void {
+  if (e.weakUntil > b.time && e.weak > weak) return;
+  e.weak = weak;
+  e.weakUntil = b.time + sec;
+}
+
 /** Mỗi hàm trả về false nếu không có mục tiêu, khi đó tuyệt kỹ không bị tiêu. */
 export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   quanvu(b, u) {
@@ -165,7 +182,72 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  quanbinh(b, u) {
+    const hit = b.near(u.x, u.y, 1.9);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 1.9, color: '#7fe0b0' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 2.8);
+    const father = b.units.find((o) => o.def.id === 'quanvu');
+    if (father) father.skillCd = Math.max(0, father.skillCd - 5);
+    return true;
+  },
+
+  tuthu(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#ffe48a' });
+    for (const e of b.enemies) {
+      e.shield = 0;
+      expose(b, e, 0.25, 6);
+    }
+    return true;
+  },
+
+  phapchinh(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
+    for (const o of b.units) {
+      if (o === u || Math.hypot(o.x - u.x, o.y - u.y) > 3) continue;
+      cheer(b, o, 0.4, 6);
+      o.skillCd = Math.max(0, o.skillCd - 4);
+    }
+    return true;
+  },
+
   // ---------- Ngụy ----------
+
+  tuhoang(b, u) {
+    const hit = b.near(u.x, u.y, 2.2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.2, color: '#ffc27a' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.8, { pierce: true });
+      expose(b, e, 0.25, 5);
+    }
+    return true;
+  },
+
+  taonhan(b, u) {
+    const hit = b.near(u.x, u.y, 2.2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#9fc4ff' });
+    u.extraBlock = 3;
+    u.extraBlockUntil = b.time + 6;
+    for (const o of b.units) if (Math.hypot(o.x - u.x, o.y - u.y) <= 3) protect(b, o, 0.4, 6);
+    for (const e of hit) b.slowEnemy(e, e.def.boss ? 0.2 : 0.4, 6);
+    return true;
+  },
+
+  chunghoi(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => c.hp - a.hp).slice(0, 5);
+    if (!hit.length) return false;
+    b.events.push({ k: 'bolt', pts: [[u.x, u.y - 0.7], ...hit.map((e) => [e.x, e.y - 0.3] as [number, number])], color: '#d9c7ff' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 1.5, { magic: true });
+      expose(b, e, 0.25, 6);
+      if (!e.def.boss && !e.def.unblockable) e.charm = Math.max(e.charm, 3);
+    }
+    return true;
+  },
 
   taothao(b, u) {
     if (!b.enemies.length) return false;
@@ -321,6 +403,44 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   },
 
   // ---------- Ngô ----------
+
+  trinhpho(b, u) {
+    const hit = b.near(u.x, u.y, 2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.5, color: '#ffb39c' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.4, { pierce: true });
+      b.pushEnemy(e, 1);
+    }
+    for (const o of b.units) if (Math.hypot(o.x - u.x, o.y - u.y) <= 2.5) b.healUnit(o, o.maxHp * 0.2);
+    return true;
+  },
+
+  dinhphung(b, u) {
+    const hit = b.near(u.x, u.y, 2.6);
+    if (!hit.length) return false;
+    for (let i = 0; i < 6; i++) {
+      const alive = hit.filter((e) => !e.dead);
+      if (!alive.length) break;
+      const e = alive[i % alive.length];
+      b.events.push({ k: 'swing', x: e.x, y: e.y, tx: e.x + (i % 2 ? 1 : -1), ty: e.y, r: 0.7, wide: false });
+      b.strike(u, e, b.attackOf(u) * 1.5);
+      b.healUnit(u, u.maxHp * 0.05);
+    }
+    return true;
+  },
+
+  lukhang(b, u) {
+    const hit = b.near(u.x, u.y, 3.5);
+    if (!hit.length) return false;
+    b.events.push({ k: 'frost', x: u.x, y: u.y, r: 3.5 });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 1.5, { magic: true });
+      b.stunEnemy(e, 2.5);
+    }
+    for (const o of b.units) protect(b, o, 0.3, 6);
+    return true;
+  },
 
   tonkien(b, u) {
     const hit = b.near(u.x, u.y, 2);

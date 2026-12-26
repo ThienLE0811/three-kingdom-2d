@@ -107,7 +107,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [g('thuan', 7, 1), g('ky', 8, 0.7, 4)],
       [g('ky', 8, 0.8), g('duongphung', 1, 1, 6), g('linh', 10, 0.6, 7), g('phap', 2, 2.5, 9)],
     ],
-    unlocks: [],
+    unlocks: ['tuhoang'],
     intro: [
       { who: null, text: 'Kiến An năm đầu. Các quan phải tự đi kiếm củi, có người chết đói dựa vào tường. Xe của thiên tử chỉ còn một con bò kéo.' },
       { who: 'tuanuc', text: 'Phụng thiên tử để theo lòng dân, ấy là thuận lớn. Ta không làm trước thì người khác sẽ làm.' },
@@ -116,6 +116,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
     ],
     outro: [
       { who: 'duongphung', text: 'Từ Hoảng cũng bỏ ta rồi sao? Chạy sang chỗ Viên Thuật thôi!' },
+      { who: 'tuhoang', text: 'Chim khôn chọn cây mà đậu. Từ Hoảng này đêm qua đã nghĩ kỹ, xin theo minh công phò thiên tử.' },
       { who: 'taothao', text: 'Từ nay mỗi lệnh ta ban ra đều là lệnh của thiên tử. Cho lính khai ruộng quanh Hứa Đô.' },
     ],
   },
@@ -138,7 +139,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [5, 2], [5, 4], [14, 4]],
       [[9, 9], [9, 4], [14, 4]],
     ],
-    gold: 420, hpMul: 1.45, atkMul: 1.25,
+    gold: 420, hpMul: 1.23, atkMul: 1.06,
     waves: [
       [g('linh', 8, 0.9)],
       [g('ky', 6, 1), g('linh', 4, 1, 3, 1)],
@@ -220,7 +221,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^........~~~~~',
     ],
     lanes: [[[-1, 1], [4, 1], [4, 5], [2, 5], [2, 7], [8, 7], [8, 3], [14, 3]]],
-    gold: 560, hpMul: 1.42, atkMul: 1.18,
+    gold: 560, hpMul: 1.31, atkMul: 1.09,
     waves: [
       [g('linh', 10, 0.8)],
       [g('ky', 9, 0.8)],
@@ -263,7 +264,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[2, -1], [2, 3], [6, 3], [6, 6], [14, 6]],
       [[11, -1], [11, 3], [9, 3], [9, 6], [14, 6]],
     ],
-    gold: 700, hpMul: 1.45, atkMul: 1.3,
+    gold: 700, hpMul: 1.36, atkMul: 1.22,
     waves: [
       [g('linh', 9, 0.8), g('linh', 7, 0.9, 1, 1)],
       [g('cung', 6, 0.9), g('ky', 6, 0.9, 2, 1)],
@@ -391,7 +392,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[5, 9], [5, 6], [2, 6], [2, 2], [7, 2], [7, 4], [14, 4]],
       [[10, 9], [10, 7], [7, 7], [7, 4], [14, 4]],
     ],
-    gold: 700, hpMul: 1.95, atkMul: 1.5,
+    gold: 700, hpMul: 1.56, atkMul: 1.2,
     waves: [
       [g('linh', 12, 0.6), g('linh', 6, 0.8, 2, 1)],
       [g('cung', 9, 0.7), g('cung', 5, 0.9, 2, 1)],
@@ -403,7 +404,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [g('thuan', 12, 0.7), g('linh', 8, 0.4, 2, 1), g('thichkhach', 4, 0.8, 4.5, 1)],
       [g('thuan', 9, 0.8), g('chudu', 1, 1, 5), g('cung', 6, 0.6, 5, 1), g('phap', 3, 1.8, 8), g('camtu', 4, 0.9, 6.5, 1)],
     ],
-    unlocks: [],
+    unlocks: ['taonhan'],
     intro: [
       { who: null, text: 'Kiến An năm mười bốn. Quân Tào rút về bắc, chỉ còn Giang Lăng như một cái đinh đóng giữa Kinh Châu.' },
       { who: 'chudu', text: 'Trúng một mũi tên thì sao? Khiêng ta ra trận, cho cả hai quân thấy Chu Du còn sống!' },
@@ -412,6 +413,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
     ],
     outro: [
       { who: 'chudu', text: 'Đã sinh ra Du... sao còn lắm kẻ cản đường thế này!' },
+      { who: 'taonhan', text: 'Thành còn thì Nhân còn. Từ nay chỗ nào khó giữ nhất, xin cứ giao cho tôi.' },
       { who: 'taothao', text: 'Giữ được một năm là quá đủ cho ta thu xếp phương bắc. Các khanh vất vả rồi.' },
     ],
   },
@@ -431,7 +433,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 7], [3, 7], [3, 4], [1, 4], [1, 1], [6, 1], [6, 6], [10, 6], [10, 2], [14, 2]]],
-    gold: 680, hpMul: 1.76, atkMul: 1.3,
+    gold: 680, hpMul: 1.55, atkMul: 1.14,
     waves: [
       [g('ky', 10, 0.8)],
       [g('linh', 14, 0.5), g('cung', 4, 1, 3)],
@@ -560,7 +562,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [4, 2], [4, 4], [8, 4], [8, 2], [12, 2], [12, 5], [14, 5]],
       [[-1, 7], [12, 7], [12, 5], [14, 5]],
     ],
-    gold: 1200, hpMul: 1.6, atkMul: 1.4,
+    gold: 1200, hpMul: 1.31, atkMul: 1.15,
     waves: [
       [g('linh', 10, 0.6), g('linh', 10, 0.6, 1, 1)],
       [g('cung', 10, 0.7), g('ky', 8, 0.7, 1, 1)],
@@ -601,7 +603,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '~~~~~~~~~~~~..^^',
     ],
     lanes: [[[-1, 4], [2, 4], [2, 1], [6, 1], [6, 7], [10, 7], [10, 4], [14, 4]]],
-    gold: 860, hpMul: 1.82, atkMul: 1.35,
+    gold: 860, hpMul: 1.66, atkMul: 1.23,
     waves: [
       [g('linh', 18, 0.42)],
       [g('cung', 14, 0.5), g('ky', 6, 0.7, 4)],
@@ -686,7 +688,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 6], [14, 6]],
       [[11, -1], [11, 6], [14, 6]],
     ],
-    gold: 1150, hpMul: 1.58, atkMul: 1.42,
+    gold: 1150, hpMul: 1.49, atkMul: 1.33,
     waves: [
       [g('linh', 10, 0.6), g('linh', 8, 0.6, 1, 1), g('linh', 4, 1, 2, 2)],
       [g('cung', 8, 0.7), g('ky', 8, 0.7, 1, 1)],
@@ -730,7 +732,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 2], [4, 2], [4, 5], [9, 5], [9, 1], [12, 1], [12, 4], [14, 4]],
       [[-1, 7], [9, 7], [9, 1], [12, 1], [12, 4], [14, 4]],
     ],
-    gold: 1100, hpMul: 1.84, atkMul: 1.42,
+    gold: 1100, hpMul: 1.6, atkMul: 1.24,
     waves: [
       [g('ky', 12, 0.5), g('linh', 12, 0.5, 1, 1)],
       [g('cung', 12, 0.55), g('ky', 10, 0.55, 2, 1)],
@@ -775,7 +777,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [[-1, 1], [3, 1], [3, 4], [8, 4], [8, 1], [12, 1], [12, 4], [14, 4]],
       [[-1, 7], [8, 7], [8, 1], [12, 1], [12, 4], [14, 4]],
     ],
-    gold: 1150, hpMul: 2.18, atkMul: 1.55,
+    gold: 1150, hpMul: 1.83, atkMul: 1.3,
     waves: [
       [g('linh', 20, 0.35), g('linh', 16, 0.4, 1, 1)],
       [g('cung', 14, 0.5), g('linh', 16, 0.4, 2, 1)],
@@ -788,7 +790,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       [g('thuan', 12, 0.5), g('thuan', 12, 0.6, 1, 1), g('phap', 5, 1.4, 4), g('trongtran', 2, 2.55, 2)],
       [g('linh', 18, 0.26), g('giacatkhac', 1, 1, 6, 1), g('thuan', 12, 0.6, 5), g('xungxa', 2, 5, 8), g('phap', 5, 1.4, 9, 1), g('camtu', 9, 0.77, 1.5)],
     ],
-    unlocks: [],
+    unlocks: ['chunghoi'],
     intro: [
       { who: null, text: 'Gia Bình năm thứ năm. Tướng giữ thành Trương Đặc nói sang: "Luật Ngụy, bị vây đủ trăm ngày mới hàng thì nhà không bị tội. Xin đợi thêm ít hôm."' },
       { who: 'giacatkhac', text: 'Đã chịu hàng thì đợi cũng được. Cho lính nghỉ một đêm.' },
@@ -798,6 +800,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'giacatkhac', text: 'Ai bảo quân ốm? Nói láo, chém! ... Sao chúng nó bỏ chạy hết thế kia?' },
       { who: null, text: 'Hai mươi vạn quân ốm quá nửa, dìu nhau mà về. Ba nghìn người giữ thành mở cửa đi nhặt cờ.' },
+      { who: 'chunghoi', text: 'Tại hạ Chung Hội. Gia Cát Khác thua vì nóng vội. Việc đánh Thục sau này, tại hạ đã vẽ sẵn bản đồ rồi.' },
     ],
   },
   {

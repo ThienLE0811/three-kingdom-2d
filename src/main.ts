@@ -11,7 +11,9 @@ import { battleScreen } from './ui/battleScreen';
 import { muster } from './ui/squadDialog';
 import { factionScreen } from './ui/factionScreen';
 import { onProgress, persist, save } from './save';
-import { setMuted, unlockAudio } from './audio';
+import { unlockAudio } from './audio';
+import { playMusic } from './music';
+import { applySound } from './ui/sound';
 import { connectCloud } from './cloud';
 
 const app = document.getElementById('app')!;
@@ -23,6 +25,7 @@ let firstPick = false;
 function choose(): void {
   leave();
   screen = 'choose';
+  playMusic('calm');
   firstPick = !hasFaction();
   leave = factionScreen(app, (id: FactionId) => {
     save.faction = id;
@@ -37,6 +40,7 @@ const current = () => FACTION_BY_ID[save.faction!];
 function showMap(focus?: number): void {
   leave();
   screen = 'map';
+  playMusic('calm');
   leave = campaignScreen(app, current(), { start: (index, endless) => march(index, endless), change: choose }, focus);
 }
 
@@ -48,11 +52,14 @@ function march(index: number, endless = false, cancel?: () => void): void {
 function play(index: number, endless = false): void {
   leave();
   screen = 'battle';
-  setMuted(save.muted);
   unlockAudio();
   const map = () => showMap(endless ? index : undefined);
   leave = battleScreen(app, current(), index, endless, { map, play, march: (i, more) => march(i, more, map) });
 }
+
+applySound();
+// Trình duyệt chỉ cho phát nhạc sau lần chạm đầu tiên.
+for (const ev of ['pointerup', 'keydown'] as const) window.addEventListener(ev, unlockAudio);
 
 if (hasFaction()) showMap();
 else choose();

@@ -147,7 +147,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [g('linh', 26, 0.3), g('xungxa', 1, 1, 4)],
       [g('linh', 13, 0.45), g('nghiembachho', 1, 1, 6), g('ky', 8, 0.8, 7), g('phap', 2, 2, 9), g('trongtran', 1, 3, 2)],
     ],
-    unlocks: [],
+    unlocks: ['trinhpho'],
     intro: [
       { who: null, text: 'Kiến An năm đầu. Các quận Giang Đông lần lượt mở cửa đón "Tôn lang". Chỉ còn đám cướp hồ chưa biết sợ.' },
       { who: 'nghiembachho', text: 'Ta với Tôn Sách chia đôi Giang Đông, thế là nể mặt nó lắm rồi!' },
@@ -156,6 +156,7 @@ export const NGO_CHAPTERS: Chapter[] = [
     ],
     outro: [
       { who: 'nghiembachho', text: 'Tay... tay nó dính vào cột rồi! Tướng ấy là người hay thần vậy!' },
+      { who: 'trinhpho', text: 'Lão tướng Trình Phổ theo Phá Lỗ tướng quân từ hồi đánh Khăn Vàng, nay xin theo tiểu tướng quân đến cùng.' },
       { who: 'chudu', text: 'Đường quanh hồ yên rồi. Bên kia sông Tiền Đường còn một ông thái thú hay chữ.' },
     ],
   },
@@ -306,7 +307,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [[-1, 4], [3, 4], [3, 1], [9, 1], [9, 4], [14, 4]],
       [[-1, 4], [3, 4], [3, 7], [9, 7], [9, 4], [14, 4]],
     ],
-    gold: 480, hpMul: 1.75, atkMul: 1.35,
+    gold: 480, hpMul: 1.58, atkMul: 1.22,
     waves: [
       [g('linh', 7, 0.9), g('linh', 6, 0.9, 1, 1)],
       [g('cung', 6, 0.9), g('ky', 6, 0.9, 2, 1)],
@@ -436,7 +437,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [[-1, 4], [3, 4], [3, 1], [6, 1], [6, 7], [11, 7], [11, 4], [14, 4]],
       [[-1, 4], [3, 4], [3, 7], [11, 7], [11, 4], [14, 4]],
     ],
-    gold: 760, hpMul: 1.9, atkMul: 1.45,
+    gold: 760, hpMul: 1.75, atkMul: 1.33,
     waves: [
       [g('linh', 12, 0.55), g('linh', 10, 0.6, 1, 1)],
       [g('ky', 10, 0.6), g('cung', 8, 0.75, 1, 1)],
@@ -477,7 +478,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       '^^^^^^^.^^^^^^^^',
     ],
     lanes: [[[-1, 7], [4, 7], [4, 5], [1, 5], [1, 1], [7, 1], [7, 6], [11, 6], [11, 3], [14, 3]]],
-    gold: 760, hpMul: 2.05, atkMul: 1.45,
+    gold: 760, hpMul: 1.89, atkMul: 1.33,
     waves: [
       [g('linh', 18, 0.42)],
       [g('ky', 13, 0.5)],
@@ -520,7 +521,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [[-1, 3], [4, 3], [4, 1], [8, 1], [8, 5], [14, 5]],
       [[-1, 7], [8, 7], [8, 5], [14, 5]],
     ],
-    gold: 820, hpMul: 1.85, atkMul: 1.49,
+    gold: 820, hpMul: 1.67, atkMul: 1.34,
     waves: [
       [g('ky', 9, 0.65), g('ky', 6, 0.8, 1, 1)],
       [g('linh', 14, 0.5), g('cung', 7, 0.8, 1, 1)],
@@ -604,7 +605,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [[-1, 2], [3, 2], [3, 4], [7, 4], [7, 1], [12, 1], [12, 4], [14, 4]],
       [[-1, 6], [4, 6], [4, 7], [9, 7], [9, 5], [12, 5], [12, 4], [14, 4]],
     ],
-    gold: 1100, hpMul: 1.95, atkMul: 1.6,
+    gold: 1250, hpMul: 1.56, atkMul: 1.28,
     waves: [
       [g('linh', 10, 0.6), g('linh', 10, 0.6, 1, 1)],
       [g('ky', 10, 0.6), g('cung', 8, 0.8, 0, 1)],
@@ -751,7 +752,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [g('linh', 32, 0.21), g('ky', 12, 0.5, 4, 1), g('phap', 5, 1.4, 4), g('trongtran', 2, 2.55, 2)],
       [g('ky', 12, 0.36), g('taohuu', 1, 1, 6), g('thuan', 8, 0.8, 5, 1), g('cung', 14, 0.5, 7), g('phap', 5, 1.4, 9), g('trongky', 3, 1.27, 1.5)],
     ],
-    unlocks: [],
+    unlocks: ['dinhphung'],
     intro: [
       { who: null, text: 'Hoàng Vũ năm thứ bảy. Bảy lá thư của Chu Phường kể khổ đến rơi nước mắt. Lá cuối cùng kèm một món tóc.' },
       { who: 'taohuu', text: 'Đã cắt tóc thì không thể là giả! Mười vạn quân, theo ta vào tiếp ứng!' },
@@ -761,6 +762,7 @@ export const NGO_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'taohuu', text: 'Chặn hết đường rồi... Bỏ xe, bỏ lương, chạy!' },
       { who: 'tonquyen', text: 'Lấy lọng của ta che cho Bá Ngôn. Trăm quan xuống ngựa mà đón!' },
+      { who: 'dinhphung', text: 'Tiểu tướng Đinh Phụng, theo Cam tướng quân từ nhỏ. Trận nào cần người lên trước, xin gọi tôi.' },
     ],
   },
   {
@@ -792,7 +794,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [g('ky', 17, 0.25), g('thuan', 10, 0.62, 4), g('phap', 5, 1.4, 5), g('trongtran', 1, 2.55, 6), g('trongky', 5, 1.27, 1.5)],
       [g('thuan', 18, 0.5), g('hotuan', 1, 1, 6), g('cung', 10, 0.45, 7), g('xungxa', 3, 4, 8), g('phap', 6, 1.3, 9), g('camtu', 6, 0.77, 8.5)],
     ],
-    unlocks: [],
+    unlocks: ['lukhang'],
     intro: [
       { who: null, text: 'Kiến Hưng năm đầu. Tôn Quyền vừa mất. Bảy vạn quân Ngụy bắc cầu phao, trèo lên con đê lớn chắn giữa hồ.' },
       { who: 'hotuan', text: 'Trời lạnh thế này, uống đi! Bọn kia không mặc giáp, chắc là lên bờ xin rượu!' },
@@ -802,6 +804,7 @@ export const NGO_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'hotuan', text: 'Cầu gãy rồi! Đừng chen... đừng chen nữa!' },
       { who: 'lucton', text: 'Lấy được phong hầu là ở hôm nay, cậu ấy nói vậy với lính. Giang Đông vẫn còn người.' },
+      { who: 'lukhang', text: 'Phụ thân dạy con chữ đợi. Con xin học thêm chữ giữ. Tây Lăng là cửa nhà ta, để Kháng trông cho.' },
     ],
   },
   {
@@ -823,7 +826,7 @@ export const NGO_CHAPTERS: Chapter[] = [
       [[-1, 3], [3, 3], [3, 6], [7, 6], [7, 2], [11, 2], [11, 5], [14, 5]],
       [[7, 9], [7, 2], [11, 2], [11, 5], [14, 5]],
     ],
-    gold: 1200, hpMul: 1.74, atkMul: 1.29,
+    gold: 1200, hpMul: 1.6, atkMul: 1.19,
     waves: [
       [g('linh', 18, 0.38), g('linh', 12, 0.5, 1, 1)],
       [g('ky', 14, 0.45), g('cung', 10, 0.6, 1, 1)],

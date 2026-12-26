@@ -29,6 +29,9 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Khối cơ bản và chất liệu dùng chung | `src/render/clay.ts` |
 | Mắt và hóa trang trên mặt | `src/render/face.ts` |
 | Ánh sáng và viền mực của nhân vật | `src/render/studio.ts` |
+| Nhạc nền: giai điệu, nhịp độ | `src/data/tunes.ts` |
+| Nhạc cụ tổng hợp, chuyển khúc, âm lượng nhạc | `src/music.ts` |
+| Tiếng trận đánh | `src/audio.ts` |
 | Kho ảnh nhân vật cho trận đánh, chân dung | `src/render/figures.ts` (`flat.ts` là nét vẽ phẳng dự phòng khi máy không có WebGL) |
 | Chuẩn bị hình của trận từng chút lúc còn ở bản đồ | `src/ui/prepare.ts`, `src/render/ahead.ts` |
 | Bảng xếp hạng | `src/cloud/board.ts`, `src/cloud/rank.ts`, `src/ui/boardDialog.ts` |

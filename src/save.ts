@@ -16,6 +16,8 @@ export interface Progress {
 
 interface SaveData extends Progress {
   muted: boolean;
+  /** Nhạc nền; tắt riêng được mà vẫn nghe tiếng trận đánh. */
+  music: boolean;
   /** Người chơi muốn tự bấm tung chiêu. Mặc định tướng tự tung khi nạp đầy. */
   manual: boolean;
   /** Những tướng người chơi đã thấy ở bước chọn đội hình. */
@@ -38,7 +40,7 @@ function write(key: string, data: SaveData): void {
   } catch { /* xem read() */ }
 }
 
-export const save: SaveData = { stars: {}, best: {}, muted: false, manual: false, ...read(KEY) };
+export const save: SaveData = { stars: {}, best: {}, muted: false, music: true, manual: false, ...read(KEY) };
 
 export const persist = () => write(KEY, save);
 

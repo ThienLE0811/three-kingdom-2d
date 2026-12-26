@@ -14,4 +14,8 @@ export const LOOKS = {
   dangngai: { face: '#d9a77c', robe: '#5a5560', trim: '#c7772e', hat: 'helmet', hatColor: '#4c4a63', beard: 'long', beardColor: '#6d6a68', weapon: 'spear', flags: true },
   nguydien: { face: '#a5402c', paint: '#17191c', robe: '#3a2c2a', trim: '#d08a3a', hat: 'helmet', hatColor: '#5b2a26', beard: 'wild', beardColor: '#17191c', weapon: 'guandao', flags: true },
   khuongduy: { face: '#f8dcc0', robe: '#dfe7dc', trim: '#2f6b4a', hat: 'helmet', hatColor: '#4e9a82', weapon: 'spear', plumes: '#2f6b4a', flags: true },
+  taonhan: { face: '#e9c19a', paint: '#5c6c78', robe: '#2f4a7a', trim: '#e3b94f', hat: 'helmet', hatColor: '#93a3ad', beard: 'goatee', beardColor: '#17191c', weapon: 'shield', flags: true },
+  tuhoang: { face: '#e9c19a', robe: '#4a5a6e', trim: '#e6dcc0', hat: 'helmet', hatColor: '#6b7a86', beard: 'goatee', beardColor: '#17191c', weapon: 'axe', flags: true },
+  chunghoi: { face: '#f8dcc0', robe: '#3a3560', trim: '#e3b94f', hat: 'scholar', hatColor: '#4a3a6a', weapon: 'sword' },
+  quanbinh: { face: '#f1c49a', robe: '#3c7a56', trim: '#e3b94f', hat: 'helmet', hatColor: '#8a959a', weapon: 'guandao', flags: true },
 } satisfies Record<string, Look>;

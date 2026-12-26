@@ -10,6 +10,11 @@ export function setMuted(m: boolean): void {
   muted = m;
 }
 
+export const audioContext = (): AudioContext | null => ac;
+const openers: (() => void)[] = [];
+/** Gọi lại khi thiết bị âm thanh vừa mở xong. */
+export function onAudio(fn: () => void): void { openers.push(fn); }
+
 /** Mở thiết bị âm thanh mất vài trăm mili giây, nên làm sẵn trước khi vào trận. */
 export function warmAudio(): void {
   if (ac || muted || typeof AudioContext === 'undefined') return;
@@ -17,12 +22,15 @@ export function warmAudio(): void {
   out = ac.createGain();
   out.gain.value = 0.35;
   out.connect(ac.destination);
+  // Chuyển sang trang khác thì im, quay lại thì nhạc chơi tiếp từ chỗ cũ.
+  document.addEventListener('visibilitychange', () => void (document.hidden ? ac!.suspend() : ac!.resume()));
+  openers.forEach((fn) => fn());
 }
 
 /** Trình duyệt chỉ cho phát tiếng sau khi người chơi chạm vào trang. */
 export function unlockAudio(): void {
   warmAudio();
-  if (ac?.state === 'suspended') void ac.resume();
+  if (ac && ac.state !== 'running') void ac.resume();
 }
 
 function ready(id: string, gap: number): boolean {

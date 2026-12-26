@@ -60,7 +60,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 6], [3, 6], [3, 2], [7, 2], [7, 6], [11, 6], [11, 3], [14, 3]]],
-    gold: 380, hpMul: 1.65, atkMul: 1.3,
+    gold: 420, hpMul: 1.45, atkMul: 1.14,
     waves: [
       [g('linh', 8, 0.9)],
       [g('ky', 7, 1)],
@@ -100,7 +100,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^...tt...^^^^',
     ],
     lanes: [[[4, -1], [4, 2], [1, 2], [1, 5], [7, 5], [7, 2], [11, 2], [11, 6], [14, 6]]],
-    gold: 440, hpMul: 2.3, atkMul: 1.7,
+    gold: 440, hpMul: 2.02, atkMul: 1.5,
     waves: [
       [g('linh', 10, 0.7)],
       [g('linh', 14, 0.5)],
@@ -181,7 +181,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 2], [5, 2], [5, 5], [10, 5], [10, 3], [14, 3]],
       [[5, 9], [5, 5], [10, 5], [10, 3], [14, 3]],
     ],
-    gold: 500, hpMul: 2.1, atkMul: 1.6,
+    gold: 500, hpMul: 1.85, atkMul: 1.41,
     waves: [
       [g('linh', 8, 0.8), g('linh', 4, 0.9, 2, 1)],
       [g('ky', 6, 0.9), g('ky', 5, 0.9, 3, 1)],
@@ -192,7 +192,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('xungxa', 1, 1), g('thuan', 7, 0.9, 2), g('linh', 10, 0.5, 2, 1)],
       [g('ky', 10, 0.6), g('saiduong', 1, 1, 5, 1), g('linh', 7, 0.6, 5), g('phap', 2, 2, 8), g('trongtran', 1, 3, 6.5)],
     ],
-    unlocks: [],
+    unlocks: ['quanbinh'],
     intro: [
       { who: null, text: 'Kiến An năm thứ năm. Một cỗ xe, hai người chị dâu, một thanh đao. Ngàn dặm đường cuối cùng cũng thấy bóng người quen.' },
       { who: 'truongphi', text: 'Ngươi phụ nghĩa theo Tào Tháo, còn mặt mũi nào đến đây! Nhìn kìa, không phải quân Tào thì là gì?' },
@@ -202,6 +202,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     outro: [
       { who: null, text: 'Hồi trống thứ nhất còn chưa dứt, đầu Sái Dương đã rơi xuống đất.' },
       { who: 'truongphi', text: 'Nhị ca... Đệ hồ đồ, đệ lạy huynh! Mở cửa thành, bày rượu!' },
+      { who: 'quanbinh', text: 'Con là Bình, dọc đường được phụ thân nhận làm con nuôi. Xin cho con vác đao theo sau hai thúc phụ!' },
     ],
   },
   {
@@ -220,7 +221,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^tt^^^^tt^^^^',
     ],
     lanes: [[[-1, 4], [4, 4], [4, 7], [8, 7], [8, 1], [12, 1], [12, 5], [14, 5]]],
-    gold: 520, hpMul: 1.8, atkMul: 1.4,
+    gold: 520, hpMul: 1.69, atkMul: 1.32,
     waves: [
       [g('linh', 12, 0.6)],
       [g('ky', 10, 0.7)],
@@ -232,7 +233,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('linh', 20, 0.35), g('thuan', 8, 0.9, 3)],
       [g('ky', 8, 0.5), g('hahaudon', 1, 1, 6), g('thuan', 7, 0.9, 6), g('phap', 3, 1.8, 8), g('camtu', 4, 0.9, 1.5)],
     ],
-    unlocks: [],
+    unlocks: ['tuthu'],
     intro: [
       { who: null, text: 'Kiến An năm thứ bảy. Gió thu, lau sậy hai bên đường Bác Vọng đã khô vàng.' },
       { who: 'hahaudon', text: 'Lưu Bị đốt trại chạy rồi! Đuổi theo, đừng để sót một tên!' },
@@ -242,6 +243,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'hahaudon', text: 'Lửa! Lui lại! Đường này là đường chết!' },
       { who: 'luubi', text: 'Thắng nhờ gió và cỏ. Ta vẫn thiếu một người biết tính trước cả gió.' },
+      { who: 'tuthu', text: 'Trời đất đổ nghiêng, lửa Hán sắp tàn... Kẻ hát ngoài chợ này là Từ Thứ, có học qua đôi chút binh pháp. Sứ quân dùng thử xem?' },
     ],
   },
   {
@@ -264,7 +266,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 7], [4, 7], [4, 4], [14, 4]],
       [[9, -1], [9, 4], [14, 4]],
     ],
-    gold: 560, hpMul: 2, atkMul: 1.6,
+    gold: 680, hpMul: 1.56, atkMul: 1.25,
     waves: [
       [g('linh', 6, 0.9), g('linh', 6, 0.9, 1, 1)],
       [g('ky', 6, 0.8), g('cung', 5, 1, 1, 1), g('linh', 4, 1, 3, 2)],
@@ -280,12 +282,12 @@ export const THUC_CHAPTERS: Chapter[] = [
     intro: [
       { who: null, text: 'Kiến An năm mười hai. Trước Tân Dã, quân Tào xếp thành tám cửa: Hưu, Sinh, Thương, Đỗ, Cảnh, Tử, Kinh, Khai.' },
       { who: 'taonhan', text: 'Đã ai trong các ngươi nhận ra trận này chưa?' },
-      { who: 'luubi', text: 'Từ tiên sinh bảo trận này đủ tám cửa nhưng rỗng ở giữa. Giữ chắc chỗ ba đường gặp nhau thì nó tự vỡ.' },
+      { who: 'tuthu', text: 'Trận này đủ tám cửa nhưng rỗng ở giữa. Giữ chắc chỗ ba đường gặp nhau thì nó tự vỡ.' },
       { who: 'trieuvan', text: 'Tôi vào từ cửa Sinh, ra cửa Cảnh. Năm trăm người là đủ!' },
     ],
     outro: [
       { who: 'taonhan', text: 'Trong quân Lưu Bị tất có cao nhân...' },
-      { who: null, text: 'Lúc chia tay, Từ Thứ quất ngựa quay lại: "Ngoài thành Tương Dương hai mươi dặm, ở Long Trung, có một người gọi là Ngọa Long."' },
+      { who: 'tuthu', text: 'Tào Tháo giữ mẹ già của tôi, tôi phải đi. Lo xong sẽ tìm đường về với sứ quân. À, ngoài thành Tương Dương hai mươi dặm, ở Long Trung, có một người gọi là Ngọa Long.' },
     ],
   },
   {
@@ -307,7 +309,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 1], [6, 1], [6, 4], [14, 4]],
       [[-1, 7], [6, 7], [6, 4], [14, 4]],
     ],
-    gold: 480, hpMul: 1.9, atkMul: 1.45,
+    gold: 560, hpMul: 1.52, atkMul: 1.16,
     waves: [
       [g('linh', 6, 1), g('linh', 6, 1, 1, 1)],
       [g('ky', 6, 0.9), g('ky', 6, 0.9, 5, 1)],
@@ -350,7 +352,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[3, -1], [3, 3], [8, 3], [8, 6], [14, 6]],
       [[12, -1], [12, 3], [8, 3], [8, 6], [14, 6]],
     ],
-    gold: 580, hpMul: 2.1, atkMul: 1.55,
+    gold: 580, hpMul: 1.85, atkMul: 1.36,
     waves: [
       [g('linh', 8, 0.8), g('linh', 8, 0.8, 1, 1)],
       [g('cung', 6, 0.9), g('thuan', 5, 1.1, 0, 1)],
@@ -435,7 +437,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 1], [3, 1], [3, 7], [6, 7], [6, 1], [9, 1], [9, 7], [12, 7], [12, 4], [14, 4]]],
-    gold: 640, hpMul: 2.4, atkMul: 1.65,
+    gold: 640, hpMul: 2.16, atkMul: 1.49,
     waves: [
       [g('cung', 8, 0.8)],
       [g('linh', 14, 0.5), g('cung', 5, 0.9, 3)],
@@ -447,7 +449,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('linh', 16, 0.3), g('phap', 4, 1.5, 3), g('camtu', 8, 0.9, 1.5)],
       [g('cung', 14, 0.5), g('truongnham', 1, 1, 6), g('thuan', 8, 0.8, 5), g('phap', 3, 1.6, 9), g('trongtran', 1, 3, 7)],
     ],
-    unlocks: [],
+    unlocks: ['phapchinh'],
     intro: [
       { who: null, text: 'Kiến An năm mười tám. Ngựa của Bàng Thống trở chứng, Lưu Bị đổi con Đích Lư của mình cho quân sư cưỡi.' },
       { who: 'truongnham', text: 'Người cưỡi ngựa trắng kia chính là Lưu Bị. Cung thủ, bắn!' },
@@ -457,6 +459,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'truongnham', text: 'Trung thần không thờ hai chủ. Chém nhanh đi!' },
       { who: 'giacatluong', text: 'Một người như thế, nên chôn cất tử tế bên cầu Kim Nhạn. Thành Đô ở ngay trước mặt rồi.' },
+      { who: 'phapchinh', text: 'Đường sá, kho lương, lòng người đất Thục, Chính đều nằm lòng. Lấy xong Thành Đô, xin bàn ngay đến Hán Trung.' },
     ],
   },
   {
@@ -518,7 +521,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 4], [2, 4], [2, 1], [13, 1], [13, 7], [5, 7], [5, 4], [10, 4]]],
-    gold: 680, hpMul: 2.45, atkMul: 1.7,
+    gold: 680, hpMul: 2.16, atkMul: 1.5,
     waves: [
       [g('linh', 14, 0.6)],
       [g('ky', 12, 0.6)],
@@ -646,7 +649,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       '~~~~~~~~~~~~~~~~',
     ],
     lanes: [[[-1, 7], [2, 7], [2, 2], [5, 2], [5, 5], [8, 5], [8, 1], [11, 1], [11, 6], [14, 6]]],
-    gold: 900, hpMul: 2.25, atkMul: 1.55,
+    gold: 900, hpMul: 2.11, atkMul: 1.46,
     waves: [
       [g('linh', 18, 0.45)],
       [g('cung', 14, 0.55)],
@@ -734,7 +737,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [[-1, 2], [7, 2], [7, 6], [11, 6], [11, 3], [14, 3]],
       [[-1, 6], [3, 6], [3, 4], [7, 4], [7, 6], [11, 6], [11, 3], [14, 3]],
     ],
-    gold: 1000, hpMul: 2.57, atkMul: 1.89,
+    gold: 1000, hpMul: 2.42, atkMul: 1.78,
     waves: [
       [g('ky', 10, 0.6), g('linh', 12, 0.5, 1, 1)],
       [g('cung', 10, 0.6), g('ky', 10, 0.6, 2, 1)],

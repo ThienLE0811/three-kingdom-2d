@@ -119,4 +119,26 @@ export const NGUY_UNITS: UnitDef[] = [
     skill: { name: 'Vượt núi Âm Bình', desc: 'Đánh úp phía sau: mọi kẻ địch chưa đi quá nửa đường chịu 200% sát thương xuyên giáp và chậm 40% trong 4 giây.', cooldown: 20 },
     look: { ...LOOKS.dangngai, weapon: 'crossbow' },
   },
+  {
+    ...general, id: 'tuhoang', name: 'Từ Hoảng', epithet: 'Công Minh', role: 'melee',
+    cost: 165, hp: 1150, atk: 50, interval: 1.15, range: 1.3, block: 2, attack: 'slash', pierce: true, bonusVs: { type: 'thuan', mul: 1.5 },
+    desc: 'Rìu lớn xuyên giáp, bổ Thuẫn binh đau thêm 50%.',
+    skill: { name: 'Trường khu trực nhập', desc: 'Phá vây trong 2,2 ô: 280% sát thương xuyên giáp, địch chịu thêm 25% sát thương trong 5 giây.', cooldown: 18 },
+    look: LOOKS.tuhoang,
+  },
+  {
+    ...general, id: 'taonhan', name: 'Tào Nhân', epithet: 'Thiên nhân tướng quân', role: 'melee',
+    cost: 160, hp: 1600, atk: 29, interval: 1.2, range: 1.15, block: 3, attack: 'slash',
+    aura: { guard: 0.12, perLevel: 0.02, range: 2 },
+    desc: 'Chặn ba tên. Tướng trong 2 ô nhận ít hơn 12% sát thương, mỗi cấp thêm 2%.',
+    skill: { name: 'Bát Môn Kim Tỏa', desc: 'Trong 6 giây chặn thêm 3 tên, đồng đội trong 3 ô giảm 40% sát thương nhận vào, địch trong 2,2 ô chậm 40%.', cooldown: 20 },
+    look: LOOKS.taonhan,
+  },
+  {
+    ...general, id: 'chunghoi', name: 'Chung Hội', epithet: 'Sĩ Quý', role: 'mage',
+    cost: 220, hp: 420, atk: 46, interval: 1.2, range: 3.2, block: 0, attack: 'chain',
+    desc: 'Mỗi đòn trúng hai tên, bỏ qua giáp và làm chậm 20%.',
+    skill: { name: 'Mật thư ly gián', desc: 'Năm kẻ khỏe nhất bản đồ chịu 150% sát thương và chịu thêm 25% sát thương trong 6 giây. Lính trong số đó còn quay lui 3 giây.', cooldown: 22 },
+    look: LOOKS.chunghoi,
+  },
 ];
