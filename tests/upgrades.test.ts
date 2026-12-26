@@ -14,12 +14,15 @@ async function fresh(data: object = {}, storage = new Map([['tam-quoc-thu-thanh'
 }
 beforeEach(() => () => vi.unstubAllGlobals());
 
-test('mua hết nâng cấp của mỗi phe tốn đúng số sao tối đa của phe đó', () => {
-  for (const f of FACTIONS) expect(spentOn(f.id, full(f))).toBe(f.chapters.length * 3);
+test('mua hết nâng cấp tốn đúng 75 sao: phe đủ 25 trận mua được hết, chiến dịch ngắn thì phải chọn', () => {
+  for (const f of FACTIONS) {
+    expect(spentOn(f.id, full(f))).toBe(75);
+    expect(f.chapters.length * 3).toBeLessThanOrEqual(75);
+  }
 });
 
 test('mỗi phe có một nâng cấp riêng', () => {
-  expect(FACTIONS.map((f) => upgradesOf(f.id).filter((u) => u.faction).map((u) => u.id))).toEqual([['dondien'], ['liennho'], ['xichsat']]);
+  expect(FACTIONS.map((f) => upgradesOf(f.id).filter((u) => u.faction).map((u) => u.id))).toEqual([['dondien'], ['liennho'], ['xichsat'], ['thietky']]);
 });
 
 test('bỏ nâng cấp lạ, nâng cấp của phe khác và số cấp sai', () => {
@@ -47,6 +50,10 @@ test('từng nâng cấp có tác dụng đúng như mô tả', () => {
   const u = put(base, 'quanvu'), v = put(fight({ hp: 0.12 }), 'quanvu');
   expect(v.maxHp).toBeCloseTo(u.maxHp * 1.12);
   expect(v.hp).toBe(v.maxHp);
+
+  const wild = fight({ fury: 0.08 });
+  expect(wild.intervalOf(put(wild, 'quanvu'))).toBeCloseTo(u.def.interval / 1.08);
+  expect(wild.intervalOf(put(wild, 'cungthu'))).toBeCloseTo(put(wild, 'cungthu').def.interval);
 
   const strong = fight({ atk: 0.08, haste: 0.1, rapid: 0.12 }), w = put(strong, 'quanvu'), bow = put(strong, 'cungthu');
   expect(strong.attackOf(w)).toBeCloseTo(base.attackOf(u) * 1.08);

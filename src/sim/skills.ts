@@ -601,4 +601,103 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     }
     return true;
   },
+
+  // ---------- Quần Hùng ----------
+
+  lubu(b, u) {
+    const hit = b.near(u.x, u.y, 2.4);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.4, color: '#e07ad0' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 3.3);
+      b.stunEnemy(e, 1.2);
+    }
+    cheer(b, u, 0.4, 6);
+    return true;
+  },
+
+  hoahung(b, u) {
+    const near = b.near(u.x, u.y, 2.2), target = [...near].sort((a, c) => c.hp - a.hp)[0];
+    if (!target) return false;
+    b.events.push({ k: 'swing', x: target.x, y: target.y, tx: target.x + 1, ty: target.y, r: 1.2, wide: true });
+    b.hurtEnemy(target, b.attackOf(u) * 5.2, { crit: true });
+    for (const e of near) b.slowEnemy(e, e.def.boss ? 0.2 : 0.4, 4);
+    return true;
+  },
+
+  dongtrac(b, u) {
+    bless(b, u, '#e0a0ff');
+    b.earn(u, 25);
+    return true;
+  },
+
+  tuvinh(b, u) {
+    const hit = b.near(u.x, u.y, 3.2);
+    if (!hit.length) return false;
+    for (const e of hit) b.shoot('arrow', u, e, 0.1, () => {
+      b.hurtEnemy(e, b.attackOf(u) * 2.2);
+      b.slowEnemy(e, e.def.boss ? 0.18 : 0.35, 3);
+    });
+    return true;
+  },
+
+  lynho(b, u) {
+    const best = crowd(b, 1.8);
+    if (!best) return false;
+    const { x, y } = best, atk = b.attackOf(u);
+    b.events.push({ k: 'poison', x, y, r: 1.8 });
+    for (const e of b.near(x, y, 1.8)) {
+      b.hurtEnemy(e, atk * 2, { magic: true });
+      b.poisonEnemy(e, atk, atk * 1.5, 5);
+      expose(b, e, 0.25, 5);
+    }
+    return true;
+  },
+
+  caothuan(b, u) {
+    const hit = b.near(u.x, u.y, 2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2, color: '#ffffff' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 2.6, { pierce: true });
+    u.extraBlock = 3;
+    u.extraBlockUntil = b.time + 6;
+    protect(b, u, 0.5, 6);
+    return true;
+  },
+
+  trancung(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#e0a0ff' });
+    for (const e of [...b.enemies]) {
+      b.hurtEnemy(e, b.attackOf(u) * 1.3, { magic: true });
+      expose(b, e, 0.25, 6);
+    }
+    for (const o of b.units) if (o !== u) o.skillCd = Math.max(0, o.skillCd - 4);
+    return true;
+  },
+
+  tangba(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => a.lane.len - a.d - (c.lane.len - c.d)).slice(0, 5);
+    if (!hit.length) return false;
+    for (const e of hit) b.shoot('arrow', u, e, 0.1, () => {
+      b.strike(u, e, b.attackOf(u) * 3);
+      if (e.dead || e.def.unblockable) return;
+      e.blocker = null;
+      b.moveEnemy(e, e.def.boss ? -0.5 : -1);
+    });
+    return true;
+  },
+
+  lulinh(b, u) {
+    const hit = b.near(u.x, u.y, 3.4);
+    if (!hit.length) return false;
+    const dmg = b.attackOf(u) * 1.3;
+    for (let i = 0; i < 12; i++) {
+      const e = hit[i % hit.length];
+      b.shoot('arrow', u, e, i * 0.05, () => b.hurtEnemy(e, dmg));
+    }
+    const father = b.units.find((o) => o.def.id === 'lubu');
+    if (father) father.skillCd = Math.max(0, father.skillCd - 5);
+    return true;
+  },
 };

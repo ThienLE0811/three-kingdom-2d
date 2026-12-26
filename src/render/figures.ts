@@ -142,7 +142,8 @@ export function groupPortrait(left: Look, middle: Look, right: Look): HTMLCanvas
   };
   if (!at(left, 40, 88, 0.98, true)) return flat.groupPortrait(left, middle, right);
   at(right, 113, 88, 0.98);
-  at(middle, 76, 97, 1.2);
+  // Bỏ cờ sau lưng để không che mặt người đứng cạnh, giáp vẫn giữ
+  at(middle.flags ? { ...middle, flags: false } : middle, 76, 97, 1.2);
   return cv;
 }
 

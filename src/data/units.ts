@@ -2,6 +2,7 @@ import type { UnitDef } from './types';
 import { LOOKS } from './looks';
 import { NGO_UNITS } from './units-ngo';
 import { NGUY_UNITS } from './units-nguy';
+import { QUAN_UNITS } from './units-quan';
 
 const SKIN = '#f1cda6';
 const general = { limit: 1, maxLevel: 5 } as const;
@@ -164,7 +165,7 @@ const THUC_UNITS: UnitDef[] = [
   },
 ];
 
-export const UNITS: UnitDef[] = [...THUC_UNITS, ...NGUY_UNITS, ...NGO_UNITS];
+export const UNITS: UnitDef[] = [...THUC_UNITS, ...NGUY_UNITS, ...NGO_UNITS, ...QUAN_UNITS];
 
 export const UNIT_BY_ID: Record<string, UnitDef> = Object.fromEntries(UNITS.map((u) => [u.id, u]));
 
@@ -213,4 +214,12 @@ export const BONDS: Bond[] = [
   { id: 'phutuluc', name: 'Cha con họ Lục', members: ['lucton', 'lukhang'], need: 2, haste: 0.25, desc: 'Lục Tốn và Lục Kháng: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'dodoc', name: 'Tứ đại đô đốc', members: ['chudu', 'lotuc', 'lumong', 'lucton'], need: 3, special: true, atk: 0.25, haste: 0.4, desc: 'Có ba trong bốn đô đốc Chu Du, Lỗ Túc, Lữ Mông, Lục Tốn: họ tăng 25% sát thương, tuyệt kỹ hồi nhanh hơn 40%.' },
   { id: 'hothan', name: 'Giang Biểu hổ thần', members: ['thaisutu', 'camninh', 'hoangcai', 'handuong', 'chuthai', 'tuthinh', 'trinhpho', 'dinhphung'], need: 3, special: true, atk: 0.15, speed: 0.3, desc: 'Có ba trong tám người Thái Sử Từ, Cam Ninh, Hoàng Cái, Hàn Đương, Chu Thái, Từ Thịnh, Trình Phổ, Đinh Phụng: họ tăng 15% sát thương và đánh nhanh hơn 30%.' },
+
+  { id: 'langky', name: 'Tịnh Châu lang kỵ', members: ['lubu', 'truonglieu', 'caothuan', 'tangba'], need: 3, special: true, atk: 0.25, speed: 0.25, desc: 'Có ba trong bốn người Lã Bố, Trương Liêu, Cao Thuận, Tạng Bá: họ tăng 25% sát thương và đánh nhanh hơn 25%.' },
+  { id: 'phungnghi', name: 'Phụng Nghi đình', members: ['lubu', 'dieuthuyen'], need: 2, special: true, atk: 0.35, haste: 0.3, desc: 'Lã Bố và Điêu Thuyền: cả hai tăng 35% sát thương, tuyệt kỹ hồi nhanh hơn 30%.' },
+  { id: 'tayluong', name: 'Quân bản bộ Tây Lương', members: ['dongtrac', 'hoahung', 'tuvinh', 'lynho'], need: 3, special: true, atk: 0.25, guard: 0.15, desc: 'Có ba trong bốn người Đổng Trác, Hoa Hùng, Từ Vinh, Lý Nho: họ tăng 25% sát thương và giảm 15% sát thương nhận vào.' },
+  { id: 'nghiaphu', name: 'Nghĩa phụ nghĩa tử', members: ['dongtrac', 'lubu'], need: 2, haste: 0.2, desc: 'Đổng Trác và Lã Bố: tuyệt kỹ hồi nhanh hơn 20%.' },
+  { id: 'honu', name: 'Hổ phụ sinh hổ nữ', members: ['lubu', 'lulinh'], need: 2, speed: 0.15, desc: 'Lã Bố và Lã Linh Khởi: cả hai đánh nhanh hơn 15%.' },
+  { id: 'hamtran', name: 'Lời can Hạ Phì', members: ['trancung', 'caothuan'], need: 2, atk: 0.2, desc: 'Trần Cung và Cao Thuận: cả hai tăng 20% sát thương.' },
+  { id: 'muuchu', name: 'Hai đời mưu chủ', members: ['lynho', 'trancung'], need: 2, haste: 0.25, desc: 'Lý Nho và Trần Cung: tuyệt kỹ hồi nhanh hơn 25%.' },
 ];

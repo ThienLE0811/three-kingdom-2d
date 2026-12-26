@@ -384,7 +384,7 @@ export class Battle {
   }
 
   intervalOf(u: Unit): number {
-    let speed = 1 + this.bondSum(u, 'speed') + this.auraSum(u, 'speed') + (u.def.role === 'ranged' ? this.perks.rapid : 0);
+    let speed = 1 + this.bondSum(u, 'speed') + this.auraSum(u, 'speed') + (u.def.role === 'ranged' ? this.perks.rapid : u.def.role === 'melee' ? this.perks.fury : 0);
     if (u.speedBuffUntil > this.time) speed += u.speedBuff;
     return u.def.interval / speed;
   }

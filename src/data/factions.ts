@@ -1,14 +1,17 @@
 import { NGO_CHAPTERS } from './chapters-ngo';
 import { NGUY_CHAPTERS } from './chapters-nguy';
+import { QUAN_CHAPTERS } from './chapters-quan';
 import { THUC_CHAPTERS } from './chapters-thuc';
 import type { Chapter, Look } from './types';
 import { BONDS, UNIT_BY_ID, type Bond } from './units';
 
-export type FactionId = 'nguy' | 'thuc' | 'ngo';
+export type FactionId = 'nguy' | 'thuc' | 'ngo' | 'quan';
 
 export interface Faction {
   id: FactionId;
   name: string;
+  /** Cách gọi cả phe trong câu, bỏ trống thì là "nhà" cộng với tên. */
+  house?: string;
   lord: string;
   /** Hai người đứng hai bên chúa công trên lá cờ chọn phe. */
   escorts: [string, string];
@@ -78,9 +81,27 @@ export const FACTIONS: Faction[] = [
       ['vuongtuan', 'vuonghon', 'vuongnhung', 'luubi', 'hotuan', 'duongtrieu'],
     ],
   },
+  {
+    id: 'quan', name: 'Quần Hùng', house: 'phe Quần Hùng', lord: 'lubu', escorts: ['dongtrac', 'dieuthuyen'], color: '#6b2f63', dark: '#331733',
+    style: 'Chiến dịch ngắn theo Đổng Trác rồi Lã Bố. Cận chiến rất hung, tuyến sau mỏng.',
+    starters: ['daobinh', 'cungthu', 'lubu', 'hoahung', 'dongtrac', 'tuvinh'],
+    line: ['lubu', 'truonglieu', 'dongtrac', 'caothuan', 'dieuthuyen', 'trancung', 'tuvinh', 'tangba', 'hoahung', 'lynho', 'lulinh'],
+    chapters: QUAN_CHAPTERS,
+    acts: ['Khuynh đảo Lạc Dương', 'Phi tướng không nhà'],
+    endlessBosses: [
+      ['dinhnguyen', 'duongphung', 'truonganh'],
+      ['tonkien', 'quachdi', 'truongyen'],
+      ['lythoi', 'vienthuat', 'truongphi'],
+      ['dienvi', 'hahaudon', 'hahauuyen'],
+      ['quanvu', 'taothao', 'vienthieu', 'bangduc'],
+      ['luubi', 'tonquyen', 'tumay', 'giacatluong'],
+    ],
+  },
 ];
 
 export const FACTION_BY_ID = Object.fromEntries(FACTIONS.map((f) => [f.id, f])) as Record<FactionId, Faction>;
+
+export const houseOf = (f: Faction): string => f.house ?? `nhà ${f.name}`;
 
 export function factionOf(chapter: Chapter): Faction {
   return FACTIONS.find((f) => f.chapters.includes(chapter))!;

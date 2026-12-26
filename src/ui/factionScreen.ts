@@ -5,7 +5,7 @@ import { ownedUnits, save, starsOf, wonHard } from '../save';
 import { h } from './dom';
 import { openProgress } from './progressDialog';
 
-/** Ba lá cờ của ba nước. Bấm vào cờ là chọn phe. */
+/** Mỗi phe một lá cờ. Bấm vào cờ là chọn phe. */
 export function factionScreen(root: HTMLElement, onPick: (id: FactionId) => void): () => void {
   const banners = FACTIONS.map((f) => {
     const won = f.chapters.filter((c) => save.stars[c.id]).length;

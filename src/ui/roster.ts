@@ -1,4 +1,4 @@
-import { bondsOf, lookIn, rosterOf, type Faction } from '../data/factions';
+import { bondsOf, houseOf, lookIn, rosterOf, type Faction } from '../data/factions';
 import { ROLE_NAME, type UnitDef } from '../data/types';
 import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
@@ -27,7 +27,7 @@ export function openRoster(faction: Faction): void {
   const all = rosterOf(faction).map((id) => UNIT_BY_ID[id]);
   const bonds = bondsOf(faction).map((b) => h('li', { class: b.special ? 'special' : '' }, h('strong', {}, `${b.name}. `), b.special ? h('em', {}, 'Đặc biệt') : null, b.special ? ' ' : null, b.desc));
   const d = openDialog('sheet', 'Danh tướng', [
-    h('header', {}, h('h2', {}, `Danh tướng nhà ${faction.name}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
+    h('header', {}, h('h2', {}, `Danh tướng ${houseOf(faction)}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
     h('ul', { class: 'hero-list' }, ...all.filter((u) => !u.soldier).map(row)),
     h('h2', {}, 'Quân lính'),
     h('ul', { class: 'hero-list' }, ...all.filter((u) => u.soldier).map(row)),

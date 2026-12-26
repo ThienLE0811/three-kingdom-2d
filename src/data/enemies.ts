@@ -30,7 +30,7 @@ const list: EnemyDef[] = [
     id: 'hoahung', name: 'Hoa Hùng', hp: 1500, speed: 0.55, atk: 60, interval: 1.1, armor: 35, reward: 80, leak: 6, boss: true, blockWeight: 2,
     hint: 'Đô đốc của Đổng Trác, đòn đánh nặng.',
     abilities: [{ kind: 'shock', name: 'Đao phong', every: 9, dmg: 110, stun: 0.8, radius: 1.5 }],
-    look: { face: '#c98a5a', paint: '#7c1f16', robe: '#5b2a26', trim: '#d08a3a', hat: 'helmet', hatColor: '#3c3230', beard: 'wild', beardColor: '#3a2418', weapon: 'guandao', flags: true, size: 1.2 },
+    look: { ...LOOKS.hoahung, size: 1.2 },
   },
   {
     id: 'lubu', name: 'Lã Bố', hp: 3600, speed: 0.5, atk: 95, interval: 0.9, armor: 40, reward: 180, leak: 15, boss: true, blockWeight: 2,
@@ -39,7 +39,7 @@ const list: EnemyDef[] = [
       { kind: 'shock', name: 'Thiên hạ vô song', every: 9, dmg: 200, stun: 1.2, radius: 1.8 },
       { kind: 'rally', name: 'Xích Thố', every: 14, haste: 0.6, dur: 4, heal: 0 },
     ],
-    look: { face: '#f8dcc0', paint: '#c8402b', robe: '#6b2f63', trim: '#f0cf7a', hat: 'crown', hatColor: '#e3b94f', weapon: 'halberd', plumes: '#c8402b', mount: '#a4321f', flags: true, size: 1.2 },
+    look: { ...LOOKS.lubu, size: 1.2 },
   },
   {
     id: 'huachu', name: 'Hứa Chử', hp: 2300, speed: 0.45, atk: 75, interval: 1.2, armor: 50, reward: 100, leak: 8, boss: true, blockWeight: 2,
@@ -94,7 +94,7 @@ const list: EnemyDef[] = [
       { kind: 'summon', name: 'Hãm Trận doanh!', every: 13, type: 'thuan', n: 2 },
       { kind: 'shield', name: 'Giữ vững hàng ngũ', every: 15, amount: 0.1 },
     ],
-    look: { face: '#d9a77c', robe: '#4a3a52', trim: '#b9a36a', hat: 'helmet', hatColor: '#4a4a52', beard: 'goatee', beardColor: '#17191c', weapon: 'shield', flags: true, size: 1.2 },
+    look: { ...LOOKS.caothuan, size: 1.2 },
   },
   {
     id: 'truongtu', name: 'Trương Tú', hp: 2700, speed: 0.55, atk: 72, interval: 1, armor: 30, reward: 150, leak: 12, boss: true, blockWeight: 2,

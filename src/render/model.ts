@@ -618,7 +618,7 @@ export function buildFigure(look: Look): Rig {
   const deep = mat(mix(look.robe, '#0a0a12', 0.28));
   const trim = mat(look.trim);
   const grand = !!look.flags || !!look.plumes || look.hat === 'crown';
-  const armored = look.hat === 'helmet' || look.weapon === 'shield' || !!look.flags;
+  const armored = look.hat === 'helmet' || look.weapon === 'shield' || look.flags !== undefined;
   const metalColor = look.hat === 'helmet' ? look.hatColor : mix(look.trim, '#7a6a50', 0.35);
   const wide = !armored && !look.female;
 

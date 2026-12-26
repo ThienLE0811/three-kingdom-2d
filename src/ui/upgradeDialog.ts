@@ -1,4 +1,4 @@
-import type { Faction } from '../data/factions';
+import { houseOf, type Faction } from '../data/factions';
 import { upgradesOf } from '../data/upgrades';
 import { buyUpgrade, levelsOf, resetUpgrades, starsLeft, starsOf } from '../save';
 import { fill, h, openDialog, setText } from './dom';
@@ -38,7 +38,7 @@ export function openUpgrades(faction: Faction, onClose?: () => void): void {
   draw();
 
   const d = openDialog('sheet upgrades', 'Nâng cấp', [
-    h('header', {}, h('h2', {}, `Nâng cấp nhà ${faction.name}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
+    h('header', {}, h('h2', {}, `Nâng cấp ${houseOf(faction)}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
     purse,
     list,
     h('div', { class: 'upgrade-foot' },

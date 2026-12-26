@@ -22,6 +22,8 @@ export const CODE_ORDER = [
   'hoainam', 'kienbinh', 'duongan', 'lachuong', 'mientruc', 'vuxuong', 'thiettoa', 'bankieu', 'thachdau', 'kiennghiep',
   // Hồi kết của Thục.
   'trucson', 'thanhdo', 'vinhan', 'tacoc', 'truongan',
+  // Chiến dịch ngắn Đổng Trác, Lã Bố.
+  'lacduong', 'tythuy', 'holaoquan', 'huynhduong', 'truonganloan', 'thuongson', 'bocduong', 'baylo', 'vaytieubai', 'bachmonlau',
 ];
 
 /** Bỏ I, L, O, U cho khỏi nhầm khi chép tay. */

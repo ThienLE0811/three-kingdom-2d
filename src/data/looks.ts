@@ -18,4 +18,10 @@ export const LOOKS = {
   tuhoang: { face: '#e9c19a', robe: '#4a5a6e', trim: '#e6dcc0', hat: 'helmet', hatColor: '#6b7a86', beard: 'goatee', beardColor: '#17191c', weapon: 'axe', flags: true },
   chunghoi: { face: '#f8dcc0', robe: '#3a3560', trim: '#e3b94f', hat: 'scholar', hatColor: '#4a3a6a', weapon: 'sword' },
   quanbinh: { face: '#f1c49a', robe: '#3c7a56', trim: '#e3b94f', hat: 'helmet', hatColor: '#8a959a', weapon: 'guandao', flags: true },
+  lubu: { face: '#f8dcc0', paint: '#c8402b', robe: '#6b2f63', trim: '#f0cf7a', hat: 'crown', hatColor: '#e3b94f', weapon: 'halberd', plumes: '#c8402b', mount: '#a4321f', flags: true },
+  hoahung: { face: '#c98a5a', paint: '#7c1f16', robe: '#5b2a26', trim: '#d08a3a', hat: 'helmet', hatColor: '#3c3230', beard: 'wild', beardColor: '#3a2418', weapon: 'guandao', flags: true },
+  caothuan: { face: '#d9a77c', robe: '#4a3a52', trim: '#b9a36a', hat: 'helmet', hatColor: '#4a4a52', beard: 'goatee', beardColor: '#17191c', weapon: 'shield', flags: true },
+  trancung: { face: '#f6d9b4', robe: '#5b3a5e', trim: '#e6dcc0', hat: 'scholar', hatColor: '#3f2a44', beard: 'long', beardColor: '#17191c', weapon: 'fan' },
+  tangba: { face: '#b8794c', robe: '#46586b', trim: '#d08a3a', hat: 'cap', hatColor: '#2b3f63', beard: 'wild', beardColor: '#17191c', weapon: 'halberd', flags: true },
+  dongtrac: { face: '#dba877', paint: '#7c1f16', robe: '#5b2440', trim: '#e3b94f', hat: 'crown', hatColor: '#e3b94f', beard: 'wild', beardColor: '#2a1c14', weapon: 'sword' },
 } satisfies Record<string, Look>;

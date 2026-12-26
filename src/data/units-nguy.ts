@@ -65,7 +65,7 @@ export const NGUY_UNITS: UnitDef[] = [
   {
     ...general, id: 'truonglieu', name: 'Trương Liêu', epithet: 'Uy chấn Tiêu Dao Tân', role: 'melee',
     cost: 190, hp: 1100, atk: 50, interval: 0.8, range: 1.35, block: 2, attack: 'slash',
-    desc: 'Đánh nhanh và đều, toàn diện nhất trong các tướng Ngụy.',
+    desc: 'Đánh nhanh, giỏi đều mọi mặt.',
     skill: { name: 'Tám trăm phá mười vạn', desc: 'Gây 240% sát thương trong 2,6 ô và làm địch hoảng loạn chạy ngược 2,5 giây.', cooldown: 19 },
     look: { face: '#c98a5a', robe: '#2b3f63', trim: '#e3b94f', hat: 'helmet', hatColor: '#c9a24a', beard: 'goatee', beardColor: '#17191c', weapon: 'guandao', flags: true },
   },
