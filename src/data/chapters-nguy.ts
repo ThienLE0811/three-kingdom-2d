@@ -519,7 +519,7 @@ export const NGUY_CHAPTERS: Chapter[] = [
       '^^^^^^^^^^^^^^^^',
     ],
     lanes: [[[-1, 4], [2, 4], [2, 1], [5, 1], [5, 7], [9, 7], [9, 4], [12, 4], [12, 2], [14, 2]]],
-    gold: 760, hpMul: 1.68, atkMul: 1.39,
+    gold: 760, hpMul: 1.58, atkMul: 1.31,
     waves: [
       [g('linh', 16, 0.45), g('phap', 2, 2, 3)],
       [g('cung', 12, 0.55), g('phap', 2, 2, 3)],

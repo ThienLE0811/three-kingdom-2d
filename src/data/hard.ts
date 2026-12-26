@@ -16,7 +16,7 @@ const POWER: Record<string, number> = {
   // Ngụy
   duyenchau: 1.1, dinhdao: 1.12, huado: 1.19, uyenthanh: 1.71, thoxuan: 1.68,
   haphi: 1.36, quando: 1.42, nghiepthanh: 1.31, bachlang: 1.31, gianglang: 1.42,
-  dongquan: 1.97, nhutunguy: 1.49, duongbinh: 1.21, hopphi: 1.27, phannguy: 1.15,
+  dongquan: 1.97, nhutunguy: 1.49, duongbinh: 1.29, hopphi: 1.27, phannguy: 1.15,
   tranthuong: 1.3, vinam: 1.1, lieudong: 1.74, tanthanh: 1.31, doancoc: 1.32,
   hoainam: 1.17, duongan: 1.29, mientruc: 1.4, thiettoa: 1.11, kiennghiep: 1.11,
   // Thục
