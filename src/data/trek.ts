@@ -67,7 +67,7 @@ export const TREK_RULES: TrekRule[] = [
   { desc: 'Người rút lui trở lại muộn hơn 4 giây.', perks: { retreat: -4 } },
   { desc: 'Địch mạnh hơn 8%.', foe: 0.08 },
   { desc: 'Địch đi nhanh hơn 6%.', perks: { snare: -0.06 } },
-  { desc: 'Địch mạnh hơn 8%, và lúc lên đường thành đã mất sẵn 5 độ bền.', foe: 0.08, worn: 5 },
+  { desc: 'Địch mạnh hơn 4%, và lúc lên đường thành đã mất sẵn 2 độ bền.', foe: 0.04, worn: 2 },
 ];
 export const TREK_LEVELS = TREK_RULES.length;
 

@@ -46,7 +46,7 @@ describe('lên đường', () => {
   it('đổi mức thì nhóm tướng vẫn như cũ', () => {
     const t = newTrek(5, 1, 'ngo');
     expect(recruits(withLevel(t, 10))).toEqual(recruits(t));
-    expect(withLevel(t, 10).city).toBe(15);
+    expect(withLevel(t, 10).city).toBe(18);
   });
   it('chỉ nhận tướng trong nhóm, tối đa ba người', () => {
     const t = newTrek(9, 1, 'ngo'), pool = recruits(t);
@@ -260,9 +260,9 @@ describe('mức khó', () => {
       expect(foePower(start(3, l))).toBeGreaterThanOrEqual(foePower(start(3, l - 1)));
       expect(rulesText(l)).not.toEqual(rulesText(l - 1));
     }
-    expect(foePower(start(3, 10)) / foePower(start(3))).toBeCloseTo(1.4);
-    expect(rulesText(10)[0]).toBe('Địch mạnh hơn 40%.');
-    expect(rulesText(10).at(-1)).toBe('Lúc lên đường, thành đã mất sẵn 5 độ bền.');
+    expect(foePower(start(3, 10)) / foePower(start(3))).toBeCloseTo(1.36);
+    expect(rulesText(10)[0]).toBe('Địch mạnh hơn 36%.');
+    expect(rulesText(10).at(-1)).toBe('Lúc lên đường, thành đã mất sẵn 2 độ bền.');
     expect(trekBattle(start(3, 3)).gold).toBe(chapterOf(start(3, 3)).gold + TREK_GOLD - 40);
     expect(offersOf(win(start(3, 5), 4).trek)[2]).toEqual({ kind: 'repair', amount: TREK_REPAIR - 3 });
   });
