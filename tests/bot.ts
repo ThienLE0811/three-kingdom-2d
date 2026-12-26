@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { Battle, COLS, ROWS, makeRng, upgradeCost, dist } from '../src/sim/battle';
-import { FACTION_BY_ID, type Faction } from '../src/data/factions';
+import { ACT_SIZE, FACTION_BY_ID, type Faction } from '../src/data/factions';
 import { HARD_SQUAD, harden } from '../src/data/hard';
 import { SQUAD_SIZE } from '../src/data/squad';
 import { perksOf, spentOn, upgradesOf, type Levels } from '../src/data/upgrades';
@@ -38,11 +38,12 @@ function bestTile(b: Battle, def: UnitDef): [number, number] | null {
 }
 
 /** Bot chơi đơn giản: đặt tướng theo thứ tự cố định rồi nâng cấp. `skill` = 0 thì không làm gì. */
-export function playChapter(index: number, seed: number, opts: { build?: boolean; autoSkill?: boolean; reaction?: number; endless?: boolean; roster?: string[]; faction?: Faction; /** Đội sáu người đánh bản Khó. */ hard?: string[] } = {}) {
+export function playChapter(index: number, seed: number, opts: { build?: boolean; autoSkill?: boolean; reaction?: number; endless?: boolean; roster?: string[]; faction?: Faction; /** Đội sáu người đánh bản Khó. */ hard?: string[]; /** Có mua nâng cấp bằng số sao đã kiếm được. */ upgraded?: boolean } = {}) {
   const { build = true, autoSkill = true, reaction = 1, endless = false, faction = FACTION_BY_ID.thuc } = opts;
   const chapter = faction.chapters[index], hard = opts.hard;
+  const perks = (fights: number) => perksOf(faction.id, buyEvenly(faction, Math.floor(fights * 2.2)));
   // Thắng rồi mới mở bản Khó, nên có thêm tướng của chính trận đó và số sao đã kiếm được.
-  const b = hard ? new Battle(harden(chapter), makeRng(seed), false, perksOf(faction.id, buyEvenly(faction, Math.floor((index + 1) * 2.2)))) : new Battle(chapter, makeRng(seed), endless);
+  const b = hard ? new Battle(harden(chapter), makeRng(seed), false, perks(index + 1)) : new Battle(chapter, makeRng(seed), endless, opts.upgraded ? perks(index) : undefined);
   b.autoSkill = autoSkill;
   const roster = opts.roster ?? rosterFor(hard ? index + 1 : index, faction);
   const line = faction.line.filter((id) => roster.includes(id));
@@ -129,12 +130,14 @@ export function checkHard(faction: Faction, squads: string[][], from: number, to
   }
 }
 
+/** Từ hồi 3 trở đi, địch mạnh lên theo số sao người chơi đã kiếm được: có nâng cấp thì dễ thở, chưa nâng cấp gì vẫn phải qua được. */
+const LATE = ACT_SIZE * 2;
+
 export function checkChapters(faction: Faction, from: number, to: number): void {
   for (let i = from; i < to; i++) {
     test(`${faction.name}, ${faction.chapters[i].name}: chơi khéo thì thắng, bỏ mặc thì thua`, () => {
-      const good = playChapter(i, 1, { faction });
-      expect(good.state).toBe('won');
-      expect(good.stars).toBeGreaterThanOrEqual(2);
+      expect(playChapter(i, 1, { faction }).stars).toBeGreaterThanOrEqual(i < LATE ? 2 : 1);
+      if (i >= LATE) expect([1, 2, 3].some((seed) => playChapter(i, seed, { faction, upgraded: true }).stars >= 2)).toBe(true);
       expect(playChapter(i, 1, { faction, build: false }).state).toBe('lost');
     }, 30_000);
   }

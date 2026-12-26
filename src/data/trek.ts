@@ -70,4 +70,4 @@ export const TREK_LEVELS = TREK_RULES.length;
  * Thấp hơn 1 vì đội chỉ có vài người và thành không được sửa sau mỗi trận. Đo bằng bot: chơi khéo đi trọn mức 1 khoảng
  * hai phần ba số chuyến, chơi trung bình khoảng một nửa; ở mức 10 thì chơi khéo cũng chỉ trọn khoảng một phần mười.
  */
-export const TREK_POWER = [0.64, 0.58, 0.5, 0.54, 0.52, 0.54, 0.64, 0.66, 0.7, 0.74];
+export const TREK_POWER = [0.64, 0.58, 0.5, 0.54, 0.45, 0.47, 0.56, 0.57, 0.61, 0.64];

@@ -44,7 +44,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Bảng xếp hạng | `src/cloud/board.ts`, `src/cloud/rank.ts`, `src/ui/boardDialog.ts` |
 | Lưu tiến độ theo tài khoản, mã tiến độ | `src/cloud/progress.ts`, `src/cloud/code.ts`, `src/ui/progressDialog.ts` |
 
-`src/sim` không phụ thuộc trình duyệt nên chạy được trong test. `tests/bot.ts` là một bot tự chơi: mỗi chương, bot phải thắng từ 2 sao trở lên, còn không đặt tướng nào thì phải thua. Sau khi chỉnh số, chạy `npm test` để biết chương nào đã thành quá khó hay quá dễ.
+`src/sim` không phụ thuộc trình duyệt nên chạy được trong test. `tests/bot.ts` là một bot tự chơi: mỗi chương, bot phải thắng từ 2 sao trở lên (từ hồi 3 thì tính cả nâng cấp bằng sao), còn không đặt tướng nào thì phải thua. Sau khi chỉnh số, chạy `npm test` để biết chương nào đã thành quá khó hay quá dễ.
 
 Nhân vật là mô hình 3D dựng bằng three.js từ `look` của từng tướng, không có tệp mô hình hay ảnh nào. Mỗi tư thế được chụp thành ảnh một lần rồi dán vào trận, nên trận đông quân vẫn nhẹ.
 
@@ -79,6 +79,6 @@ Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cù
 
 `trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Viễn chinh cũng không tính nâng cấp bằng sao.
 
-Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó cũng chơi không nâng cấp.
+Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó chơi không nâng cấp ở hai hồi đầu. Từ hồi 3, trận được cân cho người có dùng sao: bot có nâng cấp phải được từ 2 sao, bot chưa nâng cấp gì vẫn phải thắng.
 
 Khi hai nơi lệch nhau, sao và kỷ lục luôn giữ mốc cao hơn, còn đội hình và nâng cấp thì lấy lần chọn sau cùng (`chosen`). Điểm do trình duyệt của người chơi gửi lên nên có thể bị làm giả; chủ trang xóa tài liệu `endless/<id>` để gỡ.
