@@ -87,6 +87,32 @@ describe('giao tranh', () => {
     expect(b.bonds.map((x) => x.id)).toContain('daovien');
     expect(b.attackOf(quan)).toBeCloseTo(44 * 1.4);
   });
+  test('Lưu Bị chữa thương và tăng tốc đánh cho người đứng gần', () => {
+    const b = fresh();
+    const quan = b.place('quanvu', 4, 4)!;
+    b.place('luubi', 5, 5);
+    expect(b.intervalOf(quan)).toBeCloseTo(1.15 / 1.1);
+    quan.hp = 100;
+    quan.lastHurt = b.time; // chưa đủ lâu để tự hồi, máu tăng là do được chữa
+    run(b, 1);
+    expect(quan.hp).toBeCloseTo(142);
+  });
+  test('Nhân Đức hồi máu, gọi tướng về, tăng sát thương và tốc đánh', () => {
+    const b = fresh();
+    const quan = b.place('quanvu', 4, 4)!;
+    const phi = b.place('truongphi', 9, 5)!;
+    const bi = b.place('luubi', 5, 5)!;
+    quan.hp = 100;
+    phi.hp = 0;
+    phi.down = 10;
+    const [atk, interval] = [b.attackOf(quan), b.intervalOf(quan)];
+    bi.skillCd = 0;
+    expect(b.castSkill(bi)).toBe(true);
+    expect(quan.hp).toBeCloseTo(100 + 950 * 0.6);
+    expect(phi.down).toBeLessThanOrEqual(0);
+    expect(b.attackOf(quan)).toBeGreaterThan(atk);
+    expect(b.intervalOf(quan)).toBeLessThan(interval);
+  });
   test('Điêu Thuyền mê hoặc làm địch đi lùi, chủ tướng thì không', () => {
     const b = fresh();
     const u = b.place('dieuthuyen', 5, 3)!;

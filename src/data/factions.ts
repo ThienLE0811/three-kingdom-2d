@@ -45,7 +45,7 @@ export const FACTIONS: Faction[] = [
     starters: ['daobinh', 'cungthu', 'quanvu', 'truongphi', 'congtontoan', 'luubi'],
     line: ['congtontoan', 'quanvu', 'truongphi', 'luubi', 'giacatluong', 'chudu', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'hoada', 'dieuthuyen', 'bangthong', 'phapchinh', 'nguydien', 'khuongduy'],
     chapters: THUC_CHAPTERS,
-    acts: ['Kết nghĩa vườn đào', 'Ba lần đến lều cỏ', 'Dựng nghiệp Tây Thục', 'Nối chí Khổng Minh'],
+    acts: ['Kết nghĩa vườn đào', 'Ba lần đến lều cỏ', 'Dựng nghiệp Tây Thục', 'Nối chí Khổng Minh', 'Dựng lại cờ Hán'],
     endlessBosses: ['truonggiac', 'hoahung', 'huachu', 'truongcap', 'lubu', 'hahauuyen', 'taothao', 'tumay'],
   },
   {

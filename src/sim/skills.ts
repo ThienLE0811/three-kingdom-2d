@@ -14,11 +14,23 @@ function crowd(b: Battle, r: number): Enemy | null {
   return best;
 }
 
+/** Chữa cho toàn quân, ai đã rút lui thì gọi về ngay. */
+function rescue(b: Battle, frac: number): void {
+  for (const o of b.units) {
+    if (o.down > 0) b.revive(o, frac);
+    else b.healUnit(o, o.maxHp * frac);
+  }
+}
 /** Đang có mức mạnh hơn thì giữ nguyên, để hai chiêu cổ vũ không cắt của nhau. */
 function cheer(b: Battle, o: Unit, atk: number, sec: number): void {
   if (o.atkBuffUntil > b.time && o.atkBuff > atk) return;
   o.atkBuff = atk;
   o.atkBuffUntil = b.time + sec;
+}
+function hurry(b: Battle, o: Unit, speed: number, sec: number): void {
+  if (o.speedBuffUntil > b.time && o.speedBuff > speed) return;
+  o.speedBuff = speed;
+  o.speedBuffUntil = b.time + sec;
 }
 function protect(b: Battle, o: Unit, guard: number, sec: number): void {
   if (o.guardUntil > b.time && o.guard > guard) return;
@@ -61,10 +73,10 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
 
   luubi(b, u) {
     b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
+    rescue(b, 0.6);
     for (const o of b.units) {
-      b.healUnit(o, o.maxHp * 0.35);
-      o.atkBuff = 0.25;
-      o.atkBuffUntil = b.time + 6;
+      cheer(b, o, 0.25, 8);
+      hurry(b, o, 0.25, 8);
     }
     return true;
   },
@@ -72,10 +84,7 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
   hoada(b, u) {
     if (!b.units.some((o) => o.down > 0 || o.hp < o.maxHp)) return false;
     b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#a5f0c0' });
-    for (const o of b.units) {
-      if (o.down > 0) b.revive(o, 0.6);
-      else b.healUnit(o, o.maxHp * 0.6);
-    }
+    rescue(b, 0.6);
     return true;
   },
 

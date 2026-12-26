@@ -55,10 +55,10 @@ const THUC_UNITS: UnitDef[] = [
   },
   {
     ...general, id: 'luubi', name: 'Lưu Bị', epithet: 'Hoàng thúc nhà Hán', role: 'support',
-    cost: 120, hp: 600, atk: 0, interval: 1, range: 2.2, block: 0, attack: 'none',
-    aura: { atk: 0.2, perLevel: 0.05 },
-    desc: 'Tướng đứng gần được tăng 20% sát thương, mỗi cấp thêm 5%.',
-    skill: { name: 'Nhân Đức', desc: 'Hồi 35% máu cho toàn quân và tăng 25% sát thương trong 6 giây.', cooldown: 24, auto: 'heal' },
+    cost: 120, hp: 600, atk: 42, interval: 1.2, range: 3, block: 0, attack: 'heal',
+    aura: { atk: 0.2, speed: 0.1, perLevel: 0.05, range: 2.2 },
+    desc: 'Liên tục chữa cho người bị thương nặng nhất trong tầm. Tướng đứng gần tăng 20% sát thương và 10% tốc đánh, mỗi cấp thêm 5%.',
+    skill: { name: 'Nhân Đức', desc: 'Hồi 60% máu cho toàn quân, gọi tướng đã rút lui trở lại ngay, tăng 25% sát thương và 25% tốc đánh trong 8 giây.', cooldown: 30, auto: 'heal' },
     look: { face: '#f6d9b4', robe: '#b9862b', trim: '#fff1c4', hat: 'crown', hatColor: '#e3b94f', weapon: 'sword' },
   },
   {
