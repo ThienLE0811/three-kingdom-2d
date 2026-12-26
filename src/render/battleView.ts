@@ -237,6 +237,21 @@ export class BattleView {
       case 'shout':
         this.label(ev.x * TILE, ev.y * TILE - 92, ev.text, '#ffb39c', 21, 1.6);
         break;
+      case 'phase': {
+        const { x, y } = ev.enemy;
+        this.shake = 0.45;
+        for (const d of [0, 0.22]) this.add(1, (ctx, k) => {
+          const q = (k - d) / (1 - d);
+          if (q <= 0) return;
+          ctx.globalAlpha = 1 - q;
+          ctx.strokeStyle = '#ffcf5a';
+          ctx.lineWidth = 12 * (1 - q) + 2;
+          ctx.beginPath();
+          ctx.arc(x * TILE, y * TILE, 3.2 * TILE * Math.sqrt(q), 0, 7);
+          ctx.stroke();
+        });
+        break;
+      }
       case 'down':
         this.label(ev.unit.x * TILE, ev.unit.y * TILE - 66, `${ev.unit.def.name} rút lui`, '#ff9c80', 18, 1.4);
         break;
@@ -567,6 +582,18 @@ export class BattleView {
     ctx.globalAlpha = 1;
   }
 
+  /** Quầng đỏ dưới chân trùm đã đổi thế; gốc toạ độ ở chân. */
+  private fury(): void {
+    const { ctx } = this;
+    const k = 0.5 + 0.5 * Math.sin(this.clock * 5);
+    ctx.globalAlpha = 0.35 + 0.25 * k;
+    ctx.fillStyle = '#ff7a3c';
+    ctx.beginPath();
+    ctx.ellipse(0, 1, 32 + 3 * k, 13 + 1.5 * k, 0, 0, 7);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
   private drawEnemy(e: Enemy): void {
     const { ctx, battle: b } = this;
     // Tản ra một chút khi nhiều tên cùng đánh một tướng.
@@ -579,8 +606,14 @@ export class BattleView {
     if (e.def.drum) this.drumbeat(e);
     // Đang lách qua người chặn thì mờ đi
     if (e.passed && dist(e.x, e.y, e.passed.x, e.passed.y) < 0.8) ctx.globalAlpha = 0.5;
+    if (e.turned) this.fury();
+    // Ngã xuống rồi gượng dậy
+    const fallen = b.turning(e) && !b.phase!.at ? Math.min(1, (e.turnUntil - b.time) / 0.4) : 0;
+    ctx.save();
+    ctx.rotate(-1.35 * fallen * e.facing);
     if (e.def.id === 'xungxa') drawRam(ctx, this.clock + e.uid * 0.37, e.facing < 0);
     else drawFigure(ctx, enemyLook(e.def, b.chapter.army), { t: this.clock + e.uid * 0.37, walking: e.moving, swing: since < 0.3 ? since / 0.3 : undefined, flip: e.facing < 0 });
+    ctx.restore();
     const top = -62 * (e.def.look?.size ?? 0.9) - (e.def.kind === 'ky' || e.def.id === 'ky' || e.def.look?.mount ? 13 : 0);
     ctx.globalAlpha = 1;
     if (e.burnUntil > b.time) {
@@ -627,7 +660,12 @@ export class BattleView {
     }
     ctx.restore();
     if (e.def.boss) {
-      this.bar(x, y + top - 14, 76, e.hp / e.maxHp, '#e8503a', e.shield / (e.maxHp * 0.2));
+      this.bar(x, y + top - 14, 76, e.hp / e.maxHp, e.turned ? '#ffab3d' : '#e8503a', e.shield / (e.maxHp * 0.2));
+      // Vạch báo chỗ trùm sẽ đổi thế
+      if (b.willTurn(e) && b.phase!.at) {
+        ctx.fillStyle = '#ffe48a';
+        ctx.fillRect(x - 38 + 76 * b.phase!.at - 1, y + top - 17, 2, 10);
+      }
       ctx.font = `800 15px ${FONT}`;
       ctx.textAlign = 'center';
       ctx.lineWidth = 4;

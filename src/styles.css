@@ -269,6 +269,12 @@ ul { list-style: none; padding: 0; }
 }
 .banner.show { opacity: 1; }
 .banner strong { font: 700 32px/1.2 var(--display); color: #fff3cd; }
+.banner.turn { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; width: min(560px, 92%); max-width: none; padding: 10px 20px 10px 12px; text-align: left; }
+.banner.low { top: auto; bottom: 12%; }
+.banner.turn div { display: grid; gap: 3px; }
+.banner.turn strong { font-size: 28px; }
+.banner.turn q { font-size: 18px; font-weight: 700; quotes: none; }
+.banner.turn span { color: #ffe48a; }
 
 .tray { display: flex; justify-content: safe center; gap: 6px; padding: 8px 10px; overflow-x: auto; scrollbar-width: thin; background: var(--deep); border-top: 2px solid var(--gold); }
 .card {
@@ -534,12 +540,19 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .stage { padding: 4px; }
   .banner { padding: 6px 14px; }
   .banner strong { font-size: 23px; }
+  .banner.turn { gap: 10px; padding: 6px 12px 6px 8px; }
+  .banner.turn canvas { width: 60px !important; height: 60px !important; }
+  .banner.turn strong { font-size: 20px; }
+  .banner.turn q { font-size: 15px; }
   .tip, .banner span { font-size: 14px; }
   .tip { bottom: 4px; padding: 4px 9px; max-width: 96%; }
   .story-face canvas { width: 96px !important; height: 96px !important; }
   .story-text { font-size: 17px; }
 }
 @media (max-width: 820px) and (orientation: portrait) {
+  /* Bàn cờ nhỏ: đẩy bảng thoại ra khoảng trống bên ngoài, chỉ gối lên mép */
+  .banner.turn { top: auto; bottom: calc(100% - 52px); width: 96%; }
+  .banner.turn.low { top: calc(100% - 52px); bottom: auto; }
   .hud-stats { gap: 10px; font-size: 14.5px; }
   .stat strong { font-size: 18px; }
   .stat.gold strong { min-width: 0; }
@@ -655,4 +668,13 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
+}
+/* Điện thoại nằm ngang: bảng thoại nép sát mép bàn cờ */
+@media (max-height: 520px) and (orientation: landscape) {
+  .banner.turn { top: 0; gap: 10px; width: 100%; padding: 4px 12px 5px 6px; border-top: 0; }
+  .banner.turn.low { top: auto; bottom: 0; border-top: 2px solid var(--gold); border-bottom: 0; }
+  .banner.turn canvas { width: 54px !important; height: 54px !important; }
+  .banner.turn div { gap: 0; }
+  .banner.turn strong { font-size: 18px; }
+  .banner.turn q, .banner.turn span { font-size: 14px; line-height: 1.2; }
 }

@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của cả bốn phe, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của cả bốn phe, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -24,6 +24,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
 | Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
+| Trùm nhiều giai đoạn: lời thoại, thay đổi khi còn nửa máu, theo mã bản đồ | `src/data/phases.ts` |
 | Viễn chinh: bảo vật, các mức khó, sức địch ở từng chặng | `src/data/trek.ts` |
 | Viễn chinh: kịch bản, người dẫn đầu, luật riêng, lời kể | `src/data/scenarios.ts` |
 | Viễn chinh: chuyện dọc đường và lối hiểm ở ngã rẽ | `src/data/events.ts` |

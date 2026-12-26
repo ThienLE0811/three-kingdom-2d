@@ -3,6 +3,7 @@ import { BONDS, UNIT_BY_ID, type Bond } from '../data/units';
 import { factionOf } from '../data/factions';
 import { NO_PERKS, type Perks } from '../data/upgrades';
 import { ENEMY_BY_ID } from '../data/enemies';
+import { PHASES, type Phase } from '../data/phases';
 import { BOSS_EVERY, BOSS_LEAK_CAP, ENDLESS_GOLD, MAX_OVERLAP, REPAIR, endlessAtk, endlessBossAtk, endlessBossHp, endlessHp, endlessWave } from './endless';
 import { Lane } from './lane';
 import { SKILLS } from './skills';
@@ -23,6 +24,9 @@ const STAND_SAVED = 0.4;
 /** Nhiều liên kết cộng lại cũng chỉ rút ngắn được tới chừng này. */
 const HASTE_CAP = 0.6;
 const WAVE_GAP = 16;
+/** Trùm đổi thế thì đứng lại bấy nhiêu giây, không ai đánh được, rồi cứ mỗi nhịp tung một chiêu. */
+const TURN_TIME = 1;
+const TURN_BEAT = 0.5;
 /** Yên tĩnh bấy nhiêu giây thì coi như hết giao chiến. */
 const CALM_TIME = 2;
 
@@ -106,6 +110,12 @@ export interface Enemy {
   /** Người chặn vừa bị lách qua. */
   passed: Unit | null;
   abilityCd: number[];
+  /** Trùm đã đổi thế, và đứng yên để đổi từ lúc nào tới lúc nào. */
+  turned: boolean;
+  turnAt: number;
+  turnUntil: number;
+  /** Số chiêu đã tung trong lúc đổi thế. */
+  casts: number;
   lastAttack: number;
   facing: 1 | -1;
   moving: boolean;
@@ -142,6 +152,7 @@ export type BattleEvent =
   | { k: 'skill'; unit: Unit }
   | { k: 'shout'; x: number; y: number; text: string }
   | { k: 'boss'; def: EnemyDef }
+  | { k: 'phase'; enemy: Enemy; phase: Phase }
   | { k: 'wave'; n: number }
   | { k: 'repair'; amount: number }
   | { k: 'down'; unit: Unit }
@@ -215,12 +226,16 @@ export class Battle {
   /** Quân của đợt sắp tới, để giao diện báo trước. */
   upcoming: Group[] = [];
 
+  /** Trùm của trận này đổi cách đánh thế nào, nếu có. */
+  readonly phase?: Phase;
+
   private spawns: Spawn[] = [];
   private uid = 1;
 
   constructor(readonly chapter: Chapter, readonly rng: () => number = Math.random, readonly endless = false, readonly perks: Perks = NO_PERKS, private readonly twist: Twist = {}) {
     this.gold = (endless ? ENDLESS_GOLD : chapter.gold) + perks.gold;
     this.cityHp = this.maxCity = MAX_CITY + perks.city;
+    if (!endless) this.phase = PHASES[chapter.id];
     this.lanes = chapter.lanes.map((l) => new Lane(l));
     for (const lane of this.lanes) for (const [c, r] of lane.tiles()) this.road.add(`${c},${r}`);
     this.city = chapter.lanes[0][chapter.lanes[0].length - 1];
@@ -491,7 +506,7 @@ export class Battle {
       hp, maxHp: hp, atk: def.atk * this.atkScale(wave, def.boss), shield: 0, cd: 0.5, stun: 0, charm: 0,
       slow: 0, slowUntil: 0, haste: 0, hasteUntil: 0, burn: 0, burnUntil: 0, weak: 0, weakUntil: 0, linkUntil: 0, poison: 0, poisonUntil: 0, blocker: null,
       drum: 0, drumUntil: 0, slips: def.slips ?? 0, passed: null,
-      abilityCd: (def.abilities ?? []).map((a) => a.every * 0.6), lastAttack: -99, facing: 1, moving: true, dead: false,
+      abilityCd: (def.abilities ?? []).map((a) => a.every * 0.6), turned: false, turnAt: 0, turnUntil: 0, casts: 0, lastAttack: -99, facing: 1, moving: true, dead: false,
     };
     this.enemies.push(e);
     if (def.boss) this.events.push({ k: 'boss', def });
@@ -501,7 +516,7 @@ export class Battle {
   // ---------- Sát thương ----------
 
   hurtEnemy(e: Enemy, amount: number, o: DamageOpts = {}): void {
-    if (e.dead) return;
+    if (e.dead || this.turning(e)) return;
     let v = o.magic || o.pierce ? amount : (amount * 100) / (100 + e.def.armor);
     if (e.weakUntil > this.time) v *= 1 + e.weak;
     this.events.push({ k: 'hit', x: e.x, y: e.y, amount: v, crit: !!o.crit, magic: !!o.magic });
@@ -514,7 +529,43 @@ export class Battle {
     if (e.linkUntil > this.time && !o.linked) {
       for (const x of this.enemies) if (x !== e && x.linkUntil > this.time) this.hurtEnemy(x, v * LINK_SHARE, { magic: true, linked: true });
     }
+    if (this.turn(e)) return;
     if (e.hp <= 0) this.fell(e);
+  }
+
+  /** Trùm đang đổi thế: đứng yên, không ai đánh được. */
+  turning(e: Enemy): boolean {
+    return e.turnUntil > this.time;
+  }
+
+  /** Trùm này sẽ còn đổi thế khi máu xuống tới mức đã định. */
+  willTurn(e: Enemy): boolean {
+    return !!this.phase && !e.turned && e.def.id === this.phase.boss;
+  }
+
+  /** Vừa xuống tới mức máu đã định thì đổi thế, dù đòn cuối mạnh tới đâu cũng dừng ở mức ấy. */
+  private turn(e: Enemy): boolean {
+    if (!this.willTurn(e) || e.hp > e.maxHp * this.phase!.at) return false;
+    const { at, cast, next } = this.phase!;
+    e.hp = Math.max(1, e.maxHp * at);
+    e.turned = true;
+    e.turnAt = this.time;
+    e.turnUntil = this.time + TURN_TIME + TURN_BEAT * cast.length;
+    e.def = next;
+    e.atk = next.atk * this.atkScale(e.wave, true);
+    e.abilityCd = next.abilities!.map((a) => a.every * 0.6);
+    // Rũ sạch mọi thứ đang bám trên người.
+    e.stun = e.charm = e.slowUntil = e.burnUntil = e.poisonUntil = e.weakUntil = e.linkUntil = 0;
+    this.events.push({ k: 'phase', enemy: e, phase: this.phase! });
+    return true;
+  }
+
+  private stepTurn(e: Enemy): void {
+    const { at, cast, heal } = this.phase!;
+    e.moving = false;
+    e.stun = e.charm = 0;
+    if (heal) e.hp = Math.max(e.hp, e.maxHp * (at + (heal - at) * Math.min(1, (this.time - e.turnAt) / TURN_TIME)));
+    if (e.casts < cast.length && this.time >= e.turnAt + TURN_TIME + TURN_BEAT * e.casts) this.bossAct(e, cast[e.casts++]);
   }
 
   private fell(e: Enemy): void {
@@ -605,7 +656,7 @@ export class Battle {
 
   /** Đẩy lùi dọc đường; người chặn mất dấu nó. */
   pushEnemy(e: Enemy, by: number): void {
-    if (e.dead || e.def.unblockable) return;
+    if (e.dead || e.def.unblockable || this.turning(e)) return;
     e.blocker = null;
     this.moveEnemy(e, -(e.def.boss ? by / 2 : by));
   }
@@ -838,9 +889,11 @@ export class Battle {
   }
 
   private stepEnemy(e: Enemy, dt: number): void {
+    if (this.turning(e)) return this.stepTurn(e);
     const poisoned = e.poisonUntil > this.time;
     if (e.burnUntil > this.time || poisoned) {
       e.hp -= ((e.burnUntil > this.time ? e.burn : 0) + (poisoned ? e.poison : 0)) * dt;
+      if (this.turn(e)) return;
       if (e.hp <= 0) {
         this.hurtEnemy(e, 1, { magic: true });
         return;

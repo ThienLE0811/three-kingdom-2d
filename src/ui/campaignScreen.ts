@@ -3,6 +3,7 @@ import { HARD_SQUAD, hardExtra, type Mode } from '../data/hard';
 import { today } from '../data/day';
 import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
+import { PHASES } from '../data/phases';
 import { portrait } from '../render/figures';
 import { paintCampaign } from '../render/campaignMap';
 import { reachedIndex, save, settleFeats, starsLeft, wonHard } from '../save';
@@ -119,7 +120,7 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
       h('h2', {}, c.name),
       h('p', {}, c.summary),
       h('div', { class: 'brief-boss' }, portrait(boss.look!, 72, '#6e2b25'),
-        h('div', {}, h('p', {}, h('strong', {}, `Chủ tướng địch: ${boss.name}`)), h('p', {}, boss.hint))),
+        h('div', {}, h('p', {}, h('strong', {}, `Chủ tướng địch: ${boss.name}`)), h('p', {}, boss.hint, PHASES[c.id] && ` ${PHASES[c.id].at ? 'Còn nửa máu thì đổi cách đánh.' : 'Ngã xuống chưa chắc đã xong.'}`))),
       c.unlocks.length && !won
         ? h('div', { class: 'brief-reward' }, ...c.unlocks.map((id) => portrait(lookIn(faction, id), 44, '#1f5f7d')),
           h('p', {}, `Thắng trận, ${c.unlocks.map((id) => UNIT_BY_ID[id].name).join(' và ')} gia nhập.`))

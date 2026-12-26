@@ -54,6 +54,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Hết máu thì rút lui. '), 'Tướng trở lại sau 14 giây, không mất hẳn.'),
       h('li', {}, h('strong', {}, 'Đổi sao lấy nâng cấp. '), 'Mỗi trận cho tối đa ba sao. Dùng sao ở mục "Nâng cấp" để phe mình mạnh lên lâu dài, muốn chọn lại lúc nào cũng được.'),
       h('li', {}, h('strong', {}, 'Gọi đợt sớm '), 'để nhận thêm quân lương.'),
+      h('li', {}, h('strong', {}, 'Trùm đổi thế. '), 'Trận cuối mỗi hồi, và vài trận nổi tiếng khác, chủ tướng địch có vạch vàng trên thanh máu. Máu xuống tới vạch ấy thì trùm đứng lại nói một câu rồi đổi cách đánh.'),
       h('li', {}, h('strong', {}, 'Bản Khó. '), `Mở ở mỗi trận sau khi thắng. Địch mạnh hơn, chỉ mang được ${HARD_SQUAD} tướng, thắng thì nhận huy hiệu Khó.`),
       h('li', {}, h('strong', {}, 'Thủ vô tận. '), 'Mở ở mỗi bản đồ sau khi thắng. Địch mạnh dần mãi, tướng nâng được tới cấp 10. Kỷ lục là số đợt đã dọn sạch.'),
       h('li', {}, h('strong', {}, 'Viễn chinh. '), 'Chọn một trong mười kịch bản rồi đánh mười trận liền nhau, bắt đầu với ba tướng. Thắng mỗi trận được chọn tướng, bảo vật hoặc sửa thành, rồi gặp chuyện dọc đường hoặc ngã rẽ. Thành không tự lành, vỡ là đi lại từ đầu. Đi trọn thì mở mức khó hơn. Đóng trang rồi mở lại vẫn đi tiếp được trên máy này.'),

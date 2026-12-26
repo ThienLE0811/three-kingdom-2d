@@ -3,15 +3,16 @@ import { lookIn, type Faction } from '../data/factions';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { hardExtra, harden, type Mode } from '../data/hard';
 import { dayLabel } from '../data/day';
+import type { Phase } from '../data/phases';
 import { UNIT_BY_ID } from '../data/units';
 import { dailySquad, type Daily } from '../sim/daily';
 import { debutIn } from '../sim/endless';
 import { firstBattleTip } from '../sim/tips';
 import { boostText, chapterOf, flee, soldiersOf, trekBattle, win, type Trek } from '../sim/trek';
 import { TREK_LENGTH } from '../data/trek';
-import { Battle, STEP, levelAtk, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
+import { Battle, ROWS, STEP, levelAtk, upgradeCost, type BattleEvent, type Enemy, type Unit } from '../sim/battle';
 import { BattleView } from '../render/battleView';
-import { enemyLook, portrait } from '../render/figures';
+import { enemyLook, portrait, preparePortrait } from '../render/figures';
 import { playEvent, playUi, unlockAudio } from '../audio';
 import { playMusic } from '../music';
 import { musicOn, toggleMusic, toggleSound } from './sound';
@@ -32,6 +33,8 @@ import { myRank, openBoard } from './boardDialog';
 export interface BattleExits { map: () => void; play: (index: number, mode: Mode) => void; /** Chọn lại đội hình rồi mới đánh. */ march: (index: number, mode: Mode) => void; /** Thắng một trận viễn chinh: chọn thưởng rồi đi tiếp. */ onward?: (news: HTMLElement | null) => void }
 
 const AURA_ROWS = [['atk', 'Tăng sát thương'], ['speed', 'Tăng tốc đánh'], ['guard', 'Che chở'], ['slow', 'Làm chậm'], ['haste', 'Hồi chiêu nhanh']] as const;
+
+const TURN_FACE = [84, '#6e2b25'] as const;
 
 interface Card { def: UnitDef; el: HTMLButtonElement; sub: HTMLElement; count: HTMLElement }
 
@@ -135,11 +138,20 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   }
 
   let bannerTimer = 0;
-  function announce(title: string, text: string): void {
-    banner.replaceChildren(h('strong', {}, title), h('span', {}, text));
-    banner.classList.add('show');
+  function show(sec: number, cls: string, ...parts: HTMLElement[]): void {
+    banner.className = `banner show ${cls}`;
+    banner.replaceChildren(...parts);
     clearTimeout(bannerTimer);
-    bannerTimer = window.setTimeout(() => banner.classList.remove('show'), 2600);
+    bannerTimer = window.setTimeout(() => banner.classList.remove('show'), sec * 1000);
+  }
+  const announce = (title: string, text: string) => show(2.6, '', h('strong', {}, title), h('span', {}, text));
+  /** Trùm đổi thế: trận khựng lại một nhịp để kịp đọc câu trùm nói. */
+  let hold = 0;
+  function turned(e: Enemy, { name, line, effect, next }: Phase): void {
+    hold = 0.8;
+    // Trùm ở nửa trên bàn cờ thì bảng nằm nửa dưới, để không che mất.
+    show(5, e.y < ROWS / 2 ? 'turn low' : 'turn', portrait(next.look!, ...TURN_FACE),
+      h('div', {}, h('strong', {}, name), h('q', {}, line), h('span', {}, effect)));
   }
 
   // ---------- Đặt tướng ----------
@@ -444,7 +456,10 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   function onEvent(ev: BattleEvent): void {
     view.handle(ev);
     playEvent(ev);
-    if (ev.k === 'boss') announce(ev.def.name, ev.def.hint);
+    if (ev.k === 'boss') {
+      announce(ev.def.name, ev.def.hint);
+      if (battle.phase?.boss === ev.def.id) preparePortrait(battle.phase.next.look!, ...TURN_FACE);
+    } else if (ev.k === 'phase') turned(ev.enemy, ev.phase);
     else if (ev.k === 'bond') announce(ev.bond.name, ev.bond.desc);
     else if (ev.k === 'end') finish(ev.won);
   }
@@ -609,7 +624,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     if (!alive) return;
     const dt = Math.min(0.1, (now - prev) / 1000);
     prev = now;
-    const running = !paused && !talking;
+    if (!paused) hold = Math.max(0, hold - dt);
+    const running = !paused && !talking && !hold;
     if (running) {
       acc += dt * speed;
       while (acc >= STEP) {

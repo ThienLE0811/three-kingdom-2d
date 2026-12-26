@@ -97,6 +97,7 @@ export function playEvent(ev: BattleEvent): void {
     case 'skill': if (ready('skill', 0.1)) [392, 523, 659, 784].forEach((f, i) => pluck(f, i * 0.045)); break;
     case 'bond': if (ready('bond', 0.4)) [523, 659, 784, 1046].forEach((f, i) => pluck(f, i * 0.09)); break;
     case 'wave': if (ready('wave', 0.4)) [0, 0.22, 0.44, 0.55, 0.66].forEach((t) => drum(t, 0.7)); break;
+    case 'phase': if (ready('phase', 0.5)) { gong(); [0.35, 0.5, 0.65].forEach((t) => drum(t, 0.9)); } break;
     case 'boss': if (ready('boss', 0.5)) gong(); break;
     case 'end':
       if (!ready('end', 1)) break;
