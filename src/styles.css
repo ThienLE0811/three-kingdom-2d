@@ -105,6 +105,8 @@ ul { list-style: none; padding: 0; }
 }
 /* Hẹp vừa đủ để xếp hai hàng, không che lá cờ nào trên bản đồ */
 .title-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 400px; }
+/* Nằm trên bảng trận, vì hàng nút bên trái đã chật */
+.daily-go { position: fixed; right: clamp(12px, 2.4vw, 36px); top: clamp(14px, 3vh, 34px); width: min(350px, 32vw); min-height: 46px; }
 
 .node {
   position: absolute;
@@ -170,10 +172,10 @@ ul { list-style: none; padding: 0; }
 .brief {
   position: absolute;
   right: clamp(12px, 2.4vw, 36px);
-  top: 50%;
+  top: calc(50% + 28px);
   transform: translateY(-50%);
   width: min(350px, 32vw);
-  max-height: calc(100% - 24px);
+  max-height: calc(100% - 96px);
   overflow: auto;
   display: grid;
   gap: 12px;
@@ -438,6 +440,11 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .squad-info { flex: 1; min-height: 4em; line-height: 1.33; }
 .squad-bonds { display: grid; gap: 5px; margin-top: 14px; font-size: 15.5px; line-height: 1.3; color: #b9d5cf; }
 .squad-bonds .on { color: #9fe3bf; }
+.daily-rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 12px; }
+.daily-rules li { display: grid; gap: 2px; align-content: start; padding: 9px 13px; line-height: 1.28; background: var(--ink); border-left: 4px solid var(--gold); border-radius: 3px; }
+.daily-rules strong { font-size: 18px; color: #ffd84d; }
+.daily-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 12px; }
+.daily-status { flex: 1 1 260px; }
 /* Liên kết biểu tượng của phe */
 .special strong { color: var(--gold); }
 .special em { font-style: normal; font-weight: 800; font-size: 0.82em; color: #7c1f12; background: var(--gold); border-radius: 3px; padding: 1px 6px; margin-right: 2px; white-space: nowrap; }
@@ -461,6 +468,10 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .hud-stats, .hud-tools { flex: 0 1 auto; }
   .act { padding: 8px 9px; font-size: 15px; align-content: start; }
   .act-name { white-space: normal; }
+}
+/* Cửa sổ thấp: rút gọn chữ để hàng nút còn hai hàng, không che lá cờ */
+@media (max-height: 690px) {
+  .title-actions .btn:not(.daily-go) .roomy { display: none; }
 }
 @media (max-width: 820px) {
   .desktop-only { display: none; }
@@ -495,6 +506,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .title-block h1 br { display: none; }
   .title-block h1 { font-size: 34px; -webkit-text-stroke: 0; }
   .title-actions { margin: 0; max-width: none; }
+  .daily-go { position: static; width: auto; min-height: 0; }
   .acts { position: static; order: -1; gap: 6px; padding: 0 14px 12px; }
   .act { justify-items: center; grid-template-columns: 1fr; text-align: center; min-height: 48px; padding: 6px 4px; }
   .act-name { display: none; }
@@ -563,6 +575,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   /* Một hàng thôi, để không che các trận trên bản đồ */
   .title-actions { position: fixed; left: 14px; right: 300px; bottom: 10px; margin: 0; max-width: none; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .title-actions .btn { flex: none; }
+  .daily-go { position: static; width: auto; min-height: 0; }
   .roomy { display: none; }
   .title-actions .btn { padding: 8px 10px; font-size: 14px; }
   .node { font-size: 14px; padding: 2px; }

@@ -1,4 +1,5 @@
 import type { Faction, FactionId } from './data/factions';
+import { dailyBeats, joinDaily, type DailyRecord } from './data/day';
 import { squadSize } from './data/hard';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
@@ -12,6 +13,8 @@ export interface Progress {
   best: Record<string, number>;
   /** Những trận đã thắng bản Khó, giá trị luôn là 1. */
   hard?: Record<string, number>;
+  /** Thành tích của ngày chơi thử thách gần nhất. */
+  daily?: DailyRecord;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
   faction?: FactionId;
   /** Đội hình người chơi đã chọn cho từng phe. */
@@ -34,6 +37,8 @@ interface SaveData extends Progress {
   music: boolean;
   /** Người chơi muốn tự bấm tung chiêu. Mặc định tướng tự tung khi nạp đầy. */
   manual: boolean;
+  /** Đội hình đã chọn cho thử thách, chỉ dùng trong ngày đó. */
+  dailySquad?: { day: string; ids: string[] };
   /** Những tướng người chơi đã thấy ở bước chọn đội hình. */
   known?: string[];
   /** Tài khoản mà bản lưu này thuộc về; bỏ trống khi chưa từng kết nối. */
@@ -83,6 +88,19 @@ export function recordEndless(id: string, cleared: number): void {
   if (raise(save.best, id, cleared)) changed(false);
 }
 
+/** Ghi điểm thử thách. Trận bắt đầu từ hôm trước mà nay đã chơi trận mới thì thôi. */
+export function recordDaily(day: string, score: number): void {
+  const mine = { day, score, streak: 1 };
+  if (score < 1 || (save.daily && save.daily.day > day) || !dailyBeats(mine, save.daily)) return;
+  save.daily = joinDaily(save.daily, mine);
+  changed(false);
+}
+
+export function setDailySquad(day: string, ids: string[]): void {
+  save.dailySquad = { day, ids };
+  persist();
+}
+
 export const wonHard = (id: string): boolean => !!save.hard?.[id];
 
 export function recordHard(id: string): void {
@@ -109,7 +127,8 @@ export function mergeProgress(from: Progress): number {
   for (const [id, n] of Object.entries(from.hard ?? {})) if (raise(save.hard ??= {}, id, n)) raised++;
   const adopt = !save.faction && from.faction;
   if (adopt) save.faction = from.faction;
-  let joined = false;
+  let joined = dailyBeats(from.daily, save.daily);
+  if (joined) save.daily = joinDaily(save.daily, from.daily);
   for (const kind of CHOICES) for (const [f, value] of Object.entries(from[kind] ?? {}) as [FactionId, never][]) {
     const at = from.chosen?.[`${kind}.${f}`] ?? 0;
     if (save[kind]?.[f] && at <= (save.chosen?.[`${kind}.${f}`] ?? 0)) continue;
@@ -133,7 +152,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, known: own.known, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, daily: own.daily, dailySquad: own.dailySquad, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, known: own.known, account: id });
   changed(true);
 }
 

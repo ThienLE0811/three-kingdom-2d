@@ -1,18 +1,20 @@
+import { dayLabel, today } from '../data/day';
 import { FACTIONS } from '../data/factions';
 import { board, joinBoard, joined, leaveBoard, namesOf, onBoard } from '../cloud/board';
-import { ALL_MAPS, rankPlayers, visibleRows } from '../cloud/rank';
+import { ALL_MAPS, DAILY, rankPlayers, visibleRows } from '../cloud/rank';
 import { fill, h, openDialog, setText } from './dom';
 
-/** Hạng của người chơi ở một bản đồ, bỏ trống khi chưa có. */
+/** Hạng của người chơi ở một bản đồ hoặc ở thử thách hôm nay, bỏ trống khi chưa có. */
 export function myRank(map: string): string {
-  const rows = rankPlayers(board.players, map);
+  const rows = rankPlayers(board.players, map, today());
   const mine = rows.find((r) => r.id === board.me);
   return mine ? `hạng ${mine.rank}/${rows.length}` : '';
 }
 
 export function openBoard(map: string): void {
   const select = h('select', { id: 'board-map', onchange: () => { void draw(); } },
-    h('option', { value: ALL_MAPS }, 'Cộng mọi bản đồ'),
+    h('option', { value: DAILY }, `Thử thách hôm nay (${dayLabel(today())})`),
+    h('option', { value: ALL_MAPS }, 'Vô tận: cộng mọi bản đồ'),
     ...FACTIONS.map((f) => h('optgroup', { label: `Phe ${f.name}` }, ...f.chapters.map((c) => h('option', { value: c.id }, c.place)))));
   select.value = map;
   const note = h('p', { class: 'board-note', role: 'status' });
@@ -23,7 +25,7 @@ export function openBoard(map: string): void {
   async function draw(): Promise<void> {
     const mine = ++turn;
     drawMember();
-    const rows = visibleRows(rankPlayers(board.players, select.value), board.me);
+    const rows = visibleRows(rankPlayers(board.players, select.value, today()), board.me);
     setText(note, noteText(rows.length));
     const names = rows.length ? await namesOf(rows.map((r) => r.id)) : {};
     if (mine !== turn) return; // Đã có lần vẽ mới hơn trong lúc chờ tên.
@@ -37,7 +39,7 @@ export function openBoard(map: string): void {
     if (board.phase === 'off') return 'Không kết nối được bảng xếp hạng. Hãy đăng nhập claude.ai rồi mở lại trang. Kỷ lục của bạn vẫn lưu trên máy này.';
     if (board.slow) return count ? 'Mạng đang chậm, thứ hạng có thể chưa mới nhất.' : 'Chưa tải được bảng xếp hạng, vẫn đang thử lại.';
     if (board.phase === 'loading') return 'Đang tải bảng xếp hạng…';
-    return count ? '' : 'Chưa ai lên bảng ở đây.';
+    return count ? '' : select.value === DAILY ? 'Hôm nay chưa ai lên bảng.' : 'Chưa ai lên bảng ở đây.';
   }
 
   // Chỉ dựng lại khi trạng thái đổi, để nút đang được chọn bằng bàn phím không mất tiêu điểm.
@@ -51,7 +53,7 @@ export function openBoard(map: string): void {
     if (kind === 'none') fill(member);
     else if (kind === 'view') fill(member, h('p', {}, 'Tài khoản này chỉ xem được bảng. Muốn ghi danh, hãy nhờ chủ trang cấp quyền Contributor.'));
     else if (kind === 'out') fill(member,
-      h('p', {}, 'Ghi danh thì mọi kỷ lục vô tận của bạn, cả cũ lẫn mới, sẽ tự lên bảng. Ai mở được trang này đều thấy tên tài khoản claude.ai của bạn.'),
+      h('p', {}, 'Ghi danh thì mọi kỷ lục vô tận và điểm thử thách ngày của bạn, cả cũ lẫn mới, sẽ tự lên bảng. Ai mở được trang này đều thấy tên tài khoản claude.ai của bạn.'),
       error, h('button', { class: 'btn primary', disabled: board.busy, onclick: joinBoard }, board.busy ? 'Đang ghi danh…' : 'Ghi danh'));
     else fill(member,
       h('p', {}, 'Bạn đã ghi danh. Kỷ lục mới sẽ tự lên bảng.'),
@@ -59,9 +61,9 @@ export function openBoard(map: string): void {
   }
 
   const stop = onBoard(() => { void draw(); });
-  const d = openDialog('sheet board', 'Bảng xếp hạng vô tận', [
-    h('header', {}, h('h2', {}, 'Bảng xếp hạng vô tận'), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
-    h('label', { class: 'board-pick', for: 'board-map' }, 'Bản đồ ', select),
+  const d = openDialog('sheet board', 'Bảng xếp hạng', [
+    h('header', {}, h('h2', {}, 'Bảng xếp hạng'), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
+    h('label', { class: 'board-pick', for: 'board-map' }, 'Xếp theo ', select),
     note, list, member,
   ], { onClose: stop });
   void draw();

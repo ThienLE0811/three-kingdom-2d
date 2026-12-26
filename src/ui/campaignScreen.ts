@@ -1,5 +1,6 @@
 import { ACT_SIZE, lookIn, type Faction } from '../data/factions';
 import { HARD_SQUAD, hardExtra, type Mode } from '../data/hard';
+import { today } from '../data/day';
 import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { portrait } from '../render/figures';
@@ -10,12 +11,13 @@ import { openGuide, openRoster } from './roster';
 import { onBoard } from '../cloud/board';
 import { hasCloud } from '../cloud/host';
 import { myRank, openBoard } from './boardDialog';
+import { dailyScore } from './dailyDialog';
 import { openProgress } from './progressDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { prepareBattle } from './prepare';
 import { musicOn, toggleMusic } from './sound';
 
-export interface CampaignExits { start: (index: number, mode?: Mode) => void; change: () => void }
+export interface CampaignExits { start: (index: number, mode?: Mode) => void; change: () => void; daily: () => void }
 
 export function campaignScreen(root: HTMLElement, faction: Faction, exits: CampaignExits, focusIndex?: number): () => void {
   const { chapters } = faction;
@@ -61,6 +63,7 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
     h('header', { class: 'title-block' },
       h('h1', {}, 'Tam Quốc ', h('br'), 'Thủ Thành'),
       h('div', { class: 'title-actions' },
+        h('button', { class: `btn daily-go${reached > 0 && !dailyScore(today()) ? ' primary' : ''}`, title: 'Thử thách ngày', onclick: () => exits.daily() }, 'Thử thách', h('span', { class: 'roomy' }, ' ngày')),
         h('button', { class: 'btn', title: 'Đổi phe', onclick: exits.change }, `Phe ${faction.name}`, h('span', { class: 'roomy' }, ', đổi phe')),
         h('button', { class: 'btn', onclick: () => openRoster(faction) }, 'Danh tướng'),
         upgradeBtn,

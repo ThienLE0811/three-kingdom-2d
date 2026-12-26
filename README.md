@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Thêm phe Quần Hùng: chiến dịch ngắn 10 trận của Đổng Trác và Lã Bố. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Thêm phe Quần Hùng: chiến dịch ngắn 10 trận của Đổng Trác và Lã Bố. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -14,7 +14,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Muốn sửa | Tệp |
 | --- | --- |
 | Phe: tướng khởi đầu, màu cờ, tên các hồi, thứ tự trùm vô tận | `src/data/factions.ts` |
-| Số tướng mang vào trận, liên kết gợi ý, bước chọn đội hình | `src/data/squad.ts`, `src/ui/squadDialog.ts` |
+| Số tướng mang vào trận, liên kết gợi ý, bước chọn đội hình | `src/data/squad.ts`, `src/ui/squadDialog.ts`, `src/ui/squadPicker.ts` |
 | Nâng cấp bằng sao: giá, mức tăng | `src/data/upgrades.ts`, `src/ui/upgradeDialog.ts` |
 | Tướng Thục, lính, liên kết của mọi phe | `src/data/units.ts` |
 | Tướng và lính tinh nhuệ của Ngụy, Ngô, Quần Hùng | `src/data/units-nguy.ts`, `units-ngo.ts`, `units-quan.ts` |
@@ -24,6 +24,8 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
 | Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
+| Thử thách ngày: các luật lạ, số tướng trà quán mời, chung cờ | `src/sim/daily.ts`, `src/ui/dailyDialog.ts` |
+| Cách tính ngày, điểm trong ngày, chuỗi ngày | `src/data/day.ts` |
 | Luật giao tranh | `src/sim/battle.ts` |
 | Mô hình 3D: mũ, râu, giáp, vũ khí, ngựa, tư thế | `src/render/model.ts` |
 | Mặt đất 3D: cỏ, sông, đường, cầu | `src/render/ground.ts` |
@@ -65,8 +67,10 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, hard, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
-| `endless/<id>` | `{ best }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
+| `data/users/<id>/progress` | `{ stars, best, hard, daily, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
+| `endless/<id>` | `{ best, daily }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
+
+Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cùng ngày thì cùng bản đồ, luật, tướng và đợt quân. Ngày đổi lúc 0 giờ Việt Nam. Vì vậy, sửa luật, danh sách tướng hay bản đồ rồi phát hành giữa ngày sẽ đổi luôn trận của hôm đó, còn điểm đã ghi vẫn giữ. `daily` chỉ giữ ngày chơi gần nhất: `{ day, score, streak }`, và không nằm trong mã tiến độ.
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó cũng chơi không nâng cấp.
 

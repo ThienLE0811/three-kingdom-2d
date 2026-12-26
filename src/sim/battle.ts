@@ -153,6 +153,18 @@ export interface DamageOpts { magic?: boolean; pierce?: boolean; crit?: boolean;
 
 interface Spawn { t: number; type: string; lane: number; wave: number }
 
+/** Điều khác thường của thử thách ngày. */
+export interface Twist {
+  /** Nguồn ngẫu nhiên chỉ dùng để sinh đợt quân, để ai cũng gặp cùng những đợt đó. */
+  waves?: () => number;
+  /** Máu địch nhân lên bấy nhiêu lần. */
+  foeHp?: number;
+  /** Loại lính địch này đổi thành loại khác. */
+  swap?: Record<string, string>;
+  /** Liên kết chỉ có trong trận này. */
+  bonds?: Bond[];
+}
+
 export const levelAtk = (l: number) => 1 + 0.35 * (l - 1);
 export const levelHp = (l: number) => 1 + 0.3 * (l - 1);
 export const dist = (ax: number, ay: number, bx: number, by: number) => Math.hypot(ax - bx, ay - by);
@@ -202,7 +214,7 @@ export class Battle {
   private spawns: Spawn[] = [];
   private uid = 1;
 
-  constructor(readonly chapter: Chapter, readonly rng: () => number = Math.random, readonly endless = false, readonly perks: Perks = NO_PERKS) {
+  constructor(readonly chapter: Chapter, readonly rng: () => number = Math.random, readonly endless = false, readonly perks: Perks = NO_PERKS, private readonly twist: Twist = {}) {
     this.gold = (endless ? ENDLESS_GOLD : chapter.gold) + perks.gold;
     this.cityHp = this.maxCity = MAX_CITY + perks.city;
     this.lanes = chapter.lanes.map((l) => new Lane(l));
@@ -324,7 +336,7 @@ export class Battle {
 
   private refreshBonds(): void {
     const before = this.bonds;
-    this.bonds = BONDS.filter((b) => b.members.filter((m) => this.count(m) > 0).length >= b.need);
+    this.bonds = [...BONDS, ...(this.twist.bonds ?? [])].filter((b) => b.members.filter((m) => this.count(m) > 0).length >= b.need);
     for (const b of this.bonds) if (!before.includes(b)) this.events.push({ k: 'bond', bond: b });
   }
 
@@ -412,7 +424,12 @@ export class Battle {
   }
 
   private planNext(): void {
-    this.upcoming = this.endless ? endlessWave(this.wave + 1, this.lanes.length, this.rng, factionOf(this.chapter).endlessBosses) : this.chapter.waves[this.wave] ?? [];
+    if (!this.endless) {
+      this.upcoming = this.chapter.waves[this.wave] ?? [];
+      return;
+    }
+    const { waves = this.rng, swap = {} } = this.twist;
+    this.upcoming = endlessWave(this.wave + 1, this.lanes.length, waves, factionOf(this.chapter).endlessBosses).map((g) => ({ ...g, type: swap[g.type] ?? g.type }));
   }
 
   private hpScale(wave: number): number {
@@ -459,7 +476,7 @@ export class Battle {
   spawnEnemy(type: string, lane: Lane, d = 0, wave = Math.max(1, this.wave)): Enemy {
     const def = ENEMY_BY_ID[type];
     const growth = def.boss || this.endless ? 1 : 1 + 0.07 * Math.max(0, this.wave - 1);
-    const hp = def.hp * (this.endless && def.boss ? endlessBossHp(wave) : this.hpScale(wave)) * growth;
+    const hp = def.hp * (this.endless && def.boss ? endlessBossHp(wave) : this.hpScale(wave)) * growth * (this.twist.foeHp ?? 1);
     const p = lane.at(d);
     const e: Enemy = {
       uid: this.uid++, wave, def, lane, d, x: p.x, y: p.y, off: def.boss ? 0 : (this.rng() - 0.5) * 0.44,
@@ -525,10 +542,13 @@ export class Battle {
     this.retreat(u);
   }
 
+  /** Người rút lui bao lâu thì trở lại. */
+  get retreatTime(): number { return RETREAT_TIME - this.perks.retreat; }
+
   private retreat(u: Unit): void {
     u.hp = 0;
     u.standUntil = 0;
-    u.down = RETREAT_TIME - this.perks.retreat;
+    u.down = this.retreatTime;
     this.events.push({ k: 'down', unit: u });
   }
 

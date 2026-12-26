@@ -7,9 +7,13 @@ import '@fontsource/alegreya-sans/latin-800.css';
 import './styles.css';
 import { FACTION_BY_ID, type FactionId } from './data/factions';
 import type { Mode } from './data/hard';
+import { today } from './data/day';
+import { dailyOf, type Daily } from './sim/daily';
 import { campaignScreen } from './ui/campaignScreen';
 import { battleScreen } from './ui/battleScreen';
 import { muster } from './ui/squadDialog';
+import { musterDaily } from './ui/dailyDialog';
+import { prepareBattle } from './ui/prepare';
 import { factionScreen } from './ui/factionScreen';
 import { onProgress, persist, save } from './save';
 import { unlockAudio } from './audio';
@@ -42,7 +46,7 @@ function showMap(focus?: number): void {
   leave();
   screen = 'map';
   playMusic('calm');
-  leave = campaignScreen(app, current(), { start: march, change: choose }, focus);
+  leave = campaignScreen(app, current(), { start: march, change: choose, daily: openDaily }, focus);
 }
 
 /** Chọn đội hình rồi vào trận. */
@@ -56,6 +60,23 @@ function play(index: number, mode: Mode = 'story'): void {
   unlockAudio();
   const map = () => showMap(mode === 'story' ? undefined : index);
   leave = battleScreen(app, current(), index, mode, { map, play, march: (i, next) => march(i, next, map) });
+}
+
+/** Thử thách của hôm nay: xem luật, chọn tướng rồi vào trận. */
+function openDaily(cancel?: () => void): void {
+  const d = dailyOf(today());
+  prepareBattle(d.faction, d.chapter);
+  musterDaily(d, () => playDaily(d), cancel);
+}
+
+function playDaily(d: Daily): void {
+  leave();
+  screen = 'battle';
+  unlockAudio();
+  const map = () => showMap();
+  const again = () => openDaily(map);
+  // Qua nửa đêm thì "Thủ lại" mở trận của ngày mới.
+  leave = battleScreen(app, d.faction, d.index, 'endless', { map, play: () => (d.day === today() ? playDaily(d) : again()), march: again }, d);
 }
 
 applySound();

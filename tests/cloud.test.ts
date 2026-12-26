@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS } from '../src/data/factions';
 import { upgradesOf } from '../src/data/upgrades';
 import { CODE_ORDER, decodeProgress, encodeProgress } from '../src/cloud/code';
-import { ALL_MAPS, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
+import { ALL_MAPS, DAILY, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
 import { readScores } from '../src/cloud/scores';
 
 const ids = FACTIONS.flatMap((f) => f.chapters.map((c) => c.id));
@@ -61,6 +61,12 @@ describe('xếp hạng', () => {
   });
   it('cộng mọi bản đồ', () => {
     expect(rankPlayers(players, ALL_MAPS).map((r) => [r.id, r.score])).toEqual([['b', 20], ['a', 15], ['c', 10], ['e', 3]]);
+  });
+  it('thử thách ngày: chỉ tính điểm của đúng ngày đó', () => {
+    const on = (id: string, day: string, score: number): Player => ({ id, best: { holao: 50 }, daily: { day, score, streak: 1 } });
+    const list = [on('a', '2026-12-26', 9), on('b', '2026-12-25', 30), on('c', '2026-12-26', 14), { id: 'd', best: { holao: 60 } }];
+    expect(rankPlayers(list, DAILY, '2026-12-26').map((r) => [r.id, r.score])).toEqual([['c', 14], ['a', 9]]);
+    expect(rankPlayers(list, DAILY)).toEqual([]);
   });
   it('luôn thấy dòng của mình', () => {
     const rows = rankPlayers(players, 'holao');
@@ -238,8 +244,53 @@ describe('kho dữ liệu chung', () => {
     expect(docs.has('endless/u1')).toBe(false);
   });
 
+  it('điểm thử thách ngày: lên tài khoản và lên bảng, máy kia nối tiếp chuỗi ngày', async () => {
+    const a = await machine(fakeCloud(docs, 'u1'));
+    await a.connectCloud();
+    await a.joinBoard();
+    a.recordDaily('2026-12-26', 0);
+    expect(a.save.daily).toBeUndefined();
+    a.recordDaily('2026-12-26', 11);
+    a.recordDaily('2026-12-26', 7);
+    await settle();
+    const first = { day: '2026-12-26', score: 11, streak: 1 };
+    expect(docs.get('data/users/u1/progress')).toMatchObject({ daily: first });
+    expect(docs.get('endless/u1')).toEqual({ best: {}, daily: first });
+    // Lập kỷ lục vô tận thì điểm trong ngày vẫn còn.
+    a.recordEndless('holao', 8);
+    await settle();
+    expect(docs.get('endless/u1')).toEqual({ best: { holao: 8 }, daily: first });
+
+    // Máy B mất mạng lúc chơi ngày hôm sau, có mạng lại thì gộp.
+    const b = await machine(fakeCloud(docs, 'u1'));
+    b.recordDaily('2026-12-27', 5);
+    await b.connectCloud();
+    await settle();
+    const next = { day: '2026-12-27', score: 5, streak: 2 };
+    expect(b.save.daily).toEqual(next);
+    expect(docs.get('data/users/u1/progress')).toMatchObject({ daily: next });
+    expect(docs.get('endless/u1')).toEqual({ best: { holao: 8 }, daily: next });
+    // Trận bắt đầu từ hôm trước kết thúc muộn thì không kéo ngày lùi lại.
+    b.recordDaily('2026-12-26', 40);
+    expect(b.save.daily).toEqual(next);
+  });
+
+  it('hai tài khoản chung một máy không lẫn điểm trong ngày', async () => {
+    const one = await machine(null);
+    one.useAccount('u1');
+    one.recordDaily('2026-12-26', 11);
+    one.setDailySquad('2026-12-26', ['quanvu']);
+    one.useAccount('u2');
+    expect([one.save.daily, one.save.dailySquad]).toEqual([undefined, undefined]);
+    one.useAccount('u1');
+    expect(one.save.daily?.score).toBe(11);
+    expect(one.save.dailySquad?.ids).toEqual(['quanvu']);
+  });
+
   it('không ghi gì khi chẳng có gì mới', async () => {
-    docs.set('data/users/u1/progress', { stars: { holao: 3 }, best: {} });
+    const daily = { day: '2026-12-26', score: 11, streak: 2 };
+    docs.set('data/users/u1/progress', { stars: { holao: 3 }, best: {}, daily });
+    docs.set('endless/u1', { best: {}, daily });
     const cloud = fakeCloud(docs, 'u1');
     const a = await machine(cloud);
     await a.connectCloud();
