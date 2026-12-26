@@ -96,13 +96,14 @@ ul { list-style: none; padding: 0; }
 .world { position: absolute; inset: 0; width: 100%; height: 100%; }
 .title-block { position: absolute; left: clamp(18px, 3vw, 44px); top: clamp(14px, 3vh, 34px); }
 .title-block h1 {
-  font-size: clamp(46px, 6.4vw, 92px);
+  font-size: clamp(46px, 4.8vw, 92px);
   line-height: 1.02;
   color: #fff3cd;
   -webkit-text-stroke: 10px var(--deep);
   paint-order: stroke fill;
 }
-.title-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+/* Hẹp vừa đủ để xếp hai hàng, không che lá cờ nào trên bản đồ */
+.title-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 400px; }
 
 .node {
   position: absolute;
@@ -187,7 +188,12 @@ ul { list-style: none; padding: 0; }
 .brief .stars { font-size: 24px; }
 .brief canvas, .hero-row canvas, .foe-row canvas, .joiners canvas { border-radius: 4px; flex: none; }
 
-.brief-endless { display: flex; gap: 12px; align-items: center; line-height: 1.25; }
+.brief-more { display: grid; grid-template-columns: auto 1fr; gap: 8px 12px; align-items: center; line-height: 1.25; }
+/* Huy hiệu Khó: con dấu son */
+.hard-mark { background: #b3261a; color: #fff3cd; border: 1.5px solid var(--gold); border-radius: 4px; padding: 3px 6px; font: 800 13px/1 var(--text); }
+.node .hard-mark { position: absolute; top: -3px; left: calc(50% + 13px); }
+.hard-won { margin: 4px 0 16px; }
+.hard-won .hard-mark { display: inline-block; font-size: 30px; padding: 9px 18px; border-width: 3px; transform: rotate(-4deg); }
 .brief-hint { font-size: 15px; color: #b9d5cf; }
 
 /* ---------- Trận đánh ---------- */
@@ -487,7 +493,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .title-block { position: static; order: -1; padding: 12px 14px; display: grid; gap: 10px; }
   .title-block h1 br { display: none; }
   .title-block h1 { font-size: 34px; -webkit-text-stroke: 0; }
-  .title-actions { margin: 0; }
+  .title-actions { margin: 0; max-width: none; }
   .acts { position: static; order: -1; gap: 6px; padding: 0 14px 12px; }
   .act { justify-items: center; grid-template-columns: 1fr; text-align: center; min-height: 48px; padding: 6px 4px; }
   .act-name { display: none; }
@@ -555,7 +561,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .flag-body { gap: 3px; padding: 0 12px; }
   .world-field { right: 290px; }
   /* Một hàng thôi, để không che các trận trên bản đồ */
-  .title-actions { position: fixed; left: 14px; right: 300px; bottom: 10px; margin: 0; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .title-actions { position: fixed; left: 14px; right: 300px; bottom: 10px; margin: 0; max-width: none; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .title-actions .btn { flex: none; }
   .roomy { display: none; }
   .title-actions .btn { padding: 8px 10px; font-size: 14px; }

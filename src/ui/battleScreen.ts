@@ -1,6 +1,7 @@
 import { ROLE_NAME, type UnitDef } from '../data/types';
 import { lookIn, type Faction } from '../data/factions';
 import { ENEMY_BY_ID } from '../data/enemies';
+import { hardExtra, harden, type Mode } from '../data/hard';
 import { UNIT_BY_ID } from '../data/units';
 import { debutIn } from '../sim/endless';
 import { Battle, STEP, levelAtk, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
@@ -9,7 +10,7 @@ import { enemyLook, portrait } from '../render/figures';
 import { playEvent, playUi, unlockAudio } from '../audio';
 import { playMusic } from '../music';
 import { musicOn, toggleMusic, toggleSound } from './sound';
-import { enlist, fieldedUnits, perksFor, persist, recordEndless, recordWin, save, squadOf, starsLeft } from '../save';
+import { enlist, fieldedUnits, perksFor, persist, recordEndless, recordHard, recordWin, save, squadOf, starsLeft, wonHard } from '../save';
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { mustChoose } from './squadDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
@@ -19,17 +20,19 @@ import { board, joined, onBoard } from '../cloud/board';
 import { hasCloud } from '../cloud/host';
 import { myRank, openBoard } from './boardDialog';
 
-export interface BattleExits { map: () => void; play: (index: number, endless?: boolean) => void; /** Chọn lại đội hình rồi mới đánh. */ march: (index: number, endless?: boolean) => void }
+export interface BattleExits { map: () => void; play: (index: number, mode: Mode) => void; /** Chọn lại đội hình rồi mới đánh. */ march: (index: number, mode: Mode) => void }
 
 const AURA_ROWS = [['atk', 'Tăng sát thương'], ['speed', 'Tăng tốc đánh'], ['guard', 'Che chở'], ['slow', 'Làm chậm'], ['haste', 'Hồi chiêu nhanh']] as const;
 
 interface Card { def: UnitDef; el: HTMLButtonElement; sub: HTMLElement; count: HTMLElement }
 
-export function battleScreen(root: HTMLElement, faction: Faction, index: number, endless: boolean, exits: BattleExits): () => void {
+export function battleScreen(root: HTMLElement, faction: Faction, index: number, mode: Mode, exits: BattleExits): () => void {
   const { chapters } = faction;
-  const chapter = chapters[index];
+  const endless = mode === 'endless', hard = mode === 'hard';
+  const chapter = hard ? harden(chapters[index]) : chapters[index];
   const battle = new Battle(chapter, Math.random, endless, perksFor(faction, endless));
   const oldStars = save.stars[chapter.id] ?? 0;
+  const hadHard = wonHard(chapter.id);
   const oldBest = save.best[chapter.id] ?? 0;
   battle.autoSkill = !save.manual;
   const canvas = h('canvas', { class: 'field' });
@@ -37,7 +40,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
 
   let speed = 1;
   let paused = false;
-  let talking = !endless;
+  let talking = mode === 'story';
   let over = false;
 
   // ---------- Thanh trên ----------
@@ -65,7 +68,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     h('div', { class: 'hud-tools' }, speedBtn, pauseBtn, autoBtn, musicBtn, soundBtn, quit));
 
   // ---------- Thẻ tướng ----------
-  const cards: Card[] = fieldedUnits(faction).map((id) => {
+  const cards: Card[] = fieldedUnits(faction, hard).map((id) => {
     const def = UNIT_BY_ID[id];
     const sub = h('span', { class: 'card-sub' });
     const count = h('span', { class: 'card-count' });
@@ -114,7 +117,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       const e = id && ENEMY_BY_ID[id];
       if (e) return `Đợt tới có ${e.name}: ${e.hint}`;
     }
-    if (index === 0 && !endless && !over) {
+    if (index === 0 && mode === 'story' && !over) {
       const [m1, m2] = starters.filter((d) => d.role === 'melee');
       const archer = starters.find((d) => d.role === 'ranged')!;
       if (!battle.units.some((u) => u.def.role === 'melee')) return `Bấm thẻ ${m1.name} hoặc ${m2.name} rồi đặt lên đường để chặn giặc.`;
@@ -447,15 +450,17 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     setPlacing(null);
     select(null);
     const fresh = won && !save.stars[chapter.id] ? chapter.unlocks : [];
-    if (won) {
+    if (won && hard) recordHard(chapter.id);
+    else if (won) {
       enlist(faction, fresh);
       recordWin(chapter.id, battle.stars);
     }
-    if (won && !endless && index + 1 < chapters.length) prepareBattle(faction, chapters[index + 1]);
+    if (won && mode === 'story' && index + 1 < chapters.length) prepareBattle(faction, chapters[index + 1]);
     setTimeout(() => {
       if (!alive) return;
       playMusic('calm');
       if (endless) endlessResult();
+      else if (hard) hardResult(won);
       else if (won) tellStory(chapter, 'outro', () => alive && result(true, fresh));
       else result(false, []);
     }, 1200);
@@ -485,9 +490,27 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
         buyable && h('button', { class: 'btn', onclick: () => openUpgrades(faction, drawSpare) }, 'Nâng cấp'),
-        !won && mustChoose(faction) && h('button', { class: 'btn', onclick: go(() => exits.march(index)) }, 'Đổi đội hình'),
-        h('button', { class: won && !last ? 'btn' : 'btn primary', autofocus: !won || last, onclick: go(() => exits.play(index)) }, 'Đánh lại'),
-        won && !last ? h('button', { class: 'btn primary', autofocus: true, onclick: go(() => exits.march(index + 1)) }, `Sang ${chapters[index + 1].name}`) : null),
+        !won && mustChoose(faction) && h('button', { class: 'btn', onclick: go(() => exits.march(index, mode)) }, 'Đổi đội hình'),
+        h('button', { class: won && !last ? 'btn' : 'btn primary', autofocus: !won || last, onclick: go(() => exits.play(index, mode)) }, 'Đánh lại'),
+        won && !last ? h('button', { class: 'btn primary', autofocus: true, onclick: go(() => exits.march(index + 1, mode)) }, `Sang ${chapters[index + 1].name}`) : null),
+    ].filter(Boolean) as HTMLElement[], { closable: false });
+  }
+  function hardResult(won: boolean): void {
+    const next = chapters[index + 1];
+    const onward = won && !!next && !!save.stars[next.id];
+    const go = (fn: () => void) => () => { d.close(); fn(); };
+    const d: HTMLDialogElement = openDialog('sheet result', won ? 'Thắng bản Khó' : 'Thất thủ', [
+      h('h2', {}, won ? 'Thắng bản Khó' : 'Thành thất thủ'),
+      won ? h('p', { class: 'hard-won' }, h('span', { class: 'hard-mark' }, 'Khó')) : null,
+      h('p', {}, won
+        ? `${chapter.place} còn ${battle.cityHp}/${battle.maxCity} độ bền. ${hadHard ? 'Bạn đã có huy hiệu Khó của trận này.' : 'Bạn nhận huy hiệu Khó của trận này.'}`
+        : `Bạn cầm cự được đến đợt ${battle.wave}/${battle.totalWaves}. Bản Khó cần đội hình hợp: thử đổi người cho đủ một liên kết đặc biệt.`),
+      h('div', { class: 'result-actions' },
+        h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
+        !won && canBuyUpgrade(faction) && h('button', { class: 'btn', onclick: () => openUpgrades(faction) }, 'Nâng cấp'),
+        mustChoose(faction, true) && !onward && h('button', { class: 'btn', onclick: go(() => exits.march(index, mode)) }, 'Đổi đội hình'),
+        h('button', { class: onward ? 'btn' : 'btn primary', autofocus: !onward, onclick: go(() => exits.play(index, mode)) }, 'Đánh lại'),
+        onward && h('button', { class: 'btn primary', autofocus: true, onclick: go(() => exits.march(index + 1, mode)) }, `Bản Khó: ${next.name}`)),
     ].filter(Boolean) as HTMLElement[], { closable: false });
   }
   function endlessResult(): void {
@@ -510,8 +533,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       h('div', { class: 'result-actions' },
         h('button', { class: 'btn', onclick: go(exits.map) }, 'Về bản đồ'),
         hasCloud() && h('button', { class: 'btn', onclick: () => openBoard(chapter.id) }, 'Xếp hạng'),
-        mustChoose(faction) && h('button', { class: 'btn', onclick: go(() => exits.march(index, true)) }, 'Đổi đội hình'),
-        h('button', { class: 'btn primary', autofocus: true, onclick: go(() => exits.play(index, true)) }, 'Thủ lại')),
+        mustChoose(faction) && h('button', { class: 'btn', onclick: go(() => exits.march(index, mode)) }, 'Đổi đội hình'),
+        h('button', { class: 'btn primary', autofocus: true, onclick: go(() => exits.play(index, mode)) }, 'Thủ lại')),
     ], { closable: false, onClose: stopRank });
   }
   function confirmQuit(): void {
@@ -590,6 +613,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   screen.addEventListener('pointerdown', unlockAudio);
   raf = requestAnimationFrame(frame);
   if (endless) announce('Thủ vô tận', `${chapter.place}. Cứ 5 đợt có chủ tướng địch, qua được thì thành được sửa 2 độ bền.`);
+  else if (hard) announce('Bản Khó', `${chapter.place}. Máu và sức đánh của địch hơn ${hardExtra(chapter)}.`);
   else tellStory(chapter, 'intro', () => { talking = false; });
   if (import.meta.env.DEV) Object.assign(window, { battle, view });
 

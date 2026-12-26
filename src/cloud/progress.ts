@@ -3,6 +3,7 @@
  * Hai máy luôn được gộp lấy mốc cao hơn, nên không máy nào làm mất tiến độ của máy kia.
  */
 import { FACTIONS, FACTION_BY_ID, rosterOf, type FactionId } from '../data/factions';
+import { HARD_SQUAD } from '../data/hard';
 import { SQUAD_SIZE, generalsIn } from '../data/squad';
 import { readLevels, type Levels } from '../data/upgrades';
 import { CHOICES, mergeProgress, save, useAccount, type Progress } from '../save';
@@ -29,12 +30,12 @@ export function onSync(fn: () => void): () => void {
 }
 
 /** Chỉ nhận tướng có thật của phe, vì tài liệu có thể do bản cũ hoặc bản mới hơn ghi. */
-function readSquads(data: unknown): Partial<Record<FactionId, string[]>> {
+function readSquads(data: unknown, size: number): Partial<Record<FactionId, string[]>> {
   const out: Partial<Record<FactionId, string[]>> = {};
   for (const f of FACTIONS) {
     const list = (data as Record<string, unknown> | undefined)?.[f.id];
     if (!Array.isArray(list)) continue;
-    const squad = generalsIn(rosterOf(f)).filter((id) => list.includes(id)).slice(0, SQUAD_SIZE);
+    const squad = generalsIn(rosterOf(f)).filter((id) => list.includes(id)).slice(0, size);
     if (squad.length) out[f.id] = squad;
   }
   return out;
@@ -61,13 +62,13 @@ function readChosen(data: unknown): Record<string, number> {
 
 /** Máy này có gì mà tài khoản chưa có không? */
 function ahead(theirs: Progress): boolean {
-  return beats(save.stars, theirs.stars) || beats(save.best, theirs.best) || beats(save.chosen ?? {}, theirs.chosen ?? {})
+  return beats(save.stars, theirs.stars) || beats(save.best, theirs.best) || beats(save.hard ?? {}, theirs.hard ?? {}) || beats(save.chosen ?? {}, theirs.chosen ?? {})
     || CHOICES.some((kind) => FACTIONS.some((f) => save[kind]?.[f.id] && !theirs[kind]?.[f.id]));
 }
 
 function read(data: Record<string, unknown> | undefined): Progress {
   const faction = data?.faction as FactionId;
-  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads), upgrades: readUpgrades(data?.upgrades), chosen: readChosen(data?.chosen) };
+  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), hard: readScores(data?.hard, 1), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads, SQUAD_SIZE), hardSquads: readSquads(data?.hardSquads, HARD_SQUAD), upgrades: readUpgrades(data?.upgrades), chosen: readChosen(data?.chosen) };
 }
 
 const path = () => `data/users/${session!.me}/progress`;
@@ -98,6 +99,7 @@ export async function pushProgress(): Promise<void> {
       await session!.db.doc(path()).set({
         stars: save.stars,
         best: save.best,
+        hard: save.hard ?? {},
         ...(save.faction && { faction: save.faction }),
         ...Object.fromEntries(CHOICES.map((kind) => [kind, save[kind] ?? {}])),
         chosen: save.chosen ?? {},

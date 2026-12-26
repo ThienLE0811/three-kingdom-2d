@@ -6,6 +6,7 @@ import '@fontsource/alegreya-sans/vietnamese-800.css';
 import '@fontsource/alegreya-sans/latin-800.css';
 import './styles.css';
 import { FACTION_BY_ID, type FactionId } from './data/factions';
+import type { Mode } from './data/hard';
 import { campaignScreen } from './ui/campaignScreen';
 import { battleScreen } from './ui/battleScreen';
 import { muster } from './ui/squadDialog';
@@ -41,20 +42,20 @@ function showMap(focus?: number): void {
   leave();
   screen = 'map';
   playMusic('calm');
-  leave = campaignScreen(app, current(), { start: (index, endless) => march(index, endless), change: choose }, focus);
+  leave = campaignScreen(app, current(), { start: march, change: choose }, focus);
 }
 
 /** Chọn đội hình rồi vào trận. */
-function march(index: number, endless = false, cancel?: () => void): void {
-  muster(current(), index, endless, () => play(index, endless), cancel);
+function march(index: number, mode: Mode = 'story', cancel?: () => void): void {
+  muster(current(), index, mode, () => play(index, mode), cancel);
 }
 
-function play(index: number, endless = false): void {
+function play(index: number, mode: Mode = 'story'): void {
   leave();
   screen = 'battle';
   unlockAudio();
-  const map = () => showMap(endless ? index : undefined);
-  leave = battleScreen(app, current(), index, endless, { map, play, march: (i, more) => march(i, more, map) });
+  const map = () => showMap(mode === 'story' ? undefined : index);
+  leave = battleScreen(app, current(), index, mode, { map, play, march: (i, next) => march(i, next, map) });
 }
 
 applySound();

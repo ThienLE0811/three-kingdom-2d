@@ -127,6 +127,8 @@ describe('kho dữ liệu chung', () => {
     a.setSquad(FACTIONS[1], ['quanvu', 'luubi']);
     FACTIONS[1].chapters.slice(0, 5).forEach((c) => a.recordWin(c.id, 2));
     a.buyUpgrade(FACTIONS[1], upgradesOf('thuc')[0]);
+    a.recordHard('khanvang');
+    a.setSquad(FACTIONS[1], ['quanvu'], true);
     await settle();
     expect(a.syncState()).toBe('on');
 
@@ -137,6 +139,8 @@ describe('kho dữ liệu chung', () => {
     expect(b.save.faction).toBe('thuc');
     expect(b.save.squads).toEqual({ thuc: ['quanvu', 'luubi'] });
     expect(b.starsLeft(FACTIONS[1])).toBe(8);
+    expect(b.wonHard('khanvang')).toBe(true);
+    expect(b.squadOf(FACTIONS[1], true)).toEqual(['quanvu']);
   });
 
   it('đổi đội hình, mua hay lấy lại nâng cấp đều lên tài khoản ngay, máy kia nhận lựa chọn mới nhất', async () => {

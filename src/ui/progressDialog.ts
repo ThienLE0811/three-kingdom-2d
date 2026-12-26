@@ -55,7 +55,7 @@ export function openProgress(): void {
     const raised = mergeProgress(got);
     drawCode();
     input.value = '';
-    setText(result, raised ? `Đã nạp xong, nâng ${raised} mốc sao và kỷ lục.` : 'Mã đúng, nhưng tiến độ trên máy này đã bằng hoặc hơn rồi.');
+    setText(result, raised ? `Đã nạp xong, nâng ${raised} mốc sao, huy hiệu và kỷ lục.` : 'Mã đúng, nhưng tiến độ trên máy này đã bằng hoặc hơn rồi.');
   }
 
   const stop = onSync(() => { drawSync(); drawCode(); });

@@ -1,9 +1,10 @@
 import { ACT_SIZE, lookIn, type Faction } from '../data/factions';
+import { HARD_SQUAD, hardExtra, type Mode } from '../data/hard';
 import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { portrait } from '../render/figures';
 import { paintCampaign } from '../render/campaignMap';
-import { reachedIndex, save, starsLeft } from '../save';
+import { reachedIndex, save, starsLeft, wonHard } from '../save';
 import { fill, h, setText, starRow } from './dom';
 import { openGuide, openRoster } from './roster';
 import { onBoard } from '../cloud/board';
@@ -14,7 +15,7 @@ import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { prepareBattle } from './prepare';
 import { musicOn, toggleMusic } from './sound';
 
-export interface CampaignExits { start: (index: number, endless?: boolean) => void; change: () => void }
+export interface CampaignExits { start: (index: number, mode?: Mode) => void; change: () => void }
 
 export function campaignScreen(root: HTMLElement, faction: Faction, exits: CampaignExits, focusIndex?: number): () => void {
   const { chapters } = faction;
@@ -31,7 +32,8 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
     h('span', { class: 'node-flag' }, String(i + 1)),
     h('span', { class: 'node-name' }, c.place),
     i > reached ? h('span', { class: 'sr-only' }, 'chưa mở') : null,
-    save.stars[c.id] ? starRow(save.stars[c.id]) : null));
+    save.stars[c.id] ? starRow(save.stars[c.id]) : null,
+    wonHard(c.id) ? h('span', { class: 'hard-mark', title: 'Đã thắng bản Khó' }, 'Khó') : null));
   const nodeBox = h('div', {});
   const tabs = faction.acts.map((name, a) => {
     const part = chapters.slice(a * ACT_SIZE, (a + 1) * ACT_SIZE);
@@ -117,10 +119,12 @@ export function campaignScreen(root: HTMLElement, faction: Faction, exits: Campa
         ? h('p', { class: 'brief-locked' }, `Thắng trận ${chosen}, ${chapters[chosen - 1].name}, để mở trận này.`)
         : h('button', { class: 'btn primary big', onclick: () => exits.start(chosen) }, won ? 'Đánh lại trận này' : 'Ra trận'),
       won
-        ? h('div', { class: 'brief-endless' },
-          h('button', { class: 'btn', onclick: () => exits.start(chosen, true) }, 'Thủ vô tận'),
+        ? h('div', { class: 'brief-more' },
+          h('button', { class: 'btn', onclick: () => exits.start(chosen, 'hard') }, 'Bản Khó'),
+          h('p', {}, wonHard(c.id) ? 'Đã có huy hiệu Khó.' : `Địch mạnh hơn ${hardExtra(c)}, chỉ mang ${HARD_SQUAD} tướng.`),
+          h('button', { class: 'btn', onclick: () => exits.start(chosen, 'endless') }, 'Thủ vô tận'),
           record)
-        : locked ? null : h('p', { class: 'brief-hint' }, 'Thắng trận sẽ mở chế độ vô tận ở đây.'));
+        : locked ? null : h('p', { class: 'brief-hint' }, 'Thắng trận sẽ mở bản Khó và chế độ vô tận ở đây.'));
     drawRecord();
     if (!locked) {
       clearTimeout(preparing);

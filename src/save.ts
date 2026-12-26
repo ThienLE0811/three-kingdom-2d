@@ -1,5 +1,6 @@
 import type { Faction, FactionId } from './data/factions';
-import { SQUAD_SIZE, fitSquad, generalsIn } from './data/squad';
+import { squadSize } from './data/hard';
+import { fitSquad, generalsIn } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
 import { NO_PERKS, perksOf, readLevels, spentOn, type Levels, type Perks, type Upgrade } from './data/upgrades';
 
@@ -9,10 +10,14 @@ export interface Progress {
   stars: Record<string, number>;
   /** Kỷ lục vô tận: số đợt dọn sạch trên từng bản đồ. */
   best: Record<string, number>;
+  /** Những trận đã thắng bản Khó, giá trị luôn là 1. */
+  hard?: Record<string, number>;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
   faction?: FactionId;
   /** Đội hình người chơi đã chọn cho từng phe. */
   squads?: Partial<Record<FactionId, string[]>>;
+  /** Đội hình riêng cho bản Khó, ít người hơn. Chưa chọn thì lấy từ đội thường. */
+  hardSquads?: Partial<Record<FactionId, string[]>>;
   /** Nâng cấp đã mua bằng sao của từng phe. Sao không bị trừ, chỉ tính là đã dùng. */
   upgrades?: Partial<Record<FactionId, Levels>>;
   /** Lúc chọn đội hình hay nâng cấp lần cuối, khóa là `squads.thuc`. Hai máy lệch nhau thì lấy lần chọn sau. */
@@ -20,7 +25,7 @@ export interface Progress {
 }
 
 /** Những thứ người chơi tự chọn cho từng phe, khác với sao và kỷ lục là thứ chỉ có tăng. */
-export const CHOICES = ['squads', 'upgrades'] as const;
+export const CHOICES = ['squads', 'hardSquads', 'upgrades'] as const;
 type Choice = (typeof CHOICES)[number];
 
 interface SaveData extends Progress {
@@ -78,6 +83,12 @@ export function recordEndless(id: string, cleared: number): void {
   if (raise(save.best, id, cleared)) changed(false);
 }
 
+export const wonHard = (id: string): boolean => !!save.hard?.[id];
+
+export function recordHard(id: string): void {
+  if (raise(save.hard ??= {}, id, 1)) changed(false);
+}
+
 function keep<K extends Choice>(kind: K, f: FactionId, value: NonNullable<Progress[K]>[FactionId], at: number): void {
   Object.assign(save, { [kind]: { ...save[kind], [f]: value } });
   if (at) save.chosen = { ...save.chosen, [`${kind}.${f}`]: at };
@@ -95,6 +106,7 @@ export function mergeProgress(from: Progress): number {
   let raised = 0;
   for (const [id, n] of Object.entries(from.stars)) if (raise(save.stars, id, n)) raised++;
   for (const [id, n] of Object.entries(from.best)) if (raise(save.best, id, n)) raised++;
+  for (const [id, n] of Object.entries(from.hard ?? {})) if (raise(save.hard ??= {}, id, n)) raised++;
   const adopt = !save.faction && from.faction;
   if (adopt) save.faction = from.faction;
   let joined = false;
@@ -121,7 +133,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, faction: own.faction, squads: own.squads, upgrades: own.upgrades, chosen: own.chosen, known: own.known, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, known: own.known, account: id });
   changed(true);
 }
 
@@ -138,23 +150,25 @@ export function ownedUnits(f: Faction): string[] {
 }
 
 // ---------- Đội hình ----------
-export const squadOf = (f: Faction): string[] => fitSquad(f, ownedUnits(f), save.squads?.[f.id]);
+export const squadOf = (f: Faction, hard = false): string[] =>
+  fitSquad(f, ownedUnits(f), (hard && save.hardSquads?.[f.id]) || save.squads?.[f.id], squadSize(hard));
 
 /** Những thẻ có trong trận: lính và các tướng trong đội hình. */
-export function fieldedUnits(f: Faction): string[] {
-  const squad = squadOf(f);
+export function fieldedUnits(f: Faction, hard = false): string[] {
+  const squad = squadOf(f, hard);
   return ownedUnits(f).filter((id) => UNIT_BY_ID[id].soldier || squad.includes(id));
 }
 
-export function setSquad(f: Faction, ids: string[]): void {
-  choose('squads', f.id, ids);
+export function setSquad(f: Faction, ids: string[], hard = false): void {
+  choose(hard ? 'hardSquads' : 'squads', f.id, ids);
 }
 
 /** Tướng mới tự vào đội khi đội người chơi đã chọn còn chỗ. */
 export function enlist(f: Faction, ids: string[]): void {
-  const squad = save.squads?.[f.id];
-  if (!squad) return;
-  setSquad(f, [...new Set([...squad, ...generalsIn(ids)])].slice(0, Math.max(SQUAD_SIZE, squad.length)));
+  for (const hard of [false, true]) {
+    const squad = save[hard ? 'hardSquads' : 'squads']?.[f.id];
+    if (squad) setSquad(f, [...new Set([...squad, ...generalsIn(ids)])].slice(0, Math.max(squadSize(hard), squad.length)), hard);
+  }
 }
 
 // ---------- Nâng cấp bằng sao ----------

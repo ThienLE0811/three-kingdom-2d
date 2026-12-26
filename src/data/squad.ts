@@ -9,12 +9,12 @@ export const SQUAD_SIZE = 8;
 export const generalsIn = (owned: string[]): string[] => owned.filter((id) => !UNIT_BY_ID[id].soldier);
 
 /** Đội hình thật sự ra trận. Chưa chọn lần nào thì lấy theo thứ tự gợi ý của phe. */
-export function fitSquad(f: Faction, owned: string[], saved?: string[]): string[] {
+export function fitSquad(f: Faction, owned: string[], saved?: string[], size = SQUAD_SIZE): string[] {
   const all = generalsIn(owned);
-  if (all.length <= SQUAD_SIZE) return all;
-  const kept = all.filter((id) => saved?.includes(id)).slice(0, SQUAD_SIZE);
+  if (all.length <= size) return all;
+  const kept = all.filter((id) => saved?.includes(id)).slice(0, size);
   if (kept.length) return kept;
-  const first = f.line.filter((id) => all.includes(id)).slice(0, SQUAD_SIZE);
+  const first = f.line.filter((id) => all.includes(id)).slice(0, size);
   return all.filter((id) => first.includes(id));
 }
 

@@ -1,6 +1,7 @@
 /**
  * Mã tiến độ: gói số sao và kỷ lục vào một mã ngắn, chép tay được, không cần mạng hay tài khoản.
- * Mỗi bản đồ: 2 bit số sao, 1 bit "có kỷ lục", rồi 10 bit kỷ lục nếu có. Mã mở đầu bằng 2 ký tự kiểm tra.
+ * Mỗi bản đồ: 2 bit số sao, 1 bit "có kỷ lục", rồi 10 bit kỷ lục nếu có. Trận đã thắng bản Khó thì có thêm "không sao mà
+ * có kỷ lục" (001) đứng trước: thắng rồi mới có kỷ lục, nên các mã cũ không bao giờ chứa cụm này. Mã mở đầu bằng 2 ký tự kiểm tra.
  */
 import type { Progress } from '../save';
 import { MAX_BEST, type Scores } from './scores';
@@ -32,12 +33,13 @@ function checksum(body: string): string {
   return ALPHABET[n >> 5] + ALPHABET[n & 31];
 }
 
-export function encodeProgress({ stars, best }: Progress): string {
+export function encodeProgress({ stars, best, hard }: Progress): string {
   let bits = '';
   const put = (n: number, width: number) => { bits += n.toString(2).padStart(width, '0'); };
   for (const id of CODE_ORDER) {
+    if (stars[id] && hard?.[id]) put(1, 3);
     put(stars[id] ?? 0, 2);
-    const n = Math.min(best[id] ?? 0, MAX_BEST);
+    const n = stars[id] ? Math.min(best[id] ?? 0, MAX_BEST) : 0;
     put(n ? 1 : 0, 1);
     if (n) put(n, 10);
   }
@@ -55,14 +57,21 @@ export function decodeProgress(text: string): Progress | null {
   const take = (width: number) => { const n = parseInt(bits.slice(at, at + width).padEnd(width, '0'), 2); at += width; return n; };
   const stars: Scores = {};
   const best: Scores = {};
+  const hard: Scores = {};
   for (const id of CODE_ORDER) {
-    const s = take(2);
+    let s = take(2), more = take(1);
+    if (!s && more) {
+      hard[id] = 1;
+      s = take(2);
+      more = take(1);
+      if (!s) return null;
+    }
     if (s) stars[id] = s;
-    if (take(1)) {
+    if (more) {
       const n = take(10);
       if (!n || n > MAX_BEST) return null;
       best[id] = n;
     }
   }
-  return { stars, best };
+  return { stars, best, ...(Object.keys(hard).length && { hard }) };
 }

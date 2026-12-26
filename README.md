@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Bản đồ nào đã thắng thì mở thêm chế độ vô tận.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận.
 
 ```bash
 npm install
@@ -22,6 +22,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Lính địch, chủ tướng địch và chiêu của họ | `src/data/enemies.ts`, `src/data/commanders.ts` |
 | Bản đồ, đường đi, đợt quân, lời thoại, tướng mở khóa | `src/data/chapters-nguy.ts`, `chapters-thuc.ts`, `chapters-ngo.ts` |
 | Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
+| Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
 | Luật giao tranh | `src/sim/battle.ts` |
 | Mô hình 3D: mũ, râu, giáp, vũ khí, ngựa, tư thế | `src/render/model.ts` |
@@ -53,7 +54,7 @@ Mã chương là khóa lưu tiến độ của người chơi, nên đừng đ�
 
 Mỗi hồi gồm 5 trận liên tiếp (`ACT_SIZE`), nên số trận của một phe phải bằng số tên trong `acts` nhân 5. Trận mới có thể chen vào giữa: người đã thắng trận sau đó vẫn giữ được chỗ đang chơi.
 
-Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ.
+Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ. Thêm luôn hệ số bản Khó của chương đó vào `POWER` trong `src/data/hard.ts`.
 
 ## Lưu tiến độ và bảng xếp hạng
 
@@ -64,7 +65,7 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, faction, squads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
+| `data/users/<id>/progress` | `{ stars, best, hard, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
 | `endless/<id>` | `{ best }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó cũng chơi không nâng cấp.

@@ -4,6 +4,7 @@ import { UNIT_BY_ID } from '../data/units';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { enemyLook, portrait } from '../render/figures';
 import { ownedUnits } from '../save';
+import { HARD_SQUAD } from '../data/hard';
 import { SQUAD_SIZE } from '../data/squad';
 import { hasCloud } from '../cloud/host';
 import { h, openDialog } from './dom';
@@ -53,6 +54,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Hết máu thì rút lui. '), 'Tướng trở lại sau 14 giây, không mất hẳn.'),
       h('li', {}, h('strong', {}, 'Đổi sao lấy nâng cấp. '), 'Mỗi trận cho tối đa ba sao. Dùng sao ở mục "Nâng cấp" để phe mình mạnh lên lâu dài, muốn chọn lại lúc nào cũng được.'),
       h('li', {}, h('strong', {}, 'Gọi đợt sớm '), 'để nhận thêm quân lương.'),
+      h('li', {}, h('strong', {}, 'Bản Khó. '), `Mở ở mỗi trận sau khi thắng. Địch mạnh hơn, chỉ mang được ${HARD_SQUAD} tướng, thắng thì nhận huy hiệu Khó.`),
       h('li', {}, h('strong', {}, 'Thủ vô tận. '), 'Mở ở mỗi bản đồ sau khi thắng. Địch mạnh dần mãi, tướng nâng được tới cấp 10. Kỷ lục là số đợt đã dọn sạch.'),
       hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận với những người cùng mở trang này.')),
     h('h2', {}, 'Quân địch'),

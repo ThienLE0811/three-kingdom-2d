@@ -1,7 +1,7 @@
 import { FACTIONS, rosterOf, type FactionId } from '../data/factions';
 import { UNIT_BY_ID } from '../data/units';
 import { groupPortrait } from '../render/figures';
-import { ownedUnits, save, starsOf } from '../save';
+import { ownedUnits, save, starsOf, wonHard } from '../save';
 import { h } from './dom';
 import { openProgress } from './progressDialog';
 
@@ -10,10 +10,11 @@ export function factionScreen(root: HTMLElement, onPick: (id: FactionId) => void
   const banners = FACTIONS.map((f) => {
     const won = f.chapters.filter((c) => save.stars[c.id]).length;
     const stars = starsOf(f);
+    const hard = f.chapters.filter((c) => wonHard(c.id)).length;
     const generals = rosterOf(f).filter((id) => !UNIT_BY_ID[id].soldier);
     const have = ownedUnits(f).filter((id) => !UNIT_BY_ID[id].soldier).length;
     const progress = won
-      ? `Đã thắng ${won}/${f.chapters.length} trận, ${stars} sao, có ${have}/${generals.length} tướng`
+      ? `Đã thắng ${won}/${f.chapters.length} trận, ${stars} sao${hard ? `, ${hard} huy hiệu Khó` : ''}, có ${have}/${generals.length} tướng`
       : `${f.chapters.length} trận, ${generals.length} tướng`;
     return h('button', { class: 'banner-flag', style: `--faction:${f.color};--faction-dark:${f.dark}`, onclick: () => onPick(f.id) },
       h('span', { class: 'flag-lord' }, groupPortrait(UNIT_BY_ID[f.escorts[0]].look, UNIT_BY_ID[f.lord].look, UNIT_BY_ID[f.escorts[1]].look)),
