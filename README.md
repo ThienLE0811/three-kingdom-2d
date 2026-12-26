@@ -79,6 +79,6 @@ Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cù
 
 `trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Viễn chinh cũng không tính nâng cấp bằng sao.
 
-Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó chơi không nâng cấp ở hai hồi đầu. Từ hồi 3, trận được cân cho người có dùng sao: bot có nâng cấp phải được từ 2 sao, bot chưa nâng cấp gì vẫn phải thắng.
+Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó chơi không nâng cấp ở hai hồi đầu. Từ hồi 3, trận được cân cho người có dùng sao: bot có nâng cấp phải được từ 2 sao, bot chưa nâng cấp gì vẫn phải thắng (riêng hồi 5 của Quần Hùng thì bot dùng một nửa số sao phải thắng).
 
 Khi hai nơi lệch nhau, sao và kỷ lục luôn giữ mốc cao hơn, còn đội hình và nâng cấp thì lấy lần chọn sau cùng (`chosen`). Điểm do trình duyệt của người chơi gửi lên nên có thể bị làm giả; chủ trang xóa tài liệu `endless/<id>` để gỡ.

@@ -5,5 +5,6 @@ import { checkHard } from './bot';
 checkHard(FACTION_BY_ID.quan, [
   ['lubu', 'dieuthuyen', 'truonglieu', 'caothuan', 'dongtrac', 'trancung'],
   ['lubu', 'masieu', 'dongtrac', 'trancung', 'chucdung', 'mocloc'],
+  ['lubu', 'caothuan', 'dongtrac', 'vienthieu', 'lynho', 'trancung'],
   [],
 ], 0, 25);

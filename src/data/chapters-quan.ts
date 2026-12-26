@@ -482,7 +482,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       '~~~~~~~~~~~~~~~~',
     ],
     lanes: [[[-1, 3], [5, 3], [5, 6], [10, 6], [10, 2], [13, 2], [13, 4], [14, 4]]],
-    gold: 720, hpMul: 3.48, atkMul: 2.67,
+    gold: 720, hpMul: 4, atkMul: 3.07,
     waves: [
       [g('ky', 12, 0.5)],
       [g('thichkhach', 6, 0.8), g('linh', 12, 0.4, 3)],
@@ -570,7 +570,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[-1, 4], [2, 4], [2, 2], [8, 2], [8, 6], [12, 6], [12, 4], [14, 4]],
       [[5, 9], [5, 6], [12, 6], [12, 4], [14, 4]],
     ],
-    gold: 780, hpMul: 4.1, atkMul: 3.22,
+    gold: 780, hpMul: 4.51, atkMul: 3.54,
     waves: [
       [g('camtu', 5, 0.8), g('linh', 12, 0.45, 1, 1)],
       [g('ky', 12, 0.5), g('thichkhach', 4, 0.9, 2, 1)],
@@ -614,7 +614,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[-1, 2], [5, 2], [5, 6], [9, 6], [9, 4], [14, 4]],
       [[10, -1], [10, 2], [5, 2], [5, 6], [9, 6], [9, 4], [14, 4]],
     ],
-    gold: 820, hpMul: 3.53, atkMul: 2.78,
+    gold: 820, hpMul: 3.88, atkMul: 3.06,
     waves: [
       [g('linh', 18, 0.38), g('linh', 10, 0.5, 1, 1)],
       [g('thuan', 10, 0.7), g('cung', 8, 0.7, 2, 1)],
@@ -742,7 +742,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[4, -1], [4, 3], [8, 3], [8, 6], [12, 6], [12, 4], [14, 4]],
       [[-1, 5], [6, 5], [6, 3], [8, 3], [8, 6], [12, 6], [12, 4], [14, 4]],
     ],
-    gold: 940, hpMul: 4.54, atkMul: 3.48,
+    gold: 940, hpMul: 4.9, atkMul: 3.76,
     waves: [
       [g('linh', 16, 0.4), g('linh', 14, 0.42, 1, 1)],
       [g('cung', 12, 0.55), g('ky', 10, 0.5, 2, 1)],
@@ -783,7 +783,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       '^^^^^^....^^^^^^',
     ],
     lanes: [[[-1, 3], [4, 3], [4, 6], [10, 6], [10, 1], [13, 1], [13, 3], [14, 3]]],
-    gold: 980, hpMul: 3.46, atkMul: 2.58,
+    gold: 980, hpMul: 3.74, atkMul: 2.79,
     waves: [
       [g('cung', 14, 0.5)],
       [g('linh', 26, 0.3), g('trongtran', 2, 2, 2)],
@@ -869,7 +869,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[7, -1], [7, 2], [3, 2], [3, 5], [9, 5], [9, 3], [14, 3]],
       [[-1, 6], [11, 6], [11, 3], [14, 3]],
     ],
-    gold: 1060, hpMul: 2.9, atkMul: 2.23,
+    gold: 1060, hpMul: 3.31, atkMul: 2.54,
     waves: [
       [g('linh', 18, 0.38), g('cung', 10, 0.6, 1, 1)],
       [g('thichkhach', 8, 0.6), g('linh', 16, 0.38, 2, 1)],
@@ -913,7 +913,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[-1, 2], [8, 2], [8, 5], [12, 5], [12, 3], [14, 3]],
       [[4, 9], [4, 2], [8, 2], [8, 5], [12, 5], [12, 3], [14, 3]],
     ],
-    gold: 1100, hpMul: 3.11, atkMul: 2.38,
+    gold: 1100, hpMul: 3.17, atkMul: 2.42,
     waves: [
       [g('ky', 14, 0.45), g('linh', 14, 0.42, 1, 1)],
       [g('thichkhach', 8, 0.6, 0, 1), g('cung', 10, 0.6)],
@@ -954,7 +954,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       '^^^t...tt..^^^^^',
     ],
     lanes: [[[-1, 3], [5, 3], [5, 6], [8, 6], [8, 2], [13, 2], [13, 5], [14, 5]]],
-    gold: 1150, hpMul: 3.54, atkMul: 2.59,
+    gold: 1150, hpMul: 4.04, atkMul: 2.95,
     waves: [
       [g('linh', 28, 0.28)],
       [g('ky', 20, 0.32), g('phap', 3, 1.8, 3)],
@@ -999,7 +999,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[-1, 2], [6, 2], [6, 5], [11, 5], [11, 3], [14, 3]],
       [[5, 9], [5, 6], [2, 6], [2, 2], [6, 2], [6, 5], [11, 5], [11, 3], [14, 3]],
     ],
-    gold: 1220, hpMul: 3.76, atkMul: 2.91,
+    gold: 1220, hpMul: 4.06, atkMul: 3.14,
     waves: [
       [g('camtu', 8, 0.6), g('linh', 18, 0.36, 1, 1)],
       [g('xungxa', 2, 4), g('cung', 12, 0.52, 1, 1)],
@@ -1043,7 +1043,7 @@ export const QUAN_CHAPTERS: Chapter[] = [
       [[-1, 4], [2, 4], [2, 6], [7, 6], [7, 2], [13, 2], [13, 4], [14, 4]],
       [[7, 9], [7, 7], [2, 7], [2, 2], [13, 2], [13, 4], [14, 4]],
     ],
-    gold: 1350, hpMul: 2.56, atkMul: 1.99,
+    gold: 1350, hpMul: 2.87, atkMul: 2.23,
     waves: [
       [g('linh', 24, 0.3), g('linh', 16, 0.38, 1, 1)],
       [g('cung', 16, 0.42), g('camtu', 7, 0.65, 2, 1)],
