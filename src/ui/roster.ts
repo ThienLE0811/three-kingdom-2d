@@ -18,7 +18,7 @@ export function openRoster(faction: Faction): void {
     return h('li', { class: `hero-row${has ? '' : ' locked'}` },
       face,
       h('div', {},
-        h('h3', {}, u.name),
+        h('h3', {}, u.name, ' ', h('span', { class: 'price' }, `${u.cost} quân lương`)),
         h('p', { class: `role ${u.role}` }, `${ROLE_NAME[u.role]}, ${u.epithet}`),
         h('p', {}, u.desc),
         u.skill ? h('p', {}, h('strong', {}, `${u.skill.name}. `), u.skill.desc) : h('p', {}, `Đặt được ${u.limit} đội, nâng tới cấp ${u.maxLevel}.`),
