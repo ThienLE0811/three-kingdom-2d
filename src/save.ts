@@ -15,7 +15,13 @@ export interface Progress {
   squads?: Partial<Record<FactionId, string[]>>;
   /** Nâng cấp đã mua bằng sao của từng phe. Sao không bị trừ, chỉ tính là đã dùng. */
   upgrades?: Partial<Record<FactionId, Levels>>;
+  /** Lúc chọn đội hình hay nâng cấp lần cuối, khóa là `squads.thuc`. Hai máy lệch nhau thì lấy lần chọn sau. */
+  chosen?: Record<string, number>;
 }
+
+/** Những thứ người chơi tự chọn cho từng phe, khác với sao và kỷ lục là thứ chỉ có tăng. */
+export const CHOICES = ['squads', 'upgrades'] as const;
+type Choice = (typeof CHOICES)[number];
 
 interface SaveData extends Progress {
   muted: boolean;
@@ -72,6 +78,18 @@ export function recordEndless(id: string, cleared: number): void {
   if (raise(save.best, id, cleared)) changed(false);
 }
 
+function keep<K extends Choice>(kind: K, f: FactionId, value: NonNullable<Progress[K]>[FactionId], at: number): void {
+  Object.assign(save, { [kind]: { ...save[kind], [f]: value } });
+  if (at) save.chosen = { ...save.chosen, [`${kind}.${f}`]: at };
+}
+
+/** Ghi lựa chọn mới của người chơi. Luôn muộn hơn mọi lần chọn đã biết, kể cả khi đồng hồ hai máy lệch nhau. */
+function choose<K extends Choice>(kind: K, f: FactionId, value: NonNullable<Progress[K]>[FactionId]): void {
+  if (JSON.stringify(save[kind]?.[f]) === JSON.stringify(value)) return;
+  keep(kind, f, value, Math.max(Date.now(), (save.chosen?.[`${kind}.${f}`] ?? 0) + 1));
+  changed(false);
+}
+
 /** Gộp tiến độ từ nơi khác, luôn giữ mốc cao hơn. Trả về số mốc được nâng lên. */
 export function mergeProgress(from: Progress): number {
   let raised = 0;
@@ -80,14 +98,10 @@ export function mergeProgress(from: Progress): number {
   const adopt = !save.faction && from.faction;
   if (adopt) save.faction = from.faction;
   let joined = false;
-  for (const [f, squad] of Object.entries(from.squads ?? {}) as [FactionId, string[]][]) {
-    if (save.squads?.[f]) continue;
-    save.squads = { ...save.squads, [f]: squad };
-    joined = true;
-  }
-  for (const [f, levels] of Object.entries(from.upgrades ?? {}) as [FactionId, Levels][]) {
-    if (save.upgrades?.[f]) continue;
-    save.upgrades = { ...save.upgrades, [f]: levels };
+  for (const kind of CHOICES) for (const [f, value] of Object.entries(from[kind] ?? {}) as [FactionId, never][]) {
+    const at = from.chosen?.[`${kind}.${f}`] ?? 0;
+    if (save[kind]?.[f] && at <= (save.chosen?.[`${kind}.${f}`] ?? 0)) continue;
+    keep(kind, f, value, at);
     joined = true;
   }
   if (raised || adopt || joined) changed(true);
@@ -107,7 +121,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, faction: own.faction, squads: own.squads, upgrades: own.upgrades, known: own.known, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, faction: own.faction, squads: own.squads, upgrades: own.upgrades, chosen: own.chosen, known: own.known, account: id });
   changed(true);
 }
 
@@ -133,8 +147,7 @@ export function fieldedUnits(f: Faction): string[] {
 }
 
 export function setSquad(f: Faction, ids: string[]): void {
-  save.squads = { ...save.squads, [f.id]: ids };
-  persist();
+  choose('squads', f.id, ids);
 }
 
 /** Tướng mới tự vào đội khi đội người chơi đã chọn còn chỗ. */
@@ -159,8 +172,7 @@ export const starsLeft = (f: Faction): number => starsOf(f) - spentOn(f.id, leve
 export const perksFor = (f: Faction, endless: boolean): Perks => (endless ? NO_PERKS : perksOf(f.id, levelsOf(f)));
 
 function setLevels(f: Faction, levels: Levels): void {
-  save.upgrades = { ...save.upgrades, [f.id]: levels };
-  persist();
+  choose('upgrades', f.id, levels);
 }
 
 export function buyUpgrade(f: Faction, u: Upgrade): boolean {

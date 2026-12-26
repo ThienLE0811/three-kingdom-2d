@@ -64,9 +64,9 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, faction, squads, upgrades }` | chỉ chính người đó đọc và ghi |
+| `data/users/<id>/progress` | `{ stars, best, faction, squads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
 | `endless/<id>` | `{ best }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó cũng chơi không nâng cấp.
 
-Khi hai nơi lệch nhau, game luôn giữ mốc cao hơn. Điểm do trình duyệt của người chơi gửi lên nên có thể bị làm giả; chủ trang xóa tài liệu `endless/<id>` để gỡ.
+Khi hai nơi lệch nhau, sao và kỷ lục luôn giữ mốc cao hơn, còn đội hình và nâng cấp thì lấy lần chọn sau cùng (`chosen`). Điểm do trình duyệt của người chơi gửi lên nên có thể bị làm giả; chủ trang xóa tài liệu `endless/<id>` để gỡ.

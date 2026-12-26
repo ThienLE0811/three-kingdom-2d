@@ -139,6 +139,50 @@ describe('kho dữ liệu chung', () => {
     expect(b.starsLeft(FACTIONS[1])).toBe(8);
   });
 
+  it('đổi đội hình, mua hay lấy lại nâng cấp đều lên tài khoản ngay, máy kia nhận lựa chọn mới nhất', async () => {
+    const thuc = FACTIONS[1], [kho, thanh] = upgradesOf('thuc');
+    const a = await machine(fakeCloud(docs, 'u1'));
+    await a.connectCloud();
+    a.recordWin('khanvang', 3);
+    a.buyUpgrade(thuc, kho);
+    a.setSquad(thuc, ['quanvu']);
+    await settle();
+    const b = await machine(fakeCloud(docs, 'u1'));
+    await b.connectCloud();
+    await settle();
+    expect(b.levelsOf(thuc)).toEqual({ [kho.id]: 1 });
+
+    // Máy A đổi ý mà không có thêm sao nào.
+    a.resetUpgrades(thuc);
+    a.setSquad(thuc, ['luubi']);
+    await settle();
+    const c = await machine(fakeCloud(docs, 'u1'), b.storage);
+    await c.connectCloud();
+    await settle();
+    expect(c.levelsOf(thuc)).toEqual({});
+    expect(c.save.squads!.thuc).toEqual(['luubi']);
+
+    // Máy còn lại chọn sau cùng thì lựa chọn đó thắng.
+    c.buyUpgrade(thuc, thanh);
+    await settle();
+    const d = await machine(fakeCloud(docs, 'u1'), a.storage);
+    await d.connectCloud();
+    await settle();
+    expect(d.levelsOf(thuc)).toEqual({ [thanh.id]: 1 });
+  });
+
+  it('chọn lại y như cũ thì không ghi thêm', async () => {
+    const cloud = fakeCloud(docs, 'u1');
+    const a = await machine(cloud);
+    await a.connectCloud();
+    a.setSquad(FACTIONS[1], ['quanvu']);
+    await settle();
+    expect(cloud.stats.writes).toBe(1);
+    a.setSquad(FACTIONS[1], ['quanvu']);
+    await settle();
+    expect(cloud.stats.writes).toBe(1);
+  });
+
   it('trận mới chen vào giữa không đẩy lùi người đã chơi xa', async () => {
     const m = await machine(undefined, new Map([['tam-quoc-thu-thanh', JSON.stringify({ stars: { khanvang: 3, holao: 3, truongban: 2 } })]]));
     const { chapters } = FACTIONS[1];

@@ -5,9 +5,9 @@
 import { FACTIONS, FACTION_BY_ID, rosterOf, type FactionId } from '../data/factions';
 import { SQUAD_SIZE, generalsIn } from '../data/squad';
 import { readLevels, type Levels } from '../data/upgrades';
-import { mergeProgress, save, useAccount } from '../save';
+import { CHOICES, mergeProgress, save, useAccount, type Progress } from '../save';
 import { isRefused, readFresh, writeQueue, type Session } from './host';
-import { MAX_BEST, MAX_STARS, beats, mergeScores, readScores } from './scores';
+import { MAX_BEST, MAX_STARS, beats, readScores } from './scores';
 
 /** view: tài khoản không được ghi; unsaved: lần lưu gần nhất hỏng, sẽ thử lại; off: không kết nối được. */
 export type SyncState = 'loading' | 'slow' | 'on' | 'unsaved' | 'view' | 'off';
@@ -43,15 +43,31 @@ function readSquads(data: unknown): Partial<Record<FactionId, string[]>> {
 function readUpgrades(data: unknown): Partial<Record<FactionId, Levels>> {
   const out: Partial<Record<FactionId, Levels>> = {};
   for (const f of FACTIONS) {
-    const levels = readLevels(f.id, (data as Record<string, unknown> | undefined)?.[f.id]);
-    if (Object.keys(levels).length) out[f.id] = levels;
+    const raw = (data as Record<string, unknown> | undefined)?.[f.id];
+    // Bảng rỗng cũng là một lựa chọn: người chơi vừa lấy lại hết sao.
+    if (raw && typeof raw === 'object') out[f.id] = readLevels(f.id, raw);
   }
   return out;
 }
 
-function read(data: Record<string, unknown> | undefined) {
+function readChosen(data: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const kind of CHOICES) for (const f of FACTIONS) {
+    const at = (data as Record<string, unknown> | undefined)?.[`${kind}.${f.id}`];
+    if (Number.isSafeInteger(at) && (at as number) > 0) out[`${kind}.${f.id}`] = at as number;
+  }
+  return out;
+}
+
+/** Máy này có gì mà tài khoản chưa có không? */
+function ahead(theirs: Progress): boolean {
+  return beats(save.stars, theirs.stars) || beats(save.best, theirs.best) || beats(save.chosen ?? {}, theirs.chosen ?? {})
+    || CHOICES.some((kind) => FACTIONS.some((f) => save[kind]?.[f.id] && !theirs[kind]?.[f.id]));
+}
+
+function read(data: Record<string, unknown> | undefined): Progress {
   const faction = data?.faction as FactionId;
-  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads), upgrades: readUpgrades(data?.upgrades) };
+  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads), upgrades: readUpgrades(data?.upgrades), chosen: readChosen(data?.chosen) };
 }
 
 const path = () => `data/users/${session!.me}/progress`;
@@ -76,13 +92,15 @@ export async function pushProgress(): Promise<void> {
   try {
     await enqueue(async () => {
       const theirs = read((await readFresh(session!.db, path())).data());
-      if (!beats(save.stars, theirs.stars) && !beats(save.best, theirs.best)) return;
+      // Lấy phần hơn của tài khoản về trước, để bản ghi lên có đủ của cả hai bên.
+      mergeProgress(theirs);
+      if (!ahead(theirs)) return;
       await session!.db.doc(path()).set({
-        stars: mergeScores(theirs.stars, save.stars),
-        best: mergeScores(theirs.best, save.best),
+        stars: save.stars,
+        best: save.best,
         ...(save.faction && { faction: save.faction }),
-        squads: { ...theirs.squads, ...save.squads },
-        upgrades: { ...theirs.upgrades, ...save.upgrades },
+        ...Object.fromEntries(CHOICES.map((kind) => [kind, save[kind] ?? {}])),
+        chosen: save.chosen ?? {},
       });
     });
     setSync('on');
