@@ -320,7 +320,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('xungxa', 1, 1), g('xungxa', 1, 1, 2, 1), g('cung', 8, 0.9, 4), g('thuan', 4, 1, 4, 1), g('trongtran', 1, 3, 5, 1)],
       [g('ky', 5, 0.7), g('truongcap', 1, 1, 5, 1), g('ky', 8, 0.7, 6), g('phap', 3, 2, 8, 1), g('thichkhach', 3, 0.8, 2.5)],
     ],
-    unlocks: ['giacatluong', 'chudu'],
+    unlocks: ['giacatluong', 'nguyetanh'],
     intro: [
       { who: null, text: 'Kiến An năm mười ba. Dân Tân Dã, Phàn Thành theo Lưu Bị đông hơn mười vạn, mỗi ngày chỉ đi được mười dặm.' },
       { who: 'luubi', text: 'Làm nên việc lớn phải lấy dân làm gốc. Dân đã theo ta, ta nỡ nào bỏ họ?' },
@@ -330,6 +330,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'truongcap', text: 'Tiếng thét ấy... e có phục binh. Lui quân!' },
       { who: 'giacatluong', text: 'Chúa công chớ lo. Lượng xin sang Giang Đông một chuyến, dùng ba tấc lưỡi mượn quân Tôn Quyền phá Tào.' },
+      { who: 'nguyetanh', text: 'Phu quân cứ đi. Thiếp ở lại đóng mấy con thú gỗ, bụng chứa đầy dầu. Quân Tào đông mấy cũng sợ lửa.' },
       { who: 'chudu', text: 'Tào Tháo tự tìm đường chết. Cho tôi năm vạn tinh binh, tôi sẽ phá hắn trên sông!' },
     ],
   },

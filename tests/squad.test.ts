@@ -32,7 +32,7 @@ test('liên kết: báo cái đang đủ, cái còn thiếu ai, bỏ qua cái ch
   const s = state(['luubi', 'quanvu', 'truongphi']);
   expect(s.daovien.on).toBe(true);
   expect(s.dongmon).toMatchObject({ on: false, missing: ['congtontoan'] });
-  expect(s.xichbich).toBeUndefined();
+  expect(s.longtrung).toBeUndefined();
   expect(state(['luubi'], ['luubi', 'quanvu']).daovien).toBeUndefined();
 });
 

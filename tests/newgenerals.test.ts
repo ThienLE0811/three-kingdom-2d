@@ -36,13 +36,23 @@ function foe(b: Battle, u: Unit, type = 'linh', hp = 1e6): Enemy {
   return e;
 }
 
-test.each(['giacatluong', 'chudu', 'tumay'])('đòn thường của %s làm chậm một phần tư, chủ tướng một nửa', (id) => {
+test.each(['giacatluong', 'nguyetanh', 'chudu', 'tumay'])('đòn thường của %s làm chậm một phần tư, chủ tướng một nửa', (id) => {
   for (const [type, slow] of [['linh', 0.25], ['quanhoi', 0.125]] as const) {
     const b = fresh(), u = put(b, id), e = foe(b, u, type);
     run(b, 1);
     expect(e.slow).toBeCloseTo(slow);
     expect(e.slowUntil).toBeGreaterThan(b.time);
   }
+});
+
+test('Nguyệt Anh thả thú gỗ: đốt địch và đẩy lùi một ô', () => {
+  const b = fresh(), u = put(b, 'nguyetanh'), e = foe(b, u);
+  b.moveEnemy(e, 3);
+  const { d, hp } = e;
+  expect(SKILLS.nguyetanh(b, u)).toBe(true);
+  expect(e.d).toBeCloseTo(d - 1);
+  expect(e.hp).toBeCloseTo(hp - b.attackOf(u) * 2.6);
+  expect(e.burnUntil).toBeGreaterThan(b.time);
 });
 
 test('Lục Tốn cùng ném lửa nhưng không làm chậm', () => {

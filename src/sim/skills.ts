@@ -125,6 +125,21 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  nguyetanh(b, u) {
+    const best = crowd(b, 1.7);
+    if (!best) return false;
+    const { x, y } = best;
+    b.events.push({ k: 'fire', x, y, r: 1.7 });
+    for (const e of b.near(x, y, 1.7)) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.6, { magic: true });
+      b.burnEnemy(e, b.attackOf(u) * 0.8, 5);
+      if (e.dead || e.def.unblockable) continue;
+      e.blocker = null;
+      b.moveEnemy(e, e.def.boss ? -0.5 : -1);
+    }
+    return true;
+  },
+
   chudu(b, u) {
     const best = crowd(b, 1.7);
     if (!best) return false;

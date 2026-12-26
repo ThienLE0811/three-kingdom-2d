@@ -85,6 +85,13 @@ export const NGO_UNITS: UnitDef[] = [
     look: { face: FAIR, paint: '#e58c8f', robe: '#e6dcc0', trim: '#c8402b', hat: 'cap', hatColor: '#a5322a', weapon: 'torch' },
   },
   {
+    ...general, id: 'chudu', name: 'Chu Du', epithet: 'Đại đô đốc Đông Ngô', role: 'mage',
+    cost: 210, hp: 460, atk: 36, interval: 1.8, range: 3, block: 0, attack: 'fire', onHit: { slow: 0.25 },
+    desc: 'Ném lửa nổ lan, thiêu cháy cả đám đông, bỏ qua giáp và làm chậm 25%.',
+    skill: { name: 'Hỏa thiêu liên hoàn', desc: 'Phóng hỏa vào chỗ địch đông nhất: 300% sát thương và cháy dữ dội trong 5 giây.', cooldown: 20 },
+    look: { face: '#f8dcc0', paint: '#e58c8f', robe: '#a92f3c', trim: '#f0cf7a', hat: 'helmet', hatColor: '#e3b94f', weapon: 'torch', plumes: '#8c5a2c' },
+  },
+  {
     ...general, id: 'tieukieu', name: 'Tiểu Kiều', epithet: 'Quốc sắc Giang Đông', role: 'support',
     cost: 150, hp: 390, atk: 16, interval: 1, range: 2.4, block: 0, attack: 'petal',
     aura: { haste: 0.25, perLevel: 0.04 },
