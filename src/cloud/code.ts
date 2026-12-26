@@ -17,6 +17,8 @@ export const CODE_ORDER = [
   'ngoakhau', 'ichduong', 'duongbinh', 'tieudao', 'hanthuy', 'phannguy', 'phanthanh',
   'tranthuong', 'bachde', 'dongkhau', 'vinam', 'lothuy', 'quanglang', 'lieudong',
   'nhaidinh', 'thachdinh', 'tanthanh', 'donghung', 'doancoc', 'kiemcac', 'taylang',
+  // Hồi kết của Ngụy và Ngô.
+  'hoainam', 'kienbinh', 'duongan', 'lachuong', 'mientruc', 'vuxuong', 'thiettoa', 'bankieu', 'thachdau', 'kiennghiep',
 ];
 
 /** Bỏ I, L, O, U cho khỏi nhầm khi chép tay. */

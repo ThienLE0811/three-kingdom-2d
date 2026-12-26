@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có 20 trận chia làm 4 hồi, đội hình và liên kết riêng. Bản đồ nào đã thắng thì mở thêm chế độ vô tận.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Ba phe Ngụy, Thục, Ngô, mỗi phe có chiến dịch, đội hình và liên kết riêng: Ngụy và Ngô 25 trận chia làm 5 hồi, Thục 20 trận chia làm 4 hồi. Bản đồ nào đã thắng thì mở thêm chế độ vô tận.
 
 ```bash
 npm install

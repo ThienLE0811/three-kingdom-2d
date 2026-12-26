@@ -36,7 +36,7 @@ export const FACTIONS: Faction[] = [
     starters: ['daobinh', 'cungthu', 'hahaudon', 'dienvi', 'hahauuyen', 'taothao'],
     line: ['hahauuyen', 'dienvi', 'hahaudon', 'taothao', 'quachgia', 'truonglieu', 'huachu', 'tumay', 'truongcap', 'taophi', 'tuhoang', 'taonhan', 'tuanuc', 'chanco', 'giahu', 'bangduc', 'dangngai', 'chunghoi'],
     chapters: NGUY_CHAPTERS,
-    acts: ['Phụng thiên tử', 'Bình định phương bắc', 'Giữ ba mặt trận', 'Cơ nghiệp Đại Ngụy'],
+    acts: ['Phụng thiên tử', 'Bình định phương bắc', 'Giữ ba mặt trận', 'Cơ nghiệp Đại Ngụy', 'Thiên hạ một nhà'],
     endlessBosses: ['caothuan', 'truongtu', 'nhanluong', 'vansu', 'camninh', 'lubu', 'masieu', 'vienthieu', 'tonquyen'],
   },
   {
@@ -54,7 +54,7 @@ export const FACTIONS: Faction[] = [
     starters: ['daobinh', 'cungthu', 'tonkien', 'hoangcai', 'handuong', 'tonsach'],
     line: ['handuong', 'tonkien', 'hoangcai', 'tonsach', 'chudu', 'thaisutu', 'camninh', 'tonthuonghuong', 'lucton', 'lumong', 'lotuc', 'trinhpho', 'hoada', 'tonquyen', 'tieukieu', 'chuthai', 'tuthinh', 'dinhphung', 'lukhang'],
     chapters: NGO_CHAPTERS,
-    acts: ['Tiểu Bá Vương', 'Lửa trên Trường Giang', 'Đòi lại Kinh Châu', 'Ngôi báu Giang Đông'],
+    acts: ['Tiểu Bá Vương', 'Lửa trên Trường Giang', 'Đòi lại Kinh Châu', 'Ngôi báu Giang Đông', 'Sáu đường quân Tấn'],
     endlessBosses: ['hoahung', 'thaisutu', 'thaimao', 'hoangto', 'quanhung', 'truongbao', 'taothao', 'quanvu', 'luubi'],
   },
 ];
