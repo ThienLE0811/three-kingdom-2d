@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
 import { Battle, COLS, ROWS, makeRng, upgradeCost, dist } from '../src/sim/battle';
+import { EVENT_BY_ID } from '../src/data/events';
 import { ACT_SIZE, FACTION_BY_ID, type Faction } from '../src/data/factions';
 import { HARD_SQUAD, harden } from '../src/data/hard';
 import { SQUAD_SIZE } from '../src/data/squad';
 import { perksOf, spentOn, upgradesOf, type Levels } from '../src/data/upgrades';
 import { UNIT_BY_ID } from '../src/data/units';
-import { accept, bondsAmong, depart, newTrek, offersOf, recruits, trekBattle, win } from '../src/sim/trek';
+import { accept, bondsAmong, choicesOf, depart, newTrek, offersOf, outcomeOf, recruits, settle, sizeOf, takeRoad, trekBattle, win } from '../src/sim/trek';
 import type { UnitDef } from '../src/data/types';
 
 export function rosterFor(chapterIndex: number, f: Faction = FACTION_BY_ID.thuc): string[] {
@@ -93,8 +94,8 @@ function trekLine(squad: string[]): string[] {
 }
 
 /** Đi một chuyến viễn chinh, trả về số trận thắng: gom đủ bảy tướng rồi tới bảo vật, thành yếu thì sửa. */
-export function playTrek(seed: number, level = 1, build = true): number {
-  let t = newTrek(seed, level, 'thuc');
+export function playTrek(seed: number, level = 1, build = true, scenario?: string): number {
+  let t = newTrek(seed, level, 'thuc', scenario);
   t = depart(t, recruits(t).slice(0, 3));
   for (;;) {
     const b = trekBattle(t, makeRng(seed * 101 + t.route.length));
@@ -103,10 +104,15 @@ export function playTrek(seed: number, level = 1, build = true): number {
     if (b.state !== 'won') return t.route.length - 1;
     const w = win(t, b.cityHp);
     if (w.done) return t.route.length;
-    const offers = offersOf(w.trek), ties = (ids: string[]) => bondsAmong(ids).length;
-    const { heroes } = w.trek, [hero, relic, last] = offers;
-    const helps = hero.kind === 'hero' && heroes.length < SQUAD_SIZE && (heroes.length < 7 || ties([...heroes, hero.id]) > ties(heroes));
-    t = accept(w.trek, last.kind === 'repair' && w.trek.city <= 11 ? last : helps ? hero : relic);
+    const ties = (ids: string[]) => bondsAmong(ids).length;
+    for (t = w.trek; t.reward;) {
+      const { heroes } = t, size = sizeOf(t), offers = offersOf(t), [hero, relic] = offers, last = offers[offers.length - 1];
+      const helps = hero.kind === 'hero' && heroes.length < size && (heroes.length < size - 1 || ties([...heroes, hero.id]) > ties(heroes));
+      t = accept(t, last.kind === 'repair' && t.city <= 11 ? last : helps ? hero : relic);
+    }
+    // Dọc đường thì chọn cách không làm hại thành, tới ngã rẽ thì đi đường cái.
+    if (t.event) { const all = choicesOf(t, EVENT_BY_ID[t.event]); t = settle(t, outcomeOf(all.find((o) => o.deal.city >= 0 && !o.orElse) ?? all[0])); }
+    if (t.roads) t = takeRoad(t, t.roads[0]);
   }
 }
 

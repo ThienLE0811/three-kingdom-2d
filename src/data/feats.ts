@@ -1,11 +1,12 @@
 /** Thành tựu: chỉ để khoe, không cộng sức mạnh. Tệp này không đụng tới bản lưu hay giao diện. */
 import type { DailyRecord } from './day';
 import { FACTIONS, FACTION_BY_ID, bondsOf, rosterOf, type Faction, type FactionId } from './factions';
+import { SCENARIOS, scenarioMark } from './scenarios';
 import { generalsIn } from './squad';
 import type { Role } from './types';
 import { BONDS, UNITS, UNIT_BY_ID } from './units';
 
-/** Mọi thứ đã đạt, giá trị luôn là 1: mã thành tựu, `tuong:<tướng đã dùng>`, `lk:<liên kết đã kích hoạt>`. */
+/** Mọi thứ đã đạt, giá trị luôn là 1: mã thành tựu, `tuong:<tướng đã dùng>`, `lk:<liên kết đã kích hoạt>`, `vc:<kịch bản viễn chinh đã đi trọn>`. */
 export type Marks = Record<string, number>;
 
 /** Phần tiến độ mà thành tựu cần xem. */
@@ -126,7 +127,13 @@ const STANDS: Feat[] = [
 ];
 
 const trekTo = (level: number) => (s: FeatState) => reach(s.trek ?? 0, level);
+const toldTales = ({ marks = {} }: FeatState, need: number): Tally => {
+  const missing = SCENARIOS.filter((s) => !marks[scenarioMark(s.id)]);
+  return { ...reach(SCENARIOS.length - missing.length, need), missing: missing.map((s) => s.name) };
+};
 const TREKS: Feat[] = [
+  { id: 'kichban3', group: 'vienchinh', name: 'Ba chuyến ba câu chuyện', desc: 'Đi trọn ba kịch bản viễn chinh khác nhau.', tally: (s) => ({ ...toldTales(s, 3), missing: undefined }) },
+  { id: 'kichban10', group: 'vienchinh', name: 'Người kể chuyện Tam Quốc', desc: `Đi trọn cả ${SCENARIOS.length} kịch bản viễn chinh.`, tally: (s) => toldTales(s, SCENARIOS.length) },
   { id: 'vienchinh1', group: 'vienchinh', name: 'Mười trận một thành', desc: 'Đi trọn một chuyến viễn chinh.', tally: trekTo(1) },
   { id: 'vienchinh4', group: 'vienchinh', name: 'Vó ngựa bốn phương', desc: 'Đi trọn viễn chinh mức 4.', tally: trekTo(4) },
   { id: 'vienchinh7', group: 'vienchinh', name: 'Danh chấn Hoa Hạ', desc: 'Đi trọn viễn chinh mức 7.', tally: trekTo(7) },
@@ -135,7 +142,7 @@ const TREKS: Feat[] = [
 
 export const FEATS: Feat[] = [...FACTIONS.flatMap((f) => [...ofFaction(f), ...TALES.filter((t) => t.faction === f.id)]), ...ARTS, ...STANDS, ...TREKS];
 
-const KEYS: ReadonlySet<string> = new Set([...FEATS.map((f) => f.id), ...generalsIn(UNITS.map((u) => u.id)).map((id) => `tuong:${id}`), ...BONDS.map((b) => `lk:${b.id}`)]);
+const KEYS: ReadonlySet<string> = new Set([...FEATS.map((f) => f.id), ...generalsIn(UNITS.map((u) => u.id)).map((id) => `tuong:${id}`), ...BONDS.map((b) => `lk:${b.id}`), ...SCENARIOS.map((s) => scenarioMark(s.id))]);
 
 /** Dữ liệu tải về có thể sai hoặc do bản khác ghi, nên chỉ nhận những mã có thật. */
 export function readMarks(raw: unknown): Marks {

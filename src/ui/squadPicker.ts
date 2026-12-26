@@ -16,6 +16,8 @@ export interface PickerOptions {
   owned: string[];
   squad: string[];
   size: number;
+  /** Những người luôn ra trận, không bỏ ra được. */
+  fixed?: string[];
   /** Phải chọn ít nhất bấy nhiêu người, bỏ trống là một. */
   least?: number;
   bonds: Bond[];
@@ -52,6 +54,7 @@ export function pickSquad(o: PickerOptions): void {
     say(u.name, `${ROLE_NAME[u.role]}. ${u.desc}${u.skill ? ` ${u.skill.name}: ${u.skill.desc}` : ''}`);
   };
   const toggle = (id: string) => {
+    if (o.fixed?.includes(id)) return say(UNIT_BY_ID[id].name, 'Người dẫn đầu kịch bản này nên luôn lên đường cùng bạn.');
     if (!squad.delete(id)) {
       if (squad.size >= size) return say('Đội đã đủ người', `Bỏ bớt một tướng rồi hãy thêm ${UNIT_BY_ID[id].name}.`);
       squad.add(id);

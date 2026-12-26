@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của cả bốn phe, với tướng và bảo vật nhặt dọc đường. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của cả bốn phe, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -25,6 +25,8 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
 | Viễn chinh: bảo vật, các mức khó, sức địch ở từng chặng | `src/data/trek.ts` |
+| Viễn chinh: kịch bản, người dẫn đầu, luật riêng, lời kể | `src/data/scenarios.ts` |
+| Viễn chinh: chuyện dọc đường và lối hiểm ở ngã rẽ | `src/data/events.ts` |
 | Viễn chinh: cách bốc bản đồ, tướng, phần thưởng | `src/sim/trek.ts`, `src/ui/trekDialog.ts` |
 | Thử thách ngày: các luật lạ, số tướng trà quán mời, chung cờ | `src/sim/daily.ts`, `src/ui/dailyDialog.ts` |
 | Cách tính ngày, điểm trong ngày, chuỗi ngày | `src/data/day.ts` |
@@ -77,7 +79,7 @@ Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cù
 
 `marks` ghi thành tựu đã đạt, cùng tướng và liên kết đã dùng để đếm. Đừng đổi `id` của thành tựu đã phát hành. `marks` không nằm trong mã tiến độ, nhưng nạp mã xong thì các thành tựu tính theo sao và kỷ lục tự có lại.
 
-`trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Viễn chinh cũng không tính nâng cấp bằng sao.
+`trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật, kịch bản hay chuyện dọc đường đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Kịch bản đã đi trọn được ghi trong `marks` là `vc:<id>`. `tune` của kịch bản là hệ số sức địch đo bằng bot, để các kịch bản khó gần ngang nhau; đổi luật hay người dẫn đầu thì phải đo lại. Viễn chinh cũng không tính nâng cấp bằng sao.
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó chơi không nâng cấp ở hai hồi đầu. Từ hồi 3, trận được cân cho người có dùng sao: bot có nâng cấp phải được từ 2 sao, bot chưa nâng cấp gì vẫn phải thắng (riêng hồi 5 của Quần Hùng thì bot dùng một nửa số sao phải thắng).
 

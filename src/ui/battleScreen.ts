@@ -7,7 +7,7 @@ import { UNIT_BY_ID } from '../data/units';
 import { dailySquad, type Daily } from '../sim/daily';
 import { debutIn } from '../sim/endless';
 import { firstBattleTip } from '../sim/tips';
-import { chapterOf, flee, soldiersOf, trekBattle, win, type Trek } from '../sim/trek';
+import { boostText, chapterOf, flee, soldiersOf, trekBattle, win, type Trek } from '../sim/trek';
 import { TREK_LENGTH } from '../data/trek';
 import { Battle, STEP, levelAtk, upgradeCost, type BattleEvent, type Unit } from '../sim/battle';
 import { BattleView } from '../render/battleView';
@@ -459,9 +459,9 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     select(null);
     const best = save.trek ?? 0;
     const next = trek && won ? win(trek, battle.cityHp) : null;
-    if (trek && next?.done) recordTrek(trek.level);
+    if (trek && next?.done) recordTrek(trek.level, trek.scenario);
     // Hết chuyến thì mở sẵn một chuyến mới: đi trọn thì ở mức kế, thành vỡ thì ở mức cũ.
-    if (trek) setTrek(next && !next.done ? next.trek : freshTrek(trek.level + (won ? 1 : 0), faction));
+    if (trek) setTrek(next && !next.done ? next.trek : freshTrek(trek.level + (won ? 1 : 0), faction, trek.scenario));
     const fresh = won && !trek && !save.stars[chapter.id] ? chapter.unlocks : [];
     if (won && hard) recordHard(chapter.id);
     else if (won && !trek) {
@@ -641,7 +641,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   screen.addEventListener('pointerdown', unlockAudio);
   raf = requestAnimationFrame(frame);
   if (daily) announce(`Thử thách ngày ${dayLabel(daily.day)}`, daily.rules.map((r) => `${r.name}: ${r.desc}`).join(' '));
-  else if (trek) announce(`Viễn chinh, trận ${trek.route.length}/${TREK_LENGTH}`, `${chapter.name}, ${chapter.place}. Thành còn ${battle.cityHp}/${battle.maxCity} độ bền.`);
+  else if (trek) announce(`Viễn chinh, trận ${trek.route.length}/${TREK_LENGTH}`, `${chapter.name}, ${chapter.place}. ${trek.boost ? `Riêng trận này: ${boostText(trek.boost)}.` : `Thành còn ${battle.cityHp}/${battle.maxCity} độ bền.`}`);
   else if (endless) announce('Thủ vô tận', `${chapter.place}. Cứ 5 đợt có chủ tướng địch, qua được thì thành được sửa 2 độ bền.`);
   else if (hard) announce('Bản Khó', `${chapter.place}. Máu và sức đánh của địch hơn ${hardExtra(chapter)}.`);
   else tellStory(chapter, 'intro', () => { talking = false; });

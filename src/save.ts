@@ -2,6 +2,7 @@ import type { Faction, FactionId } from './data/factions';
 import { dailyBeats, joinDaily, type DailyRecord } from './data/day';
 import { FEATS, dueFeats, marksFrom, type Feat, type Fight, type Marks } from './data/feats';
 import { squadSize } from './data/hard';
+import { scenarioMark } from './data/scenarios';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
 import { readTrek, type Trek } from './sim/trek';
@@ -121,11 +122,13 @@ export function holdTrek(city: number): void {
   if (t && city > 0 && !(t.fighting && t.city === city)) setTrek({ ...t, city, fighting: true });
 }
 
-/** Đi trọn một chuyến ở mức này. */
-export function recordTrek(level: number): void {
-  if (level <= (save.trek ?? 0)) return;
-  save.trek = level;
-  changed(false);
+export const toldTale = (scenario: string): boolean => !!save.marks?.[scenarioMark(scenario)];
+
+/** Đi trọn một chuyến theo kịch bản này, ở mức này. */
+export function recordTrek(level: number, scenario: string): void {
+  const told = raise(save.marks ??= {}, scenarioMark(scenario), 1), higher = level > (save.trek ?? 0);
+  if (higher) save.trek = level;
+  if (told || higher) changed(false);
 }
 
 export const wonHard = (id: string): boolean => !!save.hard?.[id];

@@ -34,6 +34,12 @@ export const RELICS: Relic[] = [
   { id: 'battran', name: 'Bát trận đồ', desc: 'Địch đi chậm hơn 8%.', perks: { snare: 0.08 } },
   { id: 'ngocty', name: 'Ngọc tỷ truyền quốc', desc: 'Quân mình tăng 6% sát thương và 10% máu, tuyệt kỹ hồi nhanh hơn 8%.', perks: { atk: 0.06, hp: 0.1, haste: 0.08 } },
   { id: 'daluy', name: 'Lũy đá', desc: 'Thành thêm 5 độ bền.', perks: { city: 5 } },
+  { id: 'thanhlong', name: 'Thanh Long Yển Nguyệt Đao', desc: 'Quân mình tăng 6% sát thương, tướng và lính cận chiến đánh nhanh hơn 10%.', perks: { atk: 0.06, fury: 0.1 } },
+  { id: 'cungthan', name: 'Cung Dưỡng Do Cơ', desc: 'Quân mình tăng 6% sát thương, tướng và lính tay dài đánh nhanh hơn 10%.', perks: { atk: 0.06, rapid: 0.1 } },
+  { id: 'binhphap', name: 'Binh pháp Tôn Tử', desc: 'Tuyệt kỹ hồi nhanh hơn 12%, địch đi chậm hơn 4%.', perks: { haste: 0.12, snare: 0.04 } },
+  { id: 'tieuvi', name: 'Đàn Tiêu Vĩ', desc: 'Tuyệt kỹ hồi nhanh hơn 12%, quân mình tăng 8% máu.', perks: { haste: 0.12, hp: 0.08 } },
+  { id: 'minhquang', name: 'Giáp Minh Quang', desc: 'Quân mình tăng 12% máu, người rút lui trở lại sớm hơn 2 giây.', perks: { hp: 0.12, retreat: 2 } },
+  { id: 'dongtuoc', name: 'Ngói đài Đồng Tước', desc: 'Đầu mỗi trận có thêm 60 quân lương, mỗi đợt mới nhận thêm 10.', perks: { gold: 60, income: 10 } },
   { id: 'thomoc', name: 'Đội thợ mộc', desc: 'Sau mỗi trận thắng, thành tự sửa 2 độ bền.', mend: 2 },
 ];
 export const RELIC_BY_ID: Record<string, Relic> = Object.fromEntries(RELICS.map((r) => [r.id, r]));
@@ -61,7 +67,7 @@ export const TREK_RULES: TrekRule[] = [
   { desc: 'Người rút lui trở lại muộn hơn 4 giây.', perks: { retreat: -4 } },
   { desc: 'Địch mạnh hơn 8%.', foe: 0.08 },
   { desc: 'Địch đi nhanh hơn 6%.', perks: { snare: -0.06 } },
-  { desc: 'Địch mạnh hơn 8%, và thành chỉ còn 15 độ bền lúc lên đường.', foe: 0.08, worn: 5 },
+  { desc: 'Địch mạnh hơn 8%, và lúc lên đường thành đã mất sẵn 5 độ bền.', foe: 0.08, worn: 5 },
 ];
 export const TREK_LEVELS = TREK_RULES.length;
 
