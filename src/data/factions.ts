@@ -69,9 +69,10 @@ export function rosterOf(f: Faction): string[] {
   return [...f.starters, ...f.chapters.flatMap((c) => c.unlocks)];
 }
 
+/** Liên kết của phe, loại đặc biệt xếp trước. */
 export function bondsOf(f: Faction): Bond[] {
   const all = rosterOf(f);
-  return BONDS.filter((b) => b.members.every((m) => all.includes(m)));
+  return BONDS.filter((b) => b.members.every((m) => all.includes(m))).sort((a, b) => Number(!!b.special) - Number(!!a.special));
 }
 
 /** Lính thường mặc màu của phe; danh tướng giữ nguyên trang phục. */

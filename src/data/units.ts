@@ -178,14 +178,18 @@ export interface Bond {
   speed?: number;
   /** Phần giảm thời gian hồi tuyệt kỹ. */
   haste?: number;
+  /** Phần sát thương nhận vào được giảm. */
+  guard?: number;
+  /** Liên kết biểu tượng của phe: mạnh hơn hẳn và được tô nổi trong danh sách. */
+  special?: boolean;
 }
 
 export const BONDS: Bond[] = [
-  { id: 'daovien', name: 'Đào Viên kết nghĩa', members: ['luubi', 'quanvu', 'truongphi'], need: 3, atk: 0.2, desc: 'Lưu Bị, Quan Vũ, Trương Phi cùng ra trận: ba người tăng 20% sát thương.' },
+  { id: 'daovien', name: 'Đào Viên kết nghĩa', members: ['luubi', 'quanvu', 'truongphi'], need: 3, special: true, atk: 0.35, speed: 0.15, guard: 0.2, desc: 'Lưu Bị, Quan Vũ, Trương Phi cùng ra trận: ba người tăng 35% sát thương, 15% tốc đánh và giảm 20% sát thương nhận vào.' },
   { id: 'dongmon', name: 'Đồng môn Lư Thực', members: ['luubi', 'congtontoan'], need: 2, haste: 0.2, desc: 'Lưu Bị và Công Tôn Toản: tuyệt kỹ hồi nhanh hơn 20%.' },
-  { id: 'nguho', name: 'Ngũ Hổ tướng', members: ['quanvu', 'truongphi', 'trieuvan', 'masieu', 'hoangtrung'], need: 3, speed: 0.2, desc: 'Có ba trong năm Hổ tướng: họ đánh nhanh hơn 20%.' },
+  { id: 'nguho', name: 'Ngũ Hổ tướng', members: ['quanvu', 'truongphi', 'trieuvan', 'masieu', 'hoangtrung'], need: 3, special: true, atk: 0.25, speed: 0.3, desc: 'Có ba trong năm Hổ tướng: họ tăng 25% sát thương và đánh nhanh hơn 30%.' },
   { id: 'xichbich', name: 'Liên minh Tôn Lưu', members: ['giacatluong', 'chudu'], need: 2, atk: 0.3, desc: 'Gia Cát Lượng và Chu Du: cả hai tăng 30% sát thương.' },
-  { id: 'phuongso', name: 'Ngọa Long Phượng Sồ', members: ['giacatluong', 'bangthong'], need: 2, haste: 0.25, desc: 'Gia Cát Lượng và Bàng Thống: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'phuongso', name: 'Ngọa Long Phượng Sồ', members: ['giacatluong', 'bangthong'], need: 2, special: true, atk: 0.25, haste: 0.35, desc: 'Gia Cát Lượng và Bàng Thống: cả hai tăng 25% sát thương, tuyệt kỹ hồi nhanh hơn 35%.' },
   { id: 'bacphat', name: 'Lục xuất Kỳ Sơn', members: ['giacatluong', 'nguydien', 'khuongduy'], need: 2, atk: 0.15, desc: 'Có hai trong ba người Gia Cát Lượng, Ngụy Diên, Khương Duy: họ tăng 15% sát thương.' },
   { id: 'longphung', name: 'Long Phụng trình tường', members: ['luubi', 'tonthuonghuong'], need: 2, haste: 0.25, desc: 'Lưu Bị và Tôn Thượng Hương: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'phutuquan', name: 'Cha con họ Quan', members: ['quanvu', 'quanbinh'], need: 2, atk: 0.15, desc: 'Quan Vũ và Quan Bình: cả hai tăng 15% sát thương.' },
@@ -193,20 +197,20 @@ export const BONDS: Bond[] = [
   { id: 'dinhquanson', name: 'Phất cờ Định Quân', members: ['phapchinh', 'hoangtrung'], need: 2, haste: 0.25, desc: 'Pháp Chính và Hoàng Trung: tuyệt kỹ hồi nhanh hơn 25%.' },
 
   { id: 'hahau', name: 'Anh em Hạ Hầu', members: ['hahaudon', 'hahauuyen'], need: 2, atk: 0.15, desc: 'Hạ Hầu Đôn và Hạ Hầu Uyên: cả hai tăng 15% sát thương.' },
-  { id: 'hove', name: 'Hộ vệ của Ngụy vương', members: ['taothao', 'dienvi', 'huachu'], need: 3, speed: 0.25, desc: 'Tào Tháo có Điển Vi và Hứa Chử hộ giá: hai hộ vệ đánh nhanh hơn 25%.' },
-  { id: 'quansu', name: 'Trướng mưu Hứa Đô', members: ['tuanuc', 'quachgia', 'tumay', 'giahu'], need: 2, haste: 0.25, desc: 'Có hai trong bốn mưu sĩ Tuân Úc, Quách Gia, Tư Mã Ý, Giả Hủ: tuyệt kỹ của họ hồi nhanh hơn 25%.' },
-  { id: 'ngutu', name: 'Ngũ tử lương tướng', members: ['truonglieu', 'truongcap', 'tuhoang'], need: 2, atk: 0.2, desc: 'Có hai trong ba người Trương Liêu, Trương Cáp, Từ Hoảng: họ tăng 20% sát thương.' },
+  { id: 'hove', name: 'Hộ vệ của Ngụy vương', members: ['taothao', 'dienvi', 'huachu'], need: 3, special: true, atk: 0.25, speed: 0.3, guard: 0.2, desc: 'Tào Tháo có Điển Vi và Hứa Chử hộ giá: hai hộ vệ tăng 25% sát thương, đánh nhanh hơn 30%, cả ba giảm 20% sát thương nhận vào.' },
+  { id: 'quansu', name: 'Trướng mưu Hứa Đô', members: ['tuanuc', 'quachgia', 'tumay', 'giahu'], need: 2, special: true, atk: 0.2, haste: 0.35, desc: 'Có hai trong bốn mưu sĩ Tuân Úc, Quách Gia, Tư Mã Ý, Giả Hủ: họ tăng 20% sát thương, tuyệt kỹ hồi nhanh hơn 35%.' },
+  { id: 'ngutu', name: 'Ngũ tử lương tướng', members: ['truonglieu', 'truongcap', 'tuhoang'], need: 2, special: true, atk: 0.3, speed: 0.15, desc: 'Có hai trong ba người Trương Liêu, Trương Cáp, Từ Hoảng: họ tăng 30% sát thương và đánh nhanh hơn 15%.' },
   { id: 'hangtuong', name: 'Hàng tướng lập công', members: ['truonglieu', 'truongcap', 'bangduc', 'giahu'], need: 3, speed: 0.2, desc: 'Có ba trong bốn người Trương Liêu, Trương Cáp, Bàng Đức, Giả Hủ: họ đánh nhanh hơn 20%.' },
   { id: 'trinhan', name: 'Con mắt Tư Mã', members: ['tumay', 'dangngai'], need: 2, atk: 0.2, desc: 'Tư Mã Ý và Đặng Ngải: cả hai tăng 20% sát thương.' },
   { id: 'lacthuy', name: 'Duyên bến Lạc Thủy', members: ['taophi', 'chanco'], need: 2, haste: 0.25, desc: 'Tào Phi và Chân Cơ: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'phanthanh', name: 'Giải vây Phàn Thành', members: ['taonhan', 'tuhoang'], need: 2, speed: 0.2, desc: 'Tào Nhân và Từ Hoảng: cả hai đánh nhanh hơn 20%.' },
   { id: 'haiduong', name: 'Hai đường vào Thục', members: ['dangngai', 'chunghoi'], need: 2, atk: 0.2, desc: 'Đặng Ngải và Chung Hội: cả hai tăng 20% sát thương.' },
-  { id: 'tamthe', name: 'Tôn gia tam thế', members: ['tonkien', 'tonsach', 'tonquyen'], need: 2, atk: 0.15, desc: 'Có hai trong ba cha con Tôn Kiên, Tôn Sách, Tôn Quyền: họ tăng 15% sát thương.' },
+  { id: 'tamthe', name: 'Tôn gia tam thế', members: ['tonkien', 'tonsach', 'tonquyen'], need: 2, special: true, atk: 0.3, guard: 0.15, desc: 'Có hai trong ba cha con Tôn Kiên, Tôn Sách, Tôn Quyền: họ tăng 30% sát thương và giảm 15% sát thương nhận vào.' },
   { id: 'laotuong', name: 'Lão tướng Giang Đông', members: ['hoangcai', 'handuong', 'trinhpho'], need: 2, haste: 0.2, desc: 'Có hai trong ba lão tướng Hoàng Cái, Hàn Đương, Trình Phổ: tuyệt kỹ của họ hồi nhanh hơn 20%.' },
   { id: 'tonggiac', name: 'Tổng giác chi giao', members: ['tonsach', 'chudu'], need: 2, speed: 0.2, desc: 'Đôi bạn Tôn Sách và Chu Du: cả hai đánh nhanh hơn 20%.' },
   { id: 'dongtuoc', name: 'Khúc đàn lầu Đồng Tước', members: ['chudu', 'tieukieu'], need: 2, haste: 0.25, desc: 'Chu Du và Tiểu Kiều: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'cuuchua', name: 'Liều thân cứu chúa', members: ['tonquyen', 'chuthai'], need: 2, haste: 0.25, desc: 'Tôn Quyền và Chu Thái: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'phutuluc', name: 'Cha con họ Lục', members: ['lucton', 'lukhang'], need: 2, haste: 0.25, desc: 'Lục Tốn và Lục Kháng: tuyệt kỹ hồi nhanh hơn 25%.' },
-  { id: 'dodoc', name: 'Tứ đại đô đốc', members: ['chudu', 'lotuc', 'lumong', 'lucton'], need: 3, haste: 0.3, desc: 'Có ba trong bốn đô đốc: tuyệt kỹ của họ hồi nhanh hơn 30%.' },
-  { id: 'hothan', name: 'Giang Biểu hổ thần', members: ['thaisutu', 'camninh', 'hoangcai', 'handuong', 'chuthai', 'tuthinh', 'trinhpho', 'dinhphung'], need: 3, speed: 0.2, desc: 'Có ba trong tám người Thái Sử Từ, Cam Ninh, Hoàng Cái, Hàn Đương, Chu Thái, Từ Thịnh, Trình Phổ, Đinh Phụng: họ đánh nhanh hơn 20%.' },
+  { id: 'dodoc', name: 'Tứ đại đô đốc', members: ['chudu', 'lotuc', 'lumong', 'lucton'], need: 3, special: true, atk: 0.25, haste: 0.4, desc: 'Có ba trong bốn đô đốc Chu Du, Lỗ Túc, Lữ Mông, Lục Tốn: họ tăng 25% sát thương, tuyệt kỹ hồi nhanh hơn 40%.' },
+  { id: 'hothan', name: 'Giang Biểu hổ thần', members: ['thaisutu', 'camninh', 'hoangcai', 'handuong', 'chuthai', 'tuthinh', 'trinhpho', 'dinhphung'], need: 3, special: true, atk: 0.15, speed: 0.3, desc: 'Có ba trong tám người Thái Sử Từ, Cam Ninh, Hoàng Cái, Hàn Đương, Chu Thái, Từ Thịnh, Trình Phổ, Đinh Phụng: họ tăng 15% sát thương và đánh nhanh hơn 30%.' },
 ];

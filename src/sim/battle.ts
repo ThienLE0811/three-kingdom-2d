@@ -19,6 +19,8 @@ export const DRIVE_MAX = 9;
 /** Lúc gượng đánh: mạnh thêm bấy nhiêu, được chữa tới mức này thì khỏi lui. */
 const STAND_ATK = 0.6;
 const STAND_SAVED = 0.4;
+/** Nhiều liên kết cộng lại cũng chỉ rút ngắn được tới chừng này. */
+const HASTE_CAP = 0.6;
 const WAVE_GAP = 16;
 /** Yên tĩnh bấy nhiêu giây thì coi như hết giao chiến. */
 const CALM_TIME = 2;
@@ -317,7 +319,7 @@ export class Battle {
     for (const b of this.bonds) if (!before.includes(b)) this.events.push({ k: 'bond', bond: b });
   }
 
-  private bondSum(u: Unit, key: 'atk' | 'speed' | 'haste'): number {
+  private bondSum(u: Unit, key: 'atk' | 'speed' | 'haste' | 'guard'): number {
     let s = 0;
     for (const b of this.bonds) if (b.members.includes(u.def.id)) s += b[key] ?? 0;
     return s;
@@ -346,7 +348,7 @@ export class Battle {
 
   /** Phần sát thương được giảm. */
   guardOf(u: Unit): number {
-    return Math.min(0.75, this.auraSum(u, 'guard') + (u.guardUntil > this.time ? u.guard : 0));
+    return Math.min(0.75, this.bondSum(u, 'guard') + this.auraSum(u, 'guard') + (u.guardUntil > this.time ? u.guard : 0));
   }
 
   incomeOf(u: Unit): number {
@@ -379,7 +381,7 @@ export class Battle {
   }
 
   skillCooldown(u: Unit): number {
-    return u.def.skill ? u.def.skill.cooldown * (1 - this.bondSum(u, 'haste')) : 0;
+    return u.def.skill ? u.def.skill.cooldown * (1 - Math.min(HASTE_CAP, this.bondSum(u, 'haste'))) : 0;
   }
 
   // ---------- Đợt quân ----------

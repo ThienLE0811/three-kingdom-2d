@@ -414,6 +414,9 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .squad-info { flex: 1; min-height: 4em; line-height: 1.33; }
 .squad-bonds { display: grid; gap: 5px; margin-top: 14px; font-size: 15.5px; line-height: 1.3; color: #b9d5cf; }
 .squad-bonds .on { color: #9fe3bf; }
+/* Liên kết biểu tượng của phe */
+.special strong { color: var(--gold); }
+.special em { font-style: normal; font-weight: 800; font-size: 0.82em; color: #7c1f12; background: var(--gold); border-radius: 3px; padding: 1px 6px; margin-right: 2px; white-space: nowrap; }
 .squad-go { position: sticky; bottom: 0; display: flex; align-items: center; gap: 20px; margin: 14px -24px 0; padding: 12px 24px; background: var(--deep); border-top: 1.5px solid rgb(233 197 103 / 0.4); }
 .squad-go .btn { flex: none; min-width: 200px; }
 .result-note { margin-top: 14px; color: #ffe48a; }

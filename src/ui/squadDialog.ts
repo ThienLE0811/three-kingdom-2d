@@ -69,8 +69,9 @@ export function muster(faction: Faction, index: number, endless: boolean, go: ()
     for (const { id, el } of cards) el.setAttribute('aria-pressed', String(squad.has(id)));
     setText(count, `${squad.size}/${SQUAD_SIZE}`);
     ready.disabled = !squad.size;
-    fill(links, ...bondStates(bondsOf(faction), [...squad], owned).map(({ bond, on, have, missing }) => h('li', { class: on ? 'on' : '' },
+    fill(links, ...bondStates(bondsOf(faction), [...squad], owned).map(({ bond, on, have, missing }) => h('li', { class: `${on ? 'on' : ''}${bond.special ? ' special' : ''}` },
       h('strong', {}, `${bond.name}. `),
+      bond.special ? h('em', {}, 'Đặc biệt') : null, bond.special ? ' ' : null,
       on ? bond.desc : `Cần thêm ${bond.need - have} người: ${missing.map((id) => UNIT_BY_ID[id].name).join(', ')}.`)));
     links.hidden = !links.childElementCount;
   }

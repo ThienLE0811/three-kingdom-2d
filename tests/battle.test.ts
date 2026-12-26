@@ -85,7 +85,9 @@ describe('giao tranh', () => {
     expect(b.attackOf(quan)).toBeCloseTo(44 * 1.2);
     b.place('truongphi', 9, 5);
     expect(b.bonds.map((x) => x.id)).toContain('daovien');
-    expect(b.attackOf(quan)).toBeCloseTo(44 * 1.4);
+    expect(b.attackOf(quan)).toBeCloseTo(44 * 1.55);
+    expect(b.guardOf(quan)).toBeCloseTo(0.2);
+    expect(b.intervalOf(quan)).toBeCloseTo(1.15 / 1.25);
   });
   test('Lưu Bị chữa thương và tăng tốc đánh cho người đứng gần', () => {
     const b = fresh();

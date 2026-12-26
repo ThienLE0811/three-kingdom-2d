@@ -44,6 +44,11 @@ test.each(FACTIONS)('phe $name: đội hình, liên kết và chủ tướng vô
   for (const id of f.endlessBosses) expect(ENEMY_BY_ID[id]?.boss, id).toBe(true);
 });
 
+test('lời tả liên kết ghi đúng con số, mỗi phe có ba liên kết đặc biệt', () => {
+  for (const b of BONDS) for (const n of [b.atk, b.speed, b.haste, b.guard]) if (n) expect(b.desc, b.id).toContain(`${Math.round(n * 100)}%`);
+  for (const f of FACTIONS) expect(bondsOf(f).slice(0, 4).map((b) => !!b.special), f.id).toEqual([true, true, true, false]);
+});
+
 test('không có tướng hay liên kết nào bị bỏ quên', () => {
   const used = new Set(FACTIONS.flatMap(rosterOf));
   expect(UNITS.filter((u) => !used.has(u.id)).map((u) => u.id)).toEqual([]);
