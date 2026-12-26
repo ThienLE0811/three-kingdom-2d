@@ -74,6 +74,12 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  mitruc(b, u) {
+    if (!b.near(u.x, u.y, u.def.range).length || !b.earn(u, 20 + 5 * (u.level - 1))) return false;
+    hurry(b, u, 1, 5);
+    return true;
+  },
+
   luubi(b, u) {
     bless(b, u, '#ffe48a');
     return true;

@@ -111,7 +111,7 @@ export const THUC_CHAPTERS: Chapter[] = [
       [g('xungxa', 1, 1, 2), g('ky', 8, 0.7), g('phap', 2, 2, 4)],
       [g('linh', 14, 0.5), g('quanhoi', 1, 1, 6), g('cung', 6, 0.9, 7), g('phap', 2, 2, 9)],
     ],
-    unlocks: ['thuongbinh'],
+    unlocks: ['thuongbinh', 'mitruc'],
     intro: [
       { who: null, text: 'Quản Hợi vây thành đòi lương một vạn hộc. Khổng Dung nhớ tới một người mới chỉ nghe tên.' },
       { who: 'thaisutu', text: 'Khổng Bắc Hải nghe tiếng ngài nhân nghĩa, hay cứu người lúc nguy cấp. Tôi liều chết phá vây đến đây xin cứu binh!' },
@@ -121,6 +121,7 @@ export const THUC_CHAPTERS: Chapter[] = [
     outro: [
       { who: 'quanhoi', text: 'Chỉ đi mượn lương... mà lại gặp phải Quan Vũ...' },
       { who: 'thaisutu', text: 'Ơn của Khổng Bắc Hải tôi đã trả xong. Hẹn các vị ngày khác gặp lại.' },
+      { who: 'mitruc', text: 'Tôi là Mi Trúc, từ Từ Châu đi cầu viện cho Đào sứ quân. Nhà có ít của cải, cung ngựa cũng tạm được, xin theo ngài.' },
     ],
   },
   {

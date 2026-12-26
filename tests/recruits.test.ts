@@ -78,6 +78,17 @@ test('Đại Kiều trả tuyệt kỹ cho người đánh đau nhất đang ch�
   expect(SKILLS.daikieu(b, u)).toBe(false);
 });
 
+test('Mi Trúc góp quân lương theo cấp rồi bắn nhanh gấp đôi, không có địch thì giữ chiêu', () => {
+  const b = fresh(), u = put(b, 'mitruc');
+  expect(SKILLS.mitruc(b, u)).toBe(false);
+  foe(b, u);
+  u.level = 3;
+  const [gold, pace] = [b.gold, b.intervalOf(u)];
+  expect(SKILLS.mitruc(b, u)).toBe(true);
+  expect(b.gold).toBe(gold + 30);
+  expect(b.intervalOf(u)).toBeCloseTo(pace / 2);
+});
+
 test('Công Tôn Toản giục đồng đội đứng gần', () => {
   const b = fresh(), u = put(b, 'congtontoan'), o = put(b, 'lubu');
   foe(b, u);

@@ -63,6 +63,13 @@ const THUC_UNITS: UnitDef[] = [
     look: { face: SKIN, robe: '#8a7350', trim: '#4e9a82', hat: 'bald', hatColor: '#f2ead8', beard: 'long', beardColor: '#f2ead8', weapon: 'gourd' },
   },
   {
+    ...general, id: 'mitruc', name: 'Mi Trúc', epithet: 'Phú thương Từ Châu', role: 'ranged',
+    cost: 110, hp: 380, atk: 18, interval: 0.75, range: 2.8, block: 0, attack: 'arrow',
+    desc: 'Bắn nhanh, giá rẻ. Tuyệt kỹ góp thêm quân lương.',
+    skill: { name: 'Dốc nhà giúp chủ', desc: 'Nhận ngay 20 quân lương, mỗi cấp thêm 5, rồi bắn nhanh gấp đôi trong 5 giây.', cooldown: 28 },
+    look: { face: SKIN, robe: '#7a6a34', trim: '#f0cf7a', hat: 'cap', hatColor: '#4a3f24', beard: 'goatee', beardColor: '#17191c', weapon: 'bow' },
+  },
+  {
     ...general, id: 'trieuvan', name: 'Triệu Vân', epithet: 'Thường Sơn Triệu Tử Long', role: 'melee',
     cost: 180, hp: 1100, atk: 38, interval: 0.6, range: 1.25, block: 2, attack: 'slash',
     desc: 'Thương nhanh, dồn sát thương rất mạnh vào một mục tiêu.',
@@ -192,6 +199,7 @@ export const BONDS: Bond[] = [
   { id: 'bacphat', name: 'Lục xuất Kỳ Sơn', members: ['giacatluong', 'nguydien', 'khuongduy'], need: 2, atk: 0.15, desc: 'Có hai trong ba người Gia Cát Lượng, Ngụy Diên, Khương Duy: họ tăng 15% sát thương.' },
   { id: 'longphung', name: 'Long Phụng trình tường', members: ['luubi', 'tonthuonghuong'], need: 2, haste: 0.25, desc: 'Lưu Bị và Tôn Thượng Hương: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'phutuquan', name: 'Cha con họ Quan', members: ['quanvu', 'quanbinh', 'quanhung'], need: 2, atk: 0.15, desc: 'Có hai trong ba cha con Quan Vũ, Quan Bình, Quan Hưng: họ tăng 15% sát thương.' },
+  { id: 'donha', name: 'Hoạn nạn có nhau', members: ['luubi', 'mitruc'], need: 2, haste: 0.2, desc: 'Lưu Bị và Mi Trúc: tuyệt kỹ hồi nhanh hơn 20%.' },
   { id: 'phututruong', name: 'Cha con họ Trương', members: ['truongphi', 'truongbao'], need: 2, guard: 0.15, desc: 'Trương Phi và Trương Bào: cả hai giảm 15% sát thương nhận vào.' },
   { id: 'nghiade', name: 'Nối nghĩa vườn đào', members: ['quanhung', 'truongbao'], need: 2, atk: 0.2, desc: 'Quan Hưng và Trương Bào: cả hai tăng 20% sát thương.' },
   { id: 'tiencu', name: 'Quay ngựa tiến cử', members: ['tuthu', 'giacatluong'], need: 2, atk: 0.2, desc: 'Từ Thứ và Gia Cát Lượng: cả hai tăng 20% sát thương.' },

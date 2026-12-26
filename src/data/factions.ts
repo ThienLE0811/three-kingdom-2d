@@ -53,7 +53,7 @@ export const FACTIONS: Faction[] = [
     id: 'thuc', name: 'Thục', lord: 'luubi', escorts: ['quanvu', 'truongphi'], color: '#2f7d57', dark: '#143f30',
     style: 'Ngũ Hổ tướng dồn sát thương cực mạnh, đứng gần Lưu Bị lại càng mạnh. Dễ làm quen nhất.',
     starters: ['daobinh', 'cungthu', 'quanvu', 'truongphi', 'luubi'],
-    line: ['quanvu', 'truongphi', 'luubi', 'giacatluong', 'nguyetanh', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'hoada', 'bangthong', 'phapchinh', 'nguydien', 'truongbao', 'quanhung', 'khuongduy'],
+    line: ['quanvu', 'truongphi', 'luubi', 'giacatluong', 'nguyetanh', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'mitruc', 'hoada', 'bangthong', 'phapchinh', 'nguydien', 'truongbao', 'quanhung', 'khuongduy'],
     chapters: THUC_CHAPTERS,
     acts: ['Kết nghĩa vườn đào', 'Ba lần đến lều cỏ', 'Dựng nghiệp Tây Thục', 'Nối chí Khổng Minh', 'Dựng lại cờ Hán'],
     endlessBosses: [
