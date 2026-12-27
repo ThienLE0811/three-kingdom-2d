@@ -2,6 +2,7 @@ import type { BossAbility, Chapter, EnemyDef, Group, UnitDef } from '../data/typ
 import { BONDS, UNIT_BY_ID, type Bond } from '../data/units';
 import { factionOf } from '../data/factions';
 import { NO_PERKS, type Perks } from '../data/upgrades';
+import { BRANCHES, FORK_LEVEL, branched } from '../data/branches';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { PHASES, type Phase } from '../data/phases';
 import { BOSS_EVERY, BOSS_LEAK_CAP, ENDLESS_GOLD, MAX_OVERLAP, REPAIR, endlessAtk, endlessBossAtk, endlessBossHp, endlessHp, endlessWave } from './endless';
@@ -32,6 +33,8 @@ const CALM_TIME = 2;
 
 export interface Unit {
   uid: number;
+  /** Hướng đã chọn khi rẽ nhánh. */
+  path?: 0 | 1;
   def: UnitDef;
   c: number;
   r: number;
@@ -179,8 +182,10 @@ export interface DamageOpts { magic?: boolean; pierce?: boolean; crit?: boolean;
 
 interface Spawn { t: number; type: string; lane: number; wave: number }
 
-/** Điều khác thường của thử thách ngày. */
+/** Điều riêng của từng kiểu trận, phần lớn là của thử thách ngày. */
 export interface Twist {
+  /** Tướng được rẽ nhánh khi nâng cấp. */
+  forks?: boolean;
   /** Nguồn ngẫu nhiên chỉ dùng để sinh đợt quân, để ai cũng gặp cùng những đợt đó. */
   waves?: () => number;
   /** Máu địch nhân lên bấy nhiêu lần. */
@@ -248,6 +253,8 @@ export class Battle {
 
   /** Người đang ra đòn, để biết công thuộc về ai. */
   private actor: Unit | null = null;
+  /** Đòn đang ra là tuyệt kỹ. */
+  private casting = false;
   private readonly seen = new Set<string>();
   private spawns: Spawn[] = [];
   private uid = 1;
@@ -351,13 +358,25 @@ export class Battle {
     return def.hp * levelHp(level) * (1 + this.perks.hp);
   }
 
-  upgrade(u: Unit): boolean {
+  /** Lần nâng cấp tới có phải chọn hướng không. */
+  atFork(u: Unit): boolean {
+    return !!this.twist.forks && u.level === FORK_LEVEL - 1 && u.path === undefined && !!BRANCHES[u.def.id];
+  }
+
+  /** Tới chỗ rẽ nhánh thì phải có `pick`, thiếu thì không nâng. */
+  upgrade(u: Unit, pick?: 0 | 1): boolean {
     if (u.level >= this.maxLevel(u.def)) return false;
+    const fork = this.atFork(u);
+    if (fork && pick === undefined) return false;
     const cost = upgradeCost(u.def, u.level);
     if (this.gold < cost) return false;
     this.gold -= cost;
     u.spent += cost;
     u.level++;
+    if (fork) {
+      u.path = pick;
+      u.def = branched(u.def, pick!);
+    }
     const max = this.hpAt(u.def, u.level);
     if (u.down <= 0) u.hp += max - u.maxHp;
     u.maxHp = max;
@@ -436,7 +455,13 @@ export class Battle {
     mul += DRIVE * u.drive;
     if (u.standUntil) mul += STAND_ATK;
     if (u.atkBuffUntil > this.time) mul += u.atkBuff;
+    if (this.casting && this.actor === u) mul *= u.def.skill?.power ?? 1;
     return u.def.atk * levelAtk(u.level) * mul * (1 + this.perks.atk);
+  }
+
+  /** Sát thương một đòn thường. */
+  hitOf(u: Unit): number {
+    return this.attackOf(u) * (u.def.hit ?? 1);
   }
 
   intervalOf(u: Unit): number {
@@ -547,10 +572,11 @@ export class Battle {
   }
 
   /** Mọi thứ xảy ra trong `fn` là công của tướng này. */
-  private as<T>(u: Unit | null, fn: () => T): T {
-    const before = this.actor;
+  private as<T>(u: Unit | null, fn: () => T, casting = false): T {
+    const before = this.actor, was = this.casting;
     this.actor = u;
-    try { return fn(); } finally { this.actor = before; }
+    this.casting = casting;
+    try { return fn(); } finally { this.actor = before; this.casting = was; }
   }
 
   // ---------- Sát thương ----------
@@ -559,6 +585,7 @@ export class Battle {
     if (e.dead || this.turning(e)) return;
     let v = o.magic || o.pierce ? amount : (amount * 100) / (100 + e.def.armor);
     if (e.weakUntil > this.time) v *= 1 + e.weak;
+    if (e.def.boss && !o.linked) v *= 1 + (this.actor?.def.vsBoss ?? 0);
     this.events.push({ k: 'hit', x: e.x, y: e.y, amount: v, crit: !!o.crit, magic: !!o.magic });
     let dealt = 0;
     if (e.shield > 0) {
@@ -814,11 +841,12 @@ export class Battle {
     if (kind === 'heal') return this.mend(u, this.attackOf(u));
     const mended = !!u.def.mend && this.mend(u, this.attackOf(u) * u.def.mend);
 
-    const targets = this.pickTargets(u, kind === 'cleave' ? 6 : kind === 'multi' || kind === 'mirror' ? 3 : kind === 'chain' ? 2 : 1);
+    const most = u.def.targets ?? (kind === 'cleave' ? 6 : kind === 'multi' || kind === 'mirror' || kind === 'lightning' ? 3 : kind === 'chain' ? 2 : 1);
+    const targets = this.pickTargets(u, kind === 'lightning' ? 1 : most);
     if (!targets.length) return mended;
     const first = targets[0];
     if (Math.abs(first.x - u.x) > 0.05) u.facing = first.x > u.x ? 1 : -1;
-    const atk = this.attackOf(u);
+    const atk = this.hitOf(u);
 
     switch (kind) {
       case 'slash':
@@ -835,8 +863,9 @@ export class Battle {
         break;
       case 'fire':
         this.shoot('fire', u, first, 0.25, (s) => {
-          this.events.push({ k: 'fire', x: s.tx, y: s.ty, r: 1 });
-          for (const e of this.near(s.tx, s.ty, 1)) {
+          const r = u.def.blast ?? 1;
+          this.events.push({ k: 'fire', x: s.tx, y: s.ty, r });
+          for (const e of this.near(s.tx, s.ty, r)) {
             this.hurtEnemy(e, atk, { magic: true });
             this.burnEnemy(e, atk * 0.35, 3);
             this.chill(u, e);
@@ -845,8 +874,9 @@ export class Battle {
         break;
       case 'ice':
         this.shoot('ice', u, first, 0.1, (s) => {
-          this.events.push({ k: 'frost', x: s.tx, y: s.ty, r: 0.9 });
-          for (const e of this.near(s.tx, s.ty, 0.9)) {
+          const r = u.def.blast ?? 0.9;
+          this.events.push({ k: 'frost', x: s.tx, y: s.ty, r });
+          for (const e of this.near(s.tx, s.ty, r)) {
             this.hurtEnemy(e, atk, { magic: true });
             this.slowEnemy(e, e.def.boss ? 0.18 : 0.35, 2);
           }
@@ -877,7 +907,7 @@ export class Battle {
         break;
       case 'lightning': {
         const chain: Enemy[] = [first];
-        while (chain.length < 3) {
+        while (chain.length < most) {
           const from = chain[chain.length - 1];
           const next = this.near(from.x, from.y, 1.8).find((e) => !chain.includes(e));
           if (!next) break;
@@ -937,8 +967,8 @@ export class Battle {
 
   shoot(kind: ShotKind, from: { x: number; y: number }, target: Enemy | Unit, extra: number, land: (s: Shot) => void): void {
     const d = dist(from.x, from.y, target.x, target.y);
-    const by = this.actor;
-    this.shots.push({ kind, x: from.x, y: from.y - 0.4, tx: target.x, ty: target.y, target, t: 0, dur: 0.06 + d / 11 + extra, land: (s) => this.as(by, () => land(s)) });
+    const by = this.actor, { casting } = this;
+    this.shots.push({ kind, x: from.x, y: from.y - 0.4, tx: target.x, ty: target.y, target, t: 0, dur: 0.06 + d / 11 + extra, land: (s) => this.as(by, () => land(s), casting) });
     this.events.push({ k: 'shoot', kind });
   }
 
@@ -1125,7 +1155,7 @@ export class Battle {
 
   castSkill(u: Unit): boolean {
     if (!u.def.skill || u.skillCd > 0 || u.down > 0 || u.stun > 0 || this.state !== 'playing') return false;
-    if (!this.as(u, () => SKILLS[u.def.id](this, u))) return false;
+    if (!this.as(u, () => SKILLS[u.def.id](this, u), true)) return false;
     u.skillCd = this.skillCooldown(u);
     u.lastAttack = this.time;
     this.events.push({ k: 'skill', unit: u });

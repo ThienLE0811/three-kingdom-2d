@@ -338,6 +338,15 @@ ul { list-style: none; padding: 0; }
 .pop .next { color: #9fe3bf; }
 .skill-desc { font-size: 15.5px; margin-bottom: 10px; }
 .pop-actions { display: grid; gap: 6px; }
+.path-name { font-weight: 800; color: #ffd84d; }
+.forks { display: grid; gap: 6px; margin-top: 8px; }
+.fork-ask { font-weight: 800; color: var(--gold); }
+.btn.fork { display: grid; gap: 2px; white-space: normal; text-align: left; line-height: 1.25; }
+.btn.fork span { font-weight: 500; font-size: 15px; }
+.ways { margin: 6px 0 0; padding-left: 18px; }
+.ways li + li { margin-top: 4px; }
+.ways strong { color: #ffd84d; }
+.ways-lead { margin-bottom: 16px; }
 .btn.skill:not(:disabled) { background: var(--gold); color: var(--ink); }
 
 /* ---------- Hộp thoại ---------- */

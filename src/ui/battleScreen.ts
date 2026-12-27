@@ -1,6 +1,7 @@
 import { ROLE_NAME, type UnitDef } from '../data/types';
 import { lookIn, type Faction } from '../data/factions';
 import { ENEMY_BY_ID } from '../data/enemies';
+import { BRANCHES } from '../data/branches';
 import { hardExtra, harden, type Mode } from '../data/hard';
 import { dayLabel } from '../data/day';
 import type { Phase } from '../data/phases';
@@ -44,7 +45,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   const { chapters } = faction;
   const endless = mode === 'endless', hard = mode === 'hard';
   const chapter = trek ? chapterOf(trek) : hard ? harden(chapters[index]) : chapters[index];
-  const battle = trek ? trekBattle(trek) : new Battle(chapter, Math.random, endless, daily?.perks ?? perksFor(faction, endless), daily?.twist());
+  const battle = trek ? trekBattle(trek) : new Battle(chapter, Math.random, endless, daily?.perks ?? perksFor(faction, endless), daily?.twist() ?? { forks: faction.forks });
   const oldStars = save.stars[chapter.id] ?? 0;
   const hadHard = wonHard(chapter.id);
   const bestNow = () => (daily ? dailyScore(daily.day) : save.best[chapter.id] ?? 0);
@@ -209,7 +210,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       }
       return setPlacing(def);
     }
-    const u = battle.units.find((o) => o.def === def)!;
+    const u = battle.units.find((o) => o.def.id === def.id)!;
     if (def.skill && u.skillCd <= 0 && !paused) {
       cast(u);
       return;
@@ -322,6 +323,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     const { def } = u;
     const maxed = u.level >= battle.maxLevel(def);
     const cost = maxed ? 0 : upgradeCost(def, u.level);
+    const fork = battle.atFork(u);
+    const ways = BRANCHES[def.id];
     const ready = !!def.skill && u.skillCd <= 0 && u.down <= 0;
     const key = [u.uid, u.level, battle.gold >= cost, ready, Math.ceil(Math.max(0, u.skillCd)), Math.round(battle.attackOf(u)), Math.ceil(u.hp / 10), Math.ceil(u.down), battle.inCombat(u), battle.blockOf(u), battle.intervalOf(u).toFixed(1), battle.guardOf(u).toFixed(2)].join();
     if (key === popKey) return;
@@ -329,9 +332,9 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     popKey = key;
 
     const row = (label: string, now: string, next?: string) =>
-      h('div', {}, h('dt', {}, label), h('dd', {}, now, next && !maxed && h('span', { class: 'next' }, ` lên ${next}`)));
+      h('div', {}, h('dt', {}, label), h('dd', {}, now, next && !maxed && !fork && h('span', { class: 'next' }, ` lên ${next}`)));
     const grow = levelAtk(u.level + 1) / levelAtk(u.level);
-    const atk = battle.attackOf(u);
+    const atk = battle.hitOf(u);
     const stats = h('dl', {},
       def.atk > 0 && row(def.attack === 'heal' ? 'Hồi máu' : 'Sát thương', String(Math.round(atk)), String(Math.round(atk * grow))),
       !!def.mend && row('Chữa mỗi đòn', String(Math.round(atk * def.mend)), String(Math.round(atk * grow * def.mend))),
@@ -347,13 +350,18 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       def.block > 0 && row('Chặn', `${battle.blockOf(u)} tên`));
     fill(pop,
       h('header', {},
-        h('div', {}, h('h3', {}, def.name), h('p', { class: `role ${def.role}` }, `${ROLE_NAME[def.role]}, cấp ${u.level}`)),
+        h('div', {}, h('h3', {}, def.name), h('p', { class: `role ${def.role}` }, `${ROLE_NAME[def.role]}, cấp ${u.level}`), u.path !== undefined && h('p', { class: 'path-name' }, ways[u.path].name)),
         h('button', { class: 'btn x', 'aria-label': 'Đóng', 'data-act': 'close', onclick: () => select(null) }, '×')),
+      // Đặt trên cùng để màn hình thấp không phải cuộn mới thấy.
+      fork ? h('div', { class: 'forks' }, h('p', { class: 'fork-ask' }, `Nâng cấp: ${cost}. Chọn một hướng:`), ...ways.map((w, i) => h('button', {
+        class: 'btn primary fork', 'data-act': `up${i}`, disabled: battle.gold < cost,
+        onclick: () => upgrade(u, i as 0 | 1),
+      }, h('strong', {}, w.name), h('span', {}, w.desc)))) : null,
       stats,
       def.skill ? h('p', { class: 'skill-desc' }, def.skill.desc) : null,
       h('div', { class: 'pop-actions' },
         def.skill ? h('button', { class: 'btn skill', 'data-act': 'skill', disabled: !ready, onclick: () => cast(u) }, ready ? def.skill.name : `${def.skill.name} (${Math.ceil(Math.max(u.skillCd, u.down))} giây)`) : null,
-        h('button', {
+        !fork && h('button', {
           class: 'btn primary', 'data-act': 'up', disabled: maxed || battle.gold < cost,
           onclick: () => upgrade(u),
         }, maxed ? 'Đã đạt cấp cao nhất' : `Nâng cấp: ${cost}`),
@@ -377,8 +385,9 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     pop.style.left = `${Math.max(4, right ? x + tile * 0.8 : x - tile * 0.8 - pop.offsetWidth)}px`;
     pop.style.top = `${Math.max(4, Math.min(s.height - pop.offsetHeight - 4, y - pop.offsetHeight / 2))}px`;
   }
-  function upgrade(u: Unit): void {
-    if (battle.upgrade(u)) playUi('upgrade');
+  function upgrade(u: Unit, pick?: 0 | 1): void {
+    if (battle.upgrade(u, pick)) playUi('upgrade');
+    else if (pick === undefined && battle.atFork(u)) say(`${u.def.name} tới lúc chọn hướng. Bấm một trong hai hướng ở bảng thông tin.`);
     else {
       playUi('deny');
       say(u.level >= battle.maxLevel(u.def) ? `${u.def.name} đã đạt cấp cao nhất.` : 'Chưa đủ quân lương để nâng cấp.');
@@ -430,7 +439,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     for (const { def, el, sub, count } of cards) {
       const n = battle.count(def.id);
       const fielded = n >= def.limit;
-      const u = def.soldier ? undefined : battle.units.find((o) => o.def === def);
+      const u = def.soldier ? undefined : battle.units.find((o) => o.def.id === def.id);
       const ready = !!u && u.skillCd <= 0 && u.down <= 0;
       el.classList.toggle('fielded', !!u);
       el.classList.toggle('ready', ready);

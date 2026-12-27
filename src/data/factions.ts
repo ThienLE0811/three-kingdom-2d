@@ -15,6 +15,8 @@ export interface Faction {
   house?: string;
   /** Chiến dịch riêng: bản đồ và tướng của phe này không xuất hiện ở viễn chinh hay thử thách ngày. */
   apart?: boolean;
+  /** Tướng rẽ nhánh khi nâng cấp trong chiến dịch của phe này. Mọi tướng của phe phải có mặt trong `BRANCHES`. */
+  forks?: boolean;
   lord: string;
   /** Hai người đứng hai bên chúa công trên lá cờ chọn phe. */
   escorts: [string, string];
@@ -53,7 +55,7 @@ export const FACTIONS: Faction[] = [
     ],
   },
   {
-    id: 'thuc', name: 'Thục', lord: 'luubi', escorts: ['quanvu', 'truongphi'], color: '#2f7d57', dark: '#143f30',
+    id: 'thuc', name: 'Thục', forks: true, lord: 'luubi', escorts: ['quanvu', 'truongphi'], color: '#2f7d57', dark: '#143f30',
     style: 'Ngũ Hổ tướng dồn sát thương cực mạnh, đứng gần Lưu Bị lại càng mạnh. Dễ làm quen nhất.',
     starters: ['daobinh', 'cungthu', 'quanvu', 'truongphi', 'luubi'],
     line: ['quanvu', 'truongphi', 'luubi', 'giacatluong', 'nguyetanh', 'trieuvan', 'hoangtrung', 'tonthuonghuong', 'masieu', 'quanbinh', 'tuthu', 'mitruc', 'hoada', 'bangthong', 'phapchinh', 'nguydien', 'truongbao', 'quanhung', 'khuongduy'],

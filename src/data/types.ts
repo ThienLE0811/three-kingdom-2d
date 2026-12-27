@@ -53,6 +53,14 @@ export interface UnitDef {
   attack: AttackKind;
   /** Ứng với `kind` của quân địch. */
   bonusVs?: { type: string; mul: number };
+  /** Sát thương cộng thêm lên chủ tướng, cả đòn thường lẫn tuyệt kỹ. */
+  vsBoss?: number;
+  /** Đòn thường nhân lên bấy nhiêu lần, tuyệt kỹ không đổi. */
+  hit?: number;
+  /** Số mục tiêu mỗi đòn, bỏ trống thì theo kiểu đánh. */
+  targets?: number;
+  /** Bán kính vụ nổ, bỏ trống thì theo kiểu đánh. */
+  blast?: number;
   pierce?: boolean;
   crit?: number;
   targetStrongest?: boolean;
@@ -82,7 +90,7 @@ export interface UnitDef {
   growth?: number;
   desc: string;
   /** `auto`: khi nào máy nên tự tung. Bỏ trống: khi có vài tên địch ở gần. */
-  skill?: { name: string; desc: string; cooldown: number; auto?: 'heal' | 'revive' | 'always' };
+  skill?: { name: string; desc: string; cooldown: number; auto?: 'heal' | 'revive' | 'always'; /** Sức tuyệt kỹ nhân lên bấy nhiêu lần. */ power?: number };
   look: Look;
 }
 

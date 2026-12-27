@@ -39,22 +39,23 @@ function bestTile(b: Battle, def: UnitDef): [number, number] | null {
 }
 
 /** Bot chơi đơn giản: đặt tướng theo thứ tự cố định rồi nâng cấp. `skill` = 0 thì không làm gì. */
-export function playChapter(index: number, seed: number, opts: { build?: boolean; autoSkill?: boolean; reaction?: number; endless?: boolean; roster?: string[]; faction?: Faction; /** Đội sáu người đánh bản Khó. */ hard?: string[]; /** Mua nâng cấp bằng phần này của số sao đã kiếm được. */ upgraded?: number } = {}) {
-  const { build = true, autoSkill = true, reaction = 1, endless = false, faction = FACTION_BY_ID.thuc } = opts;
+export function playChapter(index: number, seed: number, opts: { build?: boolean; autoSkill?: boolean; reaction?: number; endless?: boolean; roster?: string[]; faction?: Faction; /** Đội sáu người đánh bản Khó. */ hard?: string[]; /** Mua nâng cấp bằng phần này của số sao đã kiếm được. */ upgraded?: number; /** Hướng rẽ nhánh cho mọi tướng, 'none' là chơi như chưa có rẽ nhánh. */ fork?: 0 | 1 | 'none' } = {}) {
+  const { build = true, autoSkill = true, reaction = 1, endless = false, faction = FACTION_BY_ID.thuc, fork = 0 } = opts;
+  const twist = { forks: faction.forks && fork !== 'none' };
   const chapter = faction.chapters[index], hard = opts.hard;
   const perks = (fights: number) => perksOf(faction.id, buyEvenly(faction, Math.floor(fights * 2.2)));
   // Thắng rồi mới mở bản Khó, nên có thêm tướng của chính trận đó và số sao đã kiếm được.
-  const b = hard ? new Battle(harden(chapter), makeRng(seed), false, perks(index + 1)) : new Battle(chapter, makeRng(seed), endless, opts.upgraded ? perks(index * opts.upgraded) : undefined);
+  const b = hard ? new Battle(harden(chapter), makeRng(seed), false, perks(index + 1), twist) : new Battle(chapter, makeRng(seed), endless, opts.upgraded ? perks(index * opts.upgraded) : undefined, twist);
   b.autoSkill = autoSkill;
   const roster = opts.roster ?? rosterFor(hard ? index + 1 : index, faction);
   const line = faction.line.filter((id) => roster.includes(id));
   const picked = hard && [...line.filter((id) => hard.includes(id)), ...line.filter((id) => !hard.includes(id))].slice(0, HARD_SQUAD);
   const plan = picked ? line.filter((id) => picked.includes(id)) : line.slice(0, SQUAD_SIZE);
-  return drive(b, plan, { build, reaction });
+  return drive(b, plan, { build, reaction, fork: fork === 1 ? 1 : 0 });
 }
 
 /** Đặt tướng theo `plan`, nâng cấp, và đánh tới khi xong trận. */
-function drive(b: Battle, plan: string[], { build = true, reaction = 1 } = {}): Battle {
+function drive(b: Battle, plan: string[], { build = true, reaction = 1, fork = 0 }: { build?: boolean; reaction?: number; fork?: 0 | 1 } = {}): Battle {
   let think = 0;
   const act = () => {
     for (let guard = 0; guard < 30; guard++) {
@@ -69,7 +70,7 @@ function drive(b: Battle, plan: string[], { build = true, reaction = 1 } = {}): 
         const t = bestTile(b, def);
         if (!t || !b.place(next, ...t)) return;
       } else if (cheapest) {
-        if (b.gold < upgradeCost(cheapest.def, cheapest.level) || !b.upgrade(cheapest)) return;
+        if (b.gold < upgradeCost(cheapest.def, cheapest.level) || !b.upgrade(cheapest, fork)) return;
       } else return;
     }
   };
