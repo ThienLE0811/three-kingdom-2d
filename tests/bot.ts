@@ -41,7 +41,7 @@ function bestTile(b: Battle, def: UnitDef): [number, number] | null {
 /** Bot chơi đơn giản: đặt tướng theo thứ tự cố định rồi nâng cấp. `skill` = 0 thì không làm gì. */
 export function playChapter(index: number, seed: number, opts: { build?: boolean; autoSkill?: boolean; reaction?: number; endless?: boolean; roster?: string[]; faction?: Faction; /** Đội sáu người đánh bản Khó. */ hard?: string[]; /** Mua nâng cấp bằng phần này của số sao đã kiếm được. */ upgraded?: number; /** Hướng rẽ nhánh cho mọi tướng, 'none' là chơi như chưa có rẽ nhánh. */ fork?: 0 | 1 | 'none' } = {}) {
   const { build = true, autoSkill = true, reaction = 1, endless = false, faction = FACTION_BY_ID.thuc, fork = 0 } = opts;
-  const twist = { forks: faction.forks && fork !== 'none' };
+  const twist = { forks: fork !== 'none' };
   const chapter = faction.chapters[index], hard = opts.hard;
   const perks = (fights: number) => perksOf(faction.id, buyEvenly(faction, Math.floor(fights * 2.2)));
   // Thắng rồi mới mở bản Khó, nên có thêm tướng của chính trận đó và số sao đã kiếm được.

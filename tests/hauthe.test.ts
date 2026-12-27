@@ -1,4 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
+import { BRANCHES, FORK_LEVEL } from '../src/data/branches';
 import { FACTIONS, FACTION_BY_ID, HOUSES, HOUSE_BONDS, HOUSE_UNITS, bondsOf, rosterOf } from '../src/data/factions';
 import { HAU_UNITS } from '../src/data/units-hau';
 import { BONDS, UNITS, UNIT_BY_ID } from '../src/data/units';
@@ -8,8 +9,8 @@ import { depart, newTrek, offersOf, recruits } from '../src/sim/trek';
 
 const NEW = HAU_UNITS.map((u) => u.id);
 
-function fresh(autoSkill = false): Battle {
-  const b = new Battle(FACTION_BY_ID.thuc.chapters[0], makeRng(1));
+function fresh(autoSkill = false, forks = false): Battle {
+  const b = new Battle(FACTION_BY_ID.thuc.chapters[0], makeRng(1), false, undefined, { forks });
   b.gold = 1e5;
   b.autoSkill = autoSkill;
   return b;
@@ -27,8 +28,10 @@ function pin(b: Battle, u: Unit, type: string, n: number): Enemy[] {
     return e;
   });
 }
-function damage(id: string, type: string, n: number, sec = 90): number {
-  const b = fresh(true), u = put(b, id), foes = pin(b, u, type, n);
+function damage(id: string, type: string, n: number, sec = 90, pick?: 0 | 1): number {
+  const b = fresh(true, pick !== undefined), u = put(b, id);
+  if (pick !== undefined) while (u.level < FORK_LEVEL) if (!b.upgrade(u, pick)) throw Error(id);
+  const foes = pin(b, u, type, n);
   for (let i = 0; i < sec * 60; i++) {
     for (const e of foes) { e.stun = 9; e.charm = 0; e.d = 1; e.x = u.x + 0.3; e.y = u.y; }
     b.step();
@@ -99,6 +102,15 @@ describe('Thủy Kính', () => {
       if (u.soldier || !u.atk || u.attack === 'heal' || u.id === 'thuykinh') continue;
       expect(damage(u.id, type, n), u.id).toBeLessThan(top);
     }
+  }, 60_000);
+
+  test.each([['linh', 1], ['linh', 6], ['thuan', 1], ['thuan', 6], ['quanhoi', 1]] as const)('rẽ nhánh rồi vẫn cao nhất: %s x%i', (type, n) => {
+    const boss = type === 'quanhoi';
+    // Đánh chủ tướng thì hướng sau mới là hướng đứng đầu.
+    const top = Math.min(...(boss ? [1] as const : [0, 1] as const).map((p) => damage('thuykinh', type, n, 45, p)));
+    const over = Object.keys(BRANCHES).filter((id) => id !== 'thuykinh' && UNIT_BY_ID[id].atk && UNIT_BY_ID[id].attack !== 'heal')
+      .flatMap((id) => ([0, 1] as const).map((p) => [id, p, Math.round(damage(id, type, n, 45, p))] as const)).filter((x) => x[2] >= top);
+    expect(over, String(Math.round(top))).toEqual([]);
   }, 60_000);
 });
 

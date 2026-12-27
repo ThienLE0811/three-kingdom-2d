@@ -45,7 +45,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   const { chapters } = faction;
   const endless = mode === 'endless', hard = mode === 'hard';
   const chapter = trek ? chapterOf(trek) : hard ? harden(chapters[index]) : chapters[index];
-  const battle = trek ? trekBattle(trek) : new Battle(chapter, Math.random, endless, daily?.perks ?? perksFor(faction, endless), daily?.twist() ?? { forks: faction.forks });
+  const battle = trek ? trekBattle(trek) : new Battle(chapter, Math.random, endless, daily?.perks ?? perksFor(faction, endless), daily?.twist() ?? { forks: true });
   const oldStars = save.stars[chapter.id] ?? 0;
   const hadHard = wonHard(chapter.id);
   const bestNow = () => (daily ? dailyScore(daily.day) : save.best[chapter.id] ?? 0);

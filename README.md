@@ -16,7 +16,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Phe: tướng khởi đầu, màu cờ, tên các hồi, thứ tự trùm vô tận | `src/data/factions.ts` |
 | Số tướng mang vào trận, liên kết gợi ý, bước chọn đội hình | `src/data/squad.ts`, `src/ui/squadDialog.ts`, `src/ui/squadPicker.ts` |
 | Nâng cấp bằng sao: giá, mức tăng | `src/data/upgrades.ts`, `src/ui/upgradeDialog.ts` |
-| Rẽ nhánh khi nâng cấp tướng: hai hướng của từng người | `src/data/branches.ts` |
+| Rẽ nhánh khi nâng cấp tướng: hai hướng của từng người | `src/data/branches.ts` (Thục), `branches-nguy.ts`, `branches-ngo.ts`, `branches-quan.ts`, `branches-hau.ts` |
 | Tướng Thục, lính, liên kết của mọi phe | `src/data/units.ts` |
 | Tướng và lính tinh nhuệ của Ngụy, Ngô, Quần Hùng, tướng mới của Hậu Thế | `src/data/units-nguy.ts`, `units-ngo.ts`, `units-quan.ts`, `units-hau.ts` |
 | Ngoại hình người vừa là tướng nhà vừa là địch | `src/data/looks.ts` |
@@ -71,7 +71,7 @@ Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/clo
 
 Hậu Thế được đánh dấu `apart` trong `factions.ts`: tướng, liên kết và bản đồ riêng của phe này không vào viễn chinh hay thử thách ngày, vì Thủy Kính cố ý mạnh hơn mọi người. Hai chế độ đó chỉ đọc `HOUSES`, `HOUSE_UNITS`, `HOUSE_BONDS`.
 
-Muốn thêm rẽ nhánh cho một phe: viết hai hướng cho mọi tướng của phe đó trong `src/data/branches.ts`, rồi đặt `forks: true` cho phe trong `factions.ts`. Viễn chinh và thử thách ngày không bật phần này.
+Tướng nào cũng phải có hai hướng trong `src/data/branches*.ts`, nên thêm tướng mới thì viết luôn hai hướng cho người đó. Viễn chinh và thử thách ngày không có rẽ nhánh.
 
 ## Lưu tiến độ và bảng xếp hạng
 

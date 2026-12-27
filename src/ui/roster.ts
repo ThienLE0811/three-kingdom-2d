@@ -23,20 +23,20 @@ export function openRoster(faction: Faction): void {
         h('p', { class: `role ${u.role}` }, `${ROLE_NAME[u.role]}, ${u.epithet}`),
         h('p', {}, u.desc),
         u.skill ? h('p', {}, h('strong', {}, `${u.skill.name}. `), u.skill.desc) : h('p', {}, `Đặt được ${u.limit} đội, nâng tới cấp ${u.maxLevel}.`),
-        faction.forks && BRANCHES[u.id] && h('ul', { class: 'ways' }, ...BRANCHES[u.id].map((w) => h('li', {}, h('strong', {}, `${w.name}. `), w.desc))),
+        BRANCHES[u.id] && h('ul', { class: 'ways' }, ...BRANCHES[u.id].map((w) => h('li', {}, h('strong', {}, `${w.name}. `), w.desc))),
         !has && from && h('p', { class: 'unlock-note' }, `Gia nhập sau khi thắng ${from.name}.`)));
   };
   const all = rosterOf(faction).map((id) => UNIT_BY_ID[id]);
   const bonds = bondsOf(faction).map((b) => h('li', { class: b.special ? 'special' : '' }, h('strong', {}, `${b.name}. `), b.special ? h('em', {}, 'Đặc biệt') : null, b.special ? ' ' : null, b.desc));
   const d = openDialog('sheet', 'Danh tướng', [
     h('header', {}, h('h2', {}, `Danh tướng ${houseOf(faction)}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
-    faction.forks ? h('p', { class: 'ways-lead' }, `Lên cấp ${FORK_LEVEL}, mỗi tướng chọn một trong hai hướng ghi bên dưới và giữ tới hết trận.`) : null,
+    h('p', { class: 'ways-lead' }, `Lên cấp ${FORK_LEVEL}, mỗi tướng chọn một trong hai hướng ghi bên dưới và giữ tới hết trận.`),
     h('ul', { class: 'hero-list' }, ...all.filter((u) => !u.soldier).map(row)),
     h('h2', {}, 'Quân lính'),
     h('ul', { class: 'hero-list' }, ...all.filter((u) => u.soldier).map(row)),
     h('h2', {}, 'Liên kết'),
     h('ul', { class: 'plain-list' }, ...bonds),
-  ].filter(Boolean) as HTMLElement[]);
+  ]);
 }
 
 export function openGuide(faction: Faction): void {
@@ -56,7 +56,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Đổi vị trí. '), 'Tướng không giao chiến thì kéo sang ô khác được, không tốn gì. Cũng có thể bấm vào tướng rồi chọn "Di chuyển".'),
       h('li', {}, h('strong', {}, 'Hết máu thì rút lui. '), 'Tướng trở lại sau 14 giây, không mất hẳn.'),
       h('li', {}, h('strong', {}, 'Đổi sao lấy nâng cấp. '), 'Mỗi trận cho tối đa ba sao. Dùng sao ở mục "Nâng cấp" để phe mình mạnh lên lâu dài, muốn chọn lại lúc nào cũng được.'),
-      !!faction.forks && h('li', {}, h('strong', {}, 'Rẽ nhánh. '), `Tướng lên cấp ${FORK_LEVEL} thì chọn một trong hai hướng, ví dụ chém lan hay dồn vào chủ tướng. Chọn rồi giữ tới hết trận. Viễn chinh và thử thách ngày chưa có phần này.`),
+      h('li', {}, h('strong', {}, 'Rẽ nhánh. '), `Tướng lên cấp ${FORK_LEVEL} thì chọn một trong hai hướng, ví dụ chém lan hay dồn vào chủ tướng. Chọn rồi giữ tới hết trận. Viễn chinh và thử thách ngày không có phần này.`),
       h('li', {}, h('strong', {}, 'Gọi đợt sớm '), 'để nhận thêm quân lương.'),
       h('li', {}, h('strong', {}, 'Trùm đổi thế. '), 'Trận cuối mỗi hồi, và vài trận nổi tiếng khác, chủ tướng địch có vạch vàng trên thanh máu. Máu xuống tới vạch ấy thì trùm đứng lại nói một câu rồi đổi cách đánh.'),
       h('li', {}, h('strong', {}, 'Bản Khó. '), `Mở ở mỗi trận sau khi thắng. Địch mạnh hơn, chỉ mang được ${HARD_SQUAD} tướng, thắng thì nhận huy hiệu Khó.`),

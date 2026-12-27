@@ -1,7 +1,11 @@
 /**
  * Rẽ nhánh: khi lên cấp FORK_LEVEL, tướng chọn một trong hai hướng và giữ hướng đó tới hết trận.
- * Hiện mới có tướng của phe Thục, và chỉ dùng trong chiến dịch của phe đó.
+ * Có ở trận theo truyện, bản Khó và vô tận. Viễn chinh và thử thách ngày không có, xem `Twist.forks`.
  */
+import { HAU_BRANCHES } from './branches-hau';
+import { NGO_BRANCHES } from './branches-ngo';
+import { NGUY_BRANCHES } from './branches-nguy';
+import { QUAN_BRANCHES } from './branches-quan';
 import type { UnitDef } from './types';
 
 export const FORK_LEVEL = 3;
@@ -15,11 +19,11 @@ export interface Branch {
   hp?: number;
   /** Những chỉ số thay hẳn. */
   set?: Partial<Omit<UnitDef, 'id' | 'atk' | 'hp' | 'skill' | 'role'>>;
-  /** Tuyệt kỹ đổi thì phải viết lại mô tả. */
-  skill?: { desc: string; power?: number; cooldown?: number };
+  /** Đổi sức tuyệt kỹ thì phải viết lại mô tả của nó. */
+  skill?: { cooldown?: number } | { cooldown?: number; power: number; desc: string };
 }
 
-export const BRANCHES: Record<string, [Branch, Branch]> = {
+const THUC_BRANCHES: Record<string, [Branch, Branch]> = {
   quanvu: [
     {
       name: 'Uy chấn Hoa Hạ', desc: 'Đao quét rộng hơn một phần ba, tuyệt kỹ mạnh thêm 20%.',
@@ -56,7 +60,7 @@ export const BRANCHES: Record<string, [Branch, Branch]> = {
     {
       name: 'Tám cửa vây khốn', desc: 'Làm chậm 40% thay vì 25%, tuyệt kỹ hồi sau 20 giây thay vì 26.',
       set: { onHit: { slow: 0.4 } },
-      skill: { cooldown: 20, desc: 'Mọi kẻ địch trên bản đồ chịu 180% sát thương và chậm 60% trong 5 giây.' },
+      skill: { cooldown: 20 },
     },
   ],
   nguyetanh: [
@@ -79,7 +83,7 @@ export const BRANCHES: Record<string, [Branch, Branch]> = {
     { name: 'Nối thuyền thành bãi', desc: 'Mỗi đòn trúng bốn tên thay vì hai, mỗi tên chịu ít hơn 20%.', set: { targets: 4, hit: 0.8 } },
     {
       name: 'Kế nọ gối kế kia', desc: 'Đánh đau hơn 15%, tuyệt kỹ hồi sau 15 giây thay vì 20.', atk: 1.15,
-      skill: { cooldown: 15, desc: 'Xích sáu tên ở chỗ đông nhất trong 8 giây, gây 160% sát thương. Đánh một tên thì những tên cùng xích chịu 20%.' },
+      skill: { cooldown: 15 },
     },
   ],
   nguydien: [
@@ -89,7 +93,7 @@ export const BRANCHES: Record<string, [Branch, Branch]> = {
   khuongduy: [
     {
       name: 'Chín lần bắc phạt', desc: 'Tuyệt kỹ hồi sau 12 giây thay vì 17, nên mạnh lên nhanh hơn.',
-      skill: { cooldown: 12, desc: 'Gây 260% sát thương xuyên giáp trong 2,4 ô, rồi tăng 6% sát thương cho đến hết trận, cộng dồn tối đa chín lần.' },
+      skill: { cooldown: 12 },
     },
     { name: 'Cố thủ Kiếm Các', desc: 'Chặn bốn tên thay vì hai, thêm 40% máu.', hp: 1.4, set: { block: 4 } },
   ],
@@ -113,16 +117,18 @@ export const BRANCHES: Record<string, [Branch, Branch]> = {
     { name: 'Mưu chủ Hán Trung', desc: 'Tướng đứng gần còn tăng 12% sát thương, mỗi cấp thêm 3%.', set: { aura: { speed: 0.15, atk: 0.12, perLevel: 0.03 } } },
     {
       name: 'Lấy khỏe chờ mệt', desc: 'Hào quang rộng thêm 0,8 ô, tuyệt kỹ hồi sau 18 giây thay vì 24.', set: { range: 3 },
-      skill: { cooldown: 18, desc: 'Đồng đội trong 3 ô tăng 40% sát thương trong 6 giây và tuyệt kỹ hồi thêm 4 giây.' },
+      skill: { cooldown: 18 },
     },
   ],
 };
+
+export const BRANCHES: Record<string, [Branch, Branch]> = { ...THUC_BRANCHES, ...NGUY_BRANCHES, ...NGO_BRANCHES, ...QUAN_BRANCHES, ...HAU_BRANCHES };
 
 /** Tướng sau khi đã chọn hướng. */
 export function branched(def: UnitDef, pick: 0 | 1): UnitDef {
   const b = BRANCHES[def.id][pick];
   return {
     ...def, ...b.set, atk: def.atk * (b.atk ?? 1), hp: def.hp * (b.hp ?? 1),
-    ...(def.skill && b.skill && { skill: { ...def.skill, desc: b.skill.desc, cooldown: b.skill.cooldown ?? def.skill.cooldown, power: b.skill.power } }),
+    ...(def.skill && b.skill && { skill: { ...def.skill, ...b.skill } }),
   };
 }

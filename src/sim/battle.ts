@@ -859,7 +859,7 @@ export class Battle {
         for (const e of targets) this.shoot(u.def.onHit?.burn ? 'fireArrow' : 'arrow', u, e, 0, () => this.strike(u, e, atk));
         break;
       case 'petal':
-        this.shoot('petal', u, first, 0, () => this.hurtEnemy(first, atk, { magic: true }));
+        for (const e of targets) this.shoot('petal', u, e, 0, () => this.hurtEnemy(e, atk, { magic: true }));
         break;
       case 'fire':
         this.shoot('fire', u, first, 0.25, (s) => {
@@ -884,8 +884,9 @@ export class Battle {
         break;
       case 'poison':
         this.shoot('poison', u, first, 0.15, (s) => {
-          this.events.push({ k: 'poison', x: s.tx, y: s.ty, r: 0.8 });
-          for (const e of this.near(s.tx, s.ty, 0.8)) {
+          const r = u.def.blast ?? 0.8;
+          this.events.push({ k: 'poison', x: s.tx, y: s.ty, r });
+          for (const e of this.near(s.tx, s.ty, r)) {
             this.hurtEnemy(e, atk, { magic: true });
             this.poisonEnemy(e, atk * 0.25, atk, 4);
           }
