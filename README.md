@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Phe thứ năm, Hậu Thế, kể chuyện sau khi Khổng Minh mất: 10 trận chia 2 hồi, chỉ dùng tướng đời sau, do Thủy Kính tiên sinh dẫn đầu. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của bốn phe đầu, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Phe thứ năm, Hậu Thế, kể chuyện sau khi Khổng Minh mất: 20 trận chia 4 hồi, chỉ dùng tướng đời sau, do Thủy Kính tiên sinh dẫn đầu. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của bốn phe đầu, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -21,7 +21,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Tướng và lính tinh nhuệ của Ngụy, Ngô, Quần Hùng, tướng mới của Hậu Thế | `src/data/units-nguy.ts`, `units-ngo.ts`, `units-quan.ts`, `units-hau.ts` |
 | Ngoại hình người vừa là tướng nhà vừa là địch | `src/data/looks.ts` |
 | Lính địch, chủ tướng địch và chiêu của họ | `src/data/enemies.ts`, `src/data/commanders.ts` |
-| Bản đồ, đường đi, đợt quân, lời thoại, tướng mở khóa | `src/data/chapters-nguy.ts`, `chapters-thuc.ts`, `chapters-ngo.ts`, `chapters-quan.ts`, `chapters-hau.ts` |
+| Bản đồ, đường đi, đợt quân, lời thoại, tướng mở khóa | `src/data/chapters-nguy.ts`, `chapters-thuc.ts`, `chapters-ngo.ts`, `chapters-quan.ts`, `chapters-hau.ts`, `chapters-hau-2.ts` |
 | Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
 | Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |

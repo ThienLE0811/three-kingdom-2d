@@ -6,4 +6,4 @@ checkHard(FACTION_BY_ID.hau, [
   ['thuykinh', 'khuongduy', 'giacatchiem', 'luuthien', 'vanuong', 'truongbao'],
   ['thuykinh', 'luuthien', 'hahauba', 'khuongduy', 'truongbao', 'quanhung'],
   [],
-], 0, 10);
+], 0, FACTION_BY_ID.hau.chapters.length);

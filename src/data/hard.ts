@@ -40,6 +40,8 @@ const POWER: Record<string, number> = {
   // Hậu Thế
   baococ: 1.55, ambinh: 1.55, nhacgia: 1.9, thaotay: 1.75, thoxuanhau: 1.6,
   daptrung: 1.35, mientruchau: 1.3, xetu: 1.15, hienson: 1.2, dongda: 1.1,
+  tuongduong: 1.17, vuuy: 1.15, xuongle: 1.3, kiennghiephau: 1.1, nghiephau: 1.1,
+  huaxuong: 1.35, truonganhau: 1.3, hakieu: 1.22, taquoc: 1.32, tracquan: 1.1,
 };
 
 export const hardPower = (c: Chapter): number => POWER[c.id];

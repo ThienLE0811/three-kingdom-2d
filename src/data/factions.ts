@@ -1,4 +1,5 @@
 import { HAU_CHAPTERS } from './chapters-hau';
+import { HAU_CHAPTERS_2 } from './chapters-hau-2';
 import { NGO_CHAPTERS } from './chapters-ngo';
 import { NGUY_CHAPTERS } from './chapters-nguy';
 import { QUAN_CHAPTERS } from './chapters-quan';
@@ -105,8 +106,8 @@ export const FACTIONS: Faction[] = [
     style: 'Chỉ có lớp tướng trẻ sau thời Khổng Minh. Thủy Kính vừa chữa, vừa làm chậm, vừa đánh đau nhất game.',
     starters: ['daobinh', 'cungthu', 'thuykinh', 'khuongduy', 'truongbao', 'quanhung'],
     line: ['truongbao', 'khuongduy', 'thuykinh', 'quanhung', 'vanuong', 'nganbinh', 'giacatchiem', 'luuthien', 'hahauba', 'lukhang', 'chunghoi', 'dangngai', 'tanhienanh', 'dinhphung'],
-    chapters: HAU_CHAPTERS,
-    acts: ['Lứa sau ra trận', 'Gương vỡ lại lành'],
+    chapters: [...HAU_CHAPTERS, ...HAU_CHAPTERS_2],
+    acts: ['Lứa sau ra trận', 'Gương vỡ lại lành', 'Người cầm gương', 'Tám vua một bàn cờ'],
     endlessBosses: [
       ['quachhoai', 'tranthai', 'vuongkinh'],
       ['dangtrung', 'vequan', 'hophan'],

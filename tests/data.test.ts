@@ -23,6 +23,14 @@ test.each(CHAPTERS)('bản đồ và đợt quân hợp lệ: $name', (c) => {
   for (const l of [...c.intro, ...c.outro]) if (l.who) expect(UNIT_BY_ID[l.who] ?? ENEMY_BY_ID[l.who], l.who).toBeDefined();
 });
 
+test('cờ trận trên bản đồ chiến dịch không nằm dưới bảng thông tin bên phải hay cụm nút góc trên bên trái', () => {
+  for (const c of CHAPTERS) {
+    const [x, y] = c.mapPos;
+    expect(x, c.id).toBeLessThanOrEqual(0.68);
+    if (x < 0.3) expect(y, c.id).toBeGreaterThanOrEqual(0.4);
+  }
+});
+
 test('mã chương không trùng nhau giữa các phe', () => {
   expect(new Set(CHAPTERS.map((c) => c.id)).size).toBe(CHAPTERS.length);
   for (const f of FACTIONS) {

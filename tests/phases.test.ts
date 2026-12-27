@@ -17,7 +17,7 @@ const half = (b: Battle, e: Enemy) => b.hurtEnemy(e, e.maxHp * 0.6, { magic: tru
 const shouts = (b: Battle) => b.events.flatMap((ev) => (ev.k === 'shout' ? [ev.text] : []));
 
 describe('dữ liệu', () => {
-  it('trận cuối của cả 20 hồi đều có, và trùm đổi thế ra ở đợt cuối', () => {
+  it('trận cuối của mọi hồi đều có, và trùm đổi thế ra ở đợt cuối', () => {
     for (const f of FACTIONS) f.chapters.forEach((c, i) => { if (i % ACT_SIZE === ACT_SIZE - 1) expect(PHASES[c.id], c.id).toBeDefined(); });
     for (const [id, p] of Object.entries(PHASES)) {
       expect(at(id).waves.at(-1)!.map((g) => g.type), id).toContain(p.boss);

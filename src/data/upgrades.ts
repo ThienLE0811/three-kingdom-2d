@@ -45,7 +45,7 @@ const COMMON = [2, 3, 5];
 const SPECIAL = [3, 5, 7];
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-/** Mua hết của một phe tốn đúng 75 sao, bằng số sao của 25 trận. Hậu Thế mới có 10 trận nên phải chọn. */
+/** Mua hết của một phe tốn đúng 75 sao, bằng số sao của 25 trận. Hậu Thế mới có 20 trận nên phải chọn. */
 export const UPGRADES: Upgrade[] = [
   { id: 'khothoc', name: 'Kho thóc', costs: COMMON, perk: 'gold', step: 20, text: (v) => `Thêm ${v} quân lương đầu trận.` },
   { id: 'thanhluy', name: 'Đắp thành lũy', costs: COMMON, perk: 'city', step: 1, text: (v) => `Thành thêm ${v} độ bền.` },

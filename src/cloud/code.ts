@@ -29,6 +29,8 @@ export const CODE_ORDER = [
   'camdai', 'vuotlo', 'ngoclong', 'ngankhanh', 'banxa',
   // Hậu Thế.
   'baococ', 'ambinh', 'nhacgia', 'thaotay', 'thoxuanhau', 'daptrung', 'mientruchau', 'xetu', 'hienson', 'dongda',
+  // Hai hồi sau của Hậu Thế.
+  'tuongduong', 'vuuy', 'xuongle', 'kiennghiephau', 'nghiephau', 'huaxuong', 'truonganhau', 'hakieu', 'taquoc', 'tracquan',
 ];
 
 /** Bỏ I, L, O, U cho khỏi nhầm khi chép tay. */

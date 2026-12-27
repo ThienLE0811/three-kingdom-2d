@@ -122,4 +122,12 @@ export const PHASES: Record<string, Phase> = {
     'Vương Cơ rời lũy xông ra: đi nhanh và đánh nhanh hơn, nhưng giáp mỏng đi.', { speed: 1.35, interval: 0.8, armor: -25, drop: ['Hào sâu lũy cao'] }),
   dongda: phase('tanvude', 'Vứt xe dê', 'Bỏ xe dê lại! Năm xưa trẫm cũng từng cầm quân, đưa kích đây!',
     'Tấn Vũ Đế hồi lại một phần máu và ra đòn đau hơn.', { heal: 0.6, atk: 1.2 }),
+  vuuy: phase('malong', 'Xe chắn vây tròn', 'Đường rộng thì vây xe làm lũy, đường hẹp thì dựng nhà gỗ lên xe. Đẩy ra!',
+    'Mã Long cho đẩy xe chắn ra, không ai chặn được. Dồn sức phá trước khi tới cổng.', { cast: [call('Đẩy xe chắn!', 'xungxa', 2)] }),
+  nghiephau: phase('gianamphong', 'Rượu trong chén vàng', 'Mang chén vàng ra đây! Kẻ nào không uống, ta mời tận miệng!',
+    'Giả Nam Phong đầu độc mấy tướng một lúc, rồi ra chiêu dày hơn.', { cast: times(2, strike('Rượu độc chén vàng', 60, 2, 3)), every: 0.75 }),
+  taquoc: phase('luuuyen', 'Mười ngày hai vạn', 'Mười ngày ta gọi được hai vạn người, nửa tháng được năm vạn. Gọi thêm!',
+    'Lưu Uyên gọi thêm một toán trọng kỵ.', { cast: [call('Năm bộ Hung Nô!', 'trongky', 4)] }),
+  tracquan: phase('tumaviet', 'Người thắng cuối cùng', 'Bảy ông kia thua cả rồi, ta không thể thua được. Không thể!',
+    'Tư Mã Việt hồi lại một phần máu, đi và đánh nhanh hơn.', { heal: 0.6, speed: 1.2, interval: 0.85 }),
 };
