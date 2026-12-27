@@ -513,6 +513,35 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .feat-new h3 { font-size: 21px; color: #fff3cd; }
 .result-note { margin-top: 14px; color: #ffe48a; }
 
+/* ---------- Tổng kết trận ---------- */
+.report { margin-top: 18px; padding-top: 14px; border-top: 1.5px solid rgb(233 197 103 / 0.35); line-height: 1.25; }
+.mvps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mvps li, .mvps li > span { display: grid; justify-items: center; align-content: start; gap: 2px; }
+.mvps strong { font-size: 18px; color: #fff3cd; }
+.mvp-label { font-size: 15px; color: var(--gold); }
+.report details { margin-top: 10px; }
+.report summary { padding: 8px; cursor: pointer; font-weight: 800; color: var(--gold); }
+.report-scroll { overflow-x: auto; }
+.report table { width: 100%; border-collapse: collapse; font-size: 16px; font-variant-numeric: lining-nums tabular-nums; }
+.report th, .report td { padding: 4px 8px; text-align: right; white-space: nowrap; }
+.report thead th { font-size: 15px; color: var(--gold); }
+.report tr > th:first-child { text-align: left; padding-left: 0; }
+.report tbody tr { border-top: 1px solid rgb(233 197 103 / 0.2); }
+.report-name { display: flex; align-items: center; gap: 8px; }
+/* Dải màu dài theo phần sát thương trong cả đội */
+.report-dmg { background: linear-gradient(90deg, rgb(200 64 43 / 0.55) var(--share), transparent 0); }
+.report-dmg small { color: #ffe48a; }
+.report-note { margin-top: 10px; font-size: 15px; color: #b9d5cf; }
+@media (max-width: 480px) {
+  .mvps strong { font-size: 16px; }
+  .mvps li { font-size: 14.5px; }
+  .report table { font-size: 14px; }
+  .report thead th { font-size: 13px; }
+  .report th, .report td { padding: 5px 4px; }
+  .report tbody th { white-space: normal; }
+  .report-name canvas, .report-dmg small { display: none; }
+}
+
 /* ---------- Màn hình nhỏ ---------- */
 /* Vô tận có thêm Kỷ lục và hàng quân báo trước dài hơn, thu gọn cho vừa một hàng */
 @media (max-width: 1500px) {

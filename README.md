@@ -32,6 +32,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Thử thách ngày: các luật lạ, số tướng trà quán mời, chung cờ | `src/sim/daily.ts`, `src/ui/dailyDialog.ts` |
 | Cách tính ngày, điểm trong ngày, chuỗi ngày | `src/data/day.ts` |
 | Thành tựu | `src/data/feats.ts`, `src/ui/featDialog.ts` |
+| Bảng tổng kết sau trận | `src/sim/report.ts`, `src/ui/report.ts` |
 | Luật giao tranh | `src/sim/battle.ts` |
 | Mô hình 3D: mũ, râu, giáp, vũ khí, ngựa, tư thế | `src/render/model.ts` |
 | Mặt đất 3D: cỏ, sông, đường, cầu | `src/render/ground.ts` |

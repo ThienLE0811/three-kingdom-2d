@@ -71,6 +71,18 @@ export interface Unit {
   blocking: number;
 }
 
+/** Công của một tướng hay một loại lính trong cả trận. */
+export interface Tally {
+  /** Sát thương thật sự lấy đi, không tính phần thừa của đòn kết liễu. */
+  damage: number;
+  healed: number;
+  kills: number;
+  /** Số địch khác nhau đã chặn lại. */
+  held: number;
+  /** Sát thương đã chịu. */
+  taken: number;
+}
+
 export interface Enemy {
   uid: number;
   /** Đợt mà tên địch này thuộc về. */
@@ -95,6 +107,9 @@ export interface Enemy {
   hasteUntil: number;
   burn: number;
   burnUntil: number;
+  /** Ai đốt, ai đánh độc: để tính công. */
+  burnBy: Unit | null;
+  poisonBy: Unit | null;
   /** Phần sát thương phải chịu thêm. */
   weak: number;
   weakUntil: number;
@@ -210,6 +225,8 @@ export class Battle {
   readonly used = new Set<string>();
   readonly allied = new Set<string>();
   readonly fallen = new Set<string>();
+  /** Công của từng người, theo mã tướng, để tổng kết sau trận. */
+  readonly tallies = new Map<string, Tally>();
   /** Số đợt đã gọi ra. */
   wave = 0;
   /** Thời điểm đợt kế tiếp tự đến; null khi chưa bắt đầu hoặc đã hết đợt. */
@@ -229,6 +246,9 @@ export class Battle {
   /** Trùm của trận này đổi cách đánh thế nào, nếu có. */
   readonly phase?: Phase;
 
+  /** Người đang ra đòn, để biết công thuộc về ai. */
+  private actor: Unit | null = null;
+  private readonly seen = new Set<string>();
   private spawns: Spawn[] = [];
   private uid = 1;
 
@@ -289,6 +309,7 @@ export class Battle {
     };
     this.units.push(u);
     this.used.add(id);
+    this.tallyOf(id);
     this.refreshBonds();
     return u;
   }
@@ -504,13 +525,32 @@ export class Battle {
     const e: Enemy = {
       uid: this.uid++, wave, def, lane, d, x: p.x, y: p.y, off: def.boss ? 0 : (this.rng() - 0.5) * 0.44,
       hp, maxHp: hp, atk: def.atk * this.atkScale(wave, def.boss), shield: 0, cd: 0.5, stun: 0, charm: 0,
-      slow: 0, slowUntil: 0, haste: 0, hasteUntil: 0, burn: 0, burnUntil: 0, weak: 0, weakUntil: 0, linkUntil: 0, poison: 0, poisonUntil: 0, blocker: null,
+      slow: 0, slowUntil: 0, haste: 0, hasteUntil: 0, burn: 0, burnUntil: 0, burnBy: null, poisonBy: null, weak: 0, weakUntil: 0, linkUntil: 0, poison: 0, poisonUntil: 0, blocker: null,
       drum: 0, drumUntil: 0, slips: def.slips ?? 0, passed: null,
       abilityCd: (def.abilities ?? []).map((a) => a.every * 0.6), turned: false, turnAt: 0, turnUntil: 0, casts: 0, lastAttack: -99, facing: 1, moving: true, dead: false,
     };
     this.enemies.push(e);
     if (def.boss) this.events.push({ k: 'boss', def });
     return e;
+  }
+
+  // ---------- Tính công ----------
+
+  private tallyOf(id: string): Tally {
+    let t = this.tallies.get(id);
+    if (!t) this.tallies.set(id, t = { damage: 0, healed: 0, kills: 0, held: 0, taken: 0 });
+    return t;
+  }
+
+  private credit(u: Unit | null, key: keyof Tally, amount: number): void {
+    if (u && amount > 0) this.tallyOf(u.def.id)[key] += amount;
+  }
+
+  /** Mọi thứ xảy ra trong `fn` là công của tướng này. */
+  private as<T>(u: Unit | null, fn: () => T): T {
+    const before = this.actor;
+    this.actor = u;
+    try { return fn(); } finally { this.actor = before; }
   }
 
   // ---------- Sát thương ----------
@@ -520,17 +560,20 @@ export class Battle {
     let v = o.magic || o.pierce ? amount : (amount * 100) / (100 + e.def.armor);
     if (e.weakUntil > this.time) v *= 1 + e.weak;
     this.events.push({ k: 'hit', x: e.x, y: e.y, amount: v, crit: !!o.crit, magic: !!o.magic });
+    let dealt = 0;
     if (e.shield > 0) {
-      const taken = Math.min(e.shield, v);
-      e.shield -= taken;
-      v -= taken;
+      dealt = Math.min(e.shield, v);
+      e.shield -= dealt;
+      v -= dealt;
     }
+    const had = Math.max(0, e.hp);
     e.hp -= v;
     if (e.linkUntil > this.time && !o.linked) {
       for (const x of this.enemies) if (x !== e && x.linkUntil > this.time) this.hurtEnemy(x, v * LINK_SHARE, { magic: true, linked: true });
     }
-    if (this.turn(e)) return;
-    if (e.hp <= 0) this.fell(e);
+    const turned = this.turn(e);
+    this.credit(this.actor, 'damage', dealt + had - Math.max(0, e.hp));
+    if (!turned && e.hp <= 0) this.fell(e);
   }
 
   /** Trùm đang đổi thế: đứng yên, không ai đánh được. */
@@ -570,6 +613,7 @@ export class Battle {
 
   private fell(e: Enemy): void {
     e.dead = true;
+    this.credit(this.actor, 'kills', 1);
     this.gold += e.def.reward;
     this.events.push({ k: 'die', x: e.x, y: e.y, reward: e.def.reward, boss: !!e.def.boss });
     const { burst } = e.def;
@@ -588,7 +632,9 @@ export class Battle {
         this.hurtUnit(g, part, true);
       }
     }
-    u.hp -= amount * (1 - this.guardOf(u));
+    const loss = amount * (1 - this.guardOf(u));
+    this.credit(u, 'taken', Math.min(loss, u.hp));
+    u.hp -= loss;
     u.lastHurt = this.time;
     if (u.hp > 0) return;
     if (u.def.lastStand && !u.stood) {
@@ -615,6 +661,7 @@ export class Battle {
 
   healUnit(u: Unit, amount: number): void {
     if (u.down > 0 || u.hp >= u.maxHp) return;
+    this.credit(this.actor, 'healed', Math.min(amount, u.maxHp - u.hp));
     u.hp = Math.min(u.maxHp, u.hp + amount);
     this.events.push({ k: 'heal', x: u.x, y: u.y });
   }
@@ -623,6 +670,7 @@ export class Battle {
     if (u.down <= 0) return;
     u.down = 0;
     u.hp = u.maxHp * frac;
+    this.credit(this.actor, 'healed', u.hp);
     u.stun = 0;
     u.stood = false;
     this.events.push({ k: 'back', unit: u });
@@ -645,6 +693,7 @@ export class Battle {
   burnEnemy(e: Enemy, dps: number, dur: number): void {
     if (e.burnUntil > this.time && e.burn > dps) return;
     e.burn = dps;
+    e.burnBy = this.actor;
     e.burnUntil = this.time + dur;
   }
 
@@ -652,6 +701,7 @@ export class Battle {
   poisonEnemy(e: Enemy, dps: number, cap: number, dur: number): void {
     e.poison = Math.min(cap, (e.poisonUntil > this.time ? e.poison : 0) + dps);
     e.poisonUntil = this.time + dur;
+    e.poisonBy = this.actor;
   }
 
   /** Đẩy lùi dọc đường; người chặn mất dấu nó. */
@@ -742,7 +792,7 @@ export class Battle {
     if (this.autoSkill && u.def.skill && u.skillCd <= 0 && this.skillWorthIt(u)) this.castSkill(u);
 
     u.cd -= dt;
-    if (u.cd <= 0 && this.attack(u)) {
+    if (u.cd <= 0 && this.as(u, () => this.attack(u))) {
       u.cd = this.intervalOf(u);
       u.lastAttack = this.time;
     }
@@ -868,8 +918,14 @@ export class Battle {
     const { lifesteal, onHit, loot, pierce, execute } = u.def;
     const alive = !e.dead;
     this.hurtEnemy(e, v, { pierce, crit });
-    if (lifesteal && u.down <= 0) u.hp = Math.min(u.maxHp, u.hp + v * lifesteal);
-    if (execute && !e.dead && !e.def.boss && e.hp < e.maxHp * execute) this.fell(e);
+    if (lifesteal && u.down <= 0) {
+      this.credit(this.actor, 'healed', Math.min(v * lifesteal, u.maxHp - u.hp));
+      u.hp = Math.min(u.maxHp, u.hp + v * lifesteal);
+    }
+    if (execute && !e.dead && !e.def.boss && e.hp < e.maxHp * execute) {
+      this.credit(this.actor, 'damage', e.hp);
+      this.fell(e);
+    }
     if (e.dead) {
       if (loot && alive) this.gold += loot;
       return;
@@ -881,7 +937,8 @@ export class Battle {
 
   shoot(kind: ShotKind, from: { x: number; y: number }, target: Enemy | Unit, extra: number, land: (s: Shot) => void): void {
     const d = dist(from.x, from.y, target.x, target.y);
-    this.shots.push({ kind, x: from.x, y: from.y - 0.4, tx: target.x, ty: target.y, target, t: 0, dur: 0.06 + d / 11 + extra, land });
+    const by = this.actor;
+    this.shots.push({ kind, x: from.x, y: from.y - 0.4, tx: target.x, ty: target.y, target, t: 0, dur: 0.06 + d / 11 + extra, land: (s) => this.as(by, () => land(s)) });
     this.events.push({ k: 'shoot', kind });
   }
 
@@ -903,10 +960,14 @@ export class Battle {
     if (this.turning(e)) return this.stepTurn(e);
     const poisoned = e.poisonUntil > this.time;
     if (e.burnUntil > this.time || poisoned) {
-      e.hp -= ((e.burnUntil > this.time ? e.burn : 0) + (poisoned ? e.poison : 0)) * dt;
+      const burn = e.burnUntil > this.time ? e.burn * dt : 0, poison = poisoned ? e.poison * dt : 0;
+      const share = Math.min(1, Math.max(0, e.hp) / (burn + poison || 1));
+      this.credit(e.burnBy, 'damage', burn * share);
+      this.credit(e.poisonBy, 'damage', poison * share);
+      e.hp -= burn + poison;
       if (this.turn(e)) return;
       if (e.hp <= 0) {
-        this.hurtEnemy(e, 1, { magic: true });
+        this.as(burn >= poison ? e.burnBy : e.poisonBy, () => this.hurtEnemy(e, 1, { magic: true }));
         return;
       }
     }
@@ -954,6 +1015,12 @@ export class Battle {
     if (e.blocker && (e.blocker.down > 0 || dist(e.x, e.y, e.blocker.x, e.blocker.y) > 0.9)) e.blocker = null;
     if (!e.blocker && !e.def.unblockable) {
       e.blocker = this.findBlocker(e);
+      if (e.blocker) {
+        // Bị đẩy ra rồi chặn lại vẫn chỉ tính một lần.
+        const key = `${e.blocker.def.id},${e.uid}`;
+        if (!this.seen.has(key)) this.credit(e.blocker, 'held', 1);
+        this.seen.add(key);
+      }
       // Ngòi cháy một lúc rồi mới nổ
       if (e.blocker && e.def.burst) e.cd = e.def.interval;
     }
@@ -1058,7 +1125,7 @@ export class Battle {
 
   castSkill(u: Unit): boolean {
     if (!u.def.skill || u.skillCd > 0 || u.down > 0 || u.stun > 0 || this.state !== 'playing') return false;
-    if (!SKILLS[u.def.id](this, u)) return false;
+    if (!this.as(u, () => SKILLS[u.def.id](this, u))) return false;
     u.skillCd = this.skillCooldown(u);
     u.lastAttack = this.time;
     this.events.push({ k: 'skill', unit: u });

@@ -20,6 +20,7 @@ import { enlist, fieldedUnits, holdTrek, perksFor, persist, recordDaily, recordE
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { dailyScore, streakText } from './dailyDialog';
 import { newFeats } from './featDialog';
+import { battleReport } from './report';
 import { mustChoose } from './squadDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { tellStory } from './story';
@@ -466,7 +467,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   }
 
   // ---------- Kết thúc ----------
-  /** Phần báo thành tựu vừa đạt, để đặt vào hộp kết quả. */
+  /** Tổng kết trận và thành tựu vừa đạt, để đặt vào hộp kết quả. */
   let earned: HTMLElement | null = null;
   function finish(won: boolean): void {
     over = true;
@@ -486,10 +487,12 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     }
     if (daily) recordDaily(daily.day, battle.cleared);
     else if (endless) recordEndless(chapter.id, battle.cleared);
-    earned = newFeats(recordFight({
+    const feats = newFeats(recordFight({
       chapter: chapter.id, mode: daily ? 'daily' : mode, won, cleared: endless ? battle.cleared : 0,
       used: [...battle.used], bonds: [...battle.allied], fallen: [...battle.fallen], intact: battle.cityHp === battle.maxCity,
     }));
+    const report = battleReport(battle, faction);
+    earned = report || feats ? h('div', {}, report, feats) : null;
     if (won && mode === 'story' && index + 1 < chapters.length) prepareBattle(faction, chapters[index + 1]);
     setTimeout(() => {
       if (!alive) return;
