@@ -390,6 +390,7 @@ export class BattleView {
   private drawAura(u: Unit): void {
     if (u.down > 0) return;
     const { ctx } = this;
+    if (u.def.aura!.named) return this.drawNamedAura(u, u.def.aura!.named.color);
     ctx.save();
     ctx.globalAlpha = 0.5;
     ctx.strokeStyle = u.def.aura!.atk ? '#ffe48a' : u.def.aura!.slow || u.def.aura!.haste ? '#f7a8c8' : u.def.aura!.guard ? '#a5f0c0' : '#9fc4ff';
@@ -400,6 +401,62 @@ export class BattleView {
     ctx.arc(u.x * TILE, u.y * TILE, this.battle.auraRange(u.def) * TILE, 0, 7);
     ctx.stroke();
     ctx.restore();
+  }
+
+  /** Hào quang đặc biệt: nền sáng dần ra rìa, hai vòng quay ngược nhau. */
+  private drawNamedAura(u: Unit, color: string): void {
+    const { ctx } = this;
+    const r = this.battle.auraRange(u.def) * TILE;
+    const t = this.calm ? 0 : this.clock;
+    ctx.save();
+    ctx.translate(u.x * TILE, u.y * TILE);
+    const glow = ctx.createRadialGradient(0, 0, r * 0.15, 0, 0, r);
+    glow.addColorStop(0, `${color}14`);
+    glow.addColorStop(0.75, `${color}26`);
+    glow.addColorStop(1, `${color}59`);
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, 7);
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.75 + Math.sin(t * 2.4) * 0.15;
+    ctx.lineWidth = 3;
+    ctx.setLineDash([26, 12]);
+    ctx.lineDashOffset = -t * 18;
+    ctx.stroke();
+    ctx.globalAlpha *= 0.7;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 10]);
+    ctx.lineDashOffset = t * 14;
+    ctx.beginPath();
+    ctx.arc(0, 0, r - 8, 0, 7);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /** Người đang được hào quang đặc biệt phủ: vòng sáng dưới chân và tia lửa bay lên cùng màu. */
+  private drawBlessing(colors: string[]): void {
+    const { ctx } = this;
+    colors.forEach((color, i) => {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 9 * this.scale;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(0, 2, 29 + i * 5, 12 + i * 2.4, 0, 0, 7);
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = color;
+      if (!this.calm) for (let n = 0; n < 5; n++) {
+        const k = (this.clock * 0.6 + n / 5 + i * 0.1) % 1;
+        ctx.globalAlpha = Math.sin(k * Math.PI) * 0.9;
+        ctx.beginPath();
+        ctx.arc(Math.cos(n * 2.5 + i) * 27, 2 - k * 44, 2.6 - k * 1.2, 0, 7);
+        ctx.fill();
+      }
+      ctx.restore();
+    });
   }
 
   private bar(x: number, y: number, w: number, frac: number, color: string, shield = 0): void {
@@ -427,6 +484,7 @@ export class BattleView {
     const y = u.y * TILE + 20;
     ctx.save();
     ctx.translate(x, y);
+    this.drawBlessing([...new Set(b.namedAuras(u).map((a) => a.color))]);
     // Bệ đứng: danh tướng viền vàng, lính viền xám
     const oval = (dy: number, rx: number, ry: number) => {
       ctx.beginPath();

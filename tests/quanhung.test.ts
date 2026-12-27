@@ -125,7 +125,7 @@ test('Viên Thiệu và Văn Sú bắn choáng địch, Chúc Dung bắt ba kẻ
 test('Viên Thiệu giúp tướng đứng gần đánh mạnh hơn', () => {
   const b = fresh(), u = put(b, 'hoahung'), atk = b.attackOf(u), y = put(b, 'vienthieu');
   expect(Math.hypot(y.x - u.x, y.y - u.y)).toBeLessThan(2.4);
-  expect(b.attackOf(u)).toBeCloseTo(atk * 1.15);
+  expect(b.attackOf(u)).toBeCloseTo(atk * 1.2);
 });
 
 test('Mạnh Hoạch hồi máu khi tung chiêu, thua thì trở lại nhanh gấp đôi', () => {

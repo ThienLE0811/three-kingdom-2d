@@ -90,7 +90,7 @@ test('Mi Trúc góp quân lương theo cấp rồi bắn nhanh gấp đôi, khô
 });
 
 test('Công Tôn Toản giục đồng đội đứng gần', () => {
-  const b = fresh(), u = put(b, 'congtontoan'), o = put(b, 'lubu');
+  const b = fresh(), u = put(b, 'congtontoan'), o = put(b, 'hoahung');
   foe(b, u);
   const [mine, his] = [b.intervalOf(u), b.intervalOf(o)];
   SKILLS.congtontoan(b, u);

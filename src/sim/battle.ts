@@ -415,14 +415,26 @@ export class Battle {
     return def.aura?.range ?? def.range;
   }
 
-  /** Tổng hào quang mà đồng đội đang phủ lên tướng này. */
+  private auraReaches(s: Unit, u: Unit): boolean {
+    return s.down <= 0 && dist(s.x, s.y, u.x, u.y) <= this.auraRange(s.def);
+  }
+
+  /** Tổng hào quang đang phủ lên tướng này. */
   private auraSum(u: Unit, key: 'atk' | 'speed' | 'guard' | 'haste'): number {
     let sum = 0;
     for (const s of this.units) {
       const a = s.def.aura;
-      if (a?.[key] && s !== u && s.down <= 0 && dist(s.x, s.y, u.x, u.y) <= this.auraRange(s.def)) sum += a[key]! + a.perLevel * (s.level - 1);
+      if (!a?.[key] || !this.auraReaches(s, u)) continue;
+      if (s === u && !(a.named && (key === 'guard' || key === 'haste'))) continue;
+      sum += a[key]! + a.perLevel * (s.level - 1);
     }
     return sum;
+  }
+
+  /** Các hào quang đặc biệt đang phủ lên tướng này, kể cả của chính người đó. */
+  namedAuras(u: Unit): { name: string; color: string }[] {
+    if (u.down > 0) return [];
+    return this.units.flatMap((s) => (s.def.aura?.named && this.auraReaches(s, u) ? [s.def.aura.named] : []));
   }
 
   /** Số địch chặn được lúc này. */

@@ -21,6 +21,7 @@ export function openRoster(faction: Faction): void {
       h('div', {},
         h('h3', {}, u.name, ' ', h('span', { class: 'price' }, `${u.cost} quân lương`)),
         h('p', { class: `role ${u.role}` }, `${ROLE_NAME[u.role]}, ${u.epithet}`),
+        u.aura?.named && h('p', { class: 'aura-name', style: `--aura:${u.aura.named.color}` }, `Hào quang đặc biệt: ${u.aura.named.name}`),
         h('p', {}, u.desc),
         u.skill ? h('p', {}, h('strong', {}, `${u.skill.name}. `), u.skill.desc) : h('p', {}, `Đặt được ${u.limit} đội, nâng tới cấp ${u.maxLevel}.`),
         BRANCHES[u.id] && h('ul', { class: 'ways' }, ...BRANCHES[u.id].map((w) => h('li', {}, h('strong', {}, `${w.name}. `), w.desc))),

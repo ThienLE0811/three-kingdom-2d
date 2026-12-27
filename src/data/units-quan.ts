@@ -15,7 +15,8 @@ export const QUAN_UNITS: UnitDef[] = [
   {
     ...general, id: 'lubu', name: 'Lã Bố', epithet: 'Phi tướng', role: 'melee',
     cost: 185, hp: 1150, atk: 52, interval: 1.05, range: 1.45, block: 2, attack: 'cleave',
-    desc: 'Phương Thiên Họa Kích quét trúng mọi kẻ địch quanh mình, sát thương cao nhất trong các tướng quét.',
+    aura: { atk: 0.15, speed: 0.1, guard: 0.1, perLevel: 0.03, range: 2.5, named: { name: 'Chiến ý Phi tướng', color: '#ff5c43' } },
+    desc: 'Phương Thiên Họa Kích quét trúng mọi kẻ địch quanh mình. Tướng trong 2,5 ô tăng 15% sát thương và 10% tốc đánh. Họ và Lã Bố chịu ít hơn 10% sát thương. Mỗi cấp thêm 3%.',
     skill: { name: 'Nhân trung Lã Bố', desc: 'Gây 330% sát thương lên mọi kẻ địch trong 2,4 ô, làm choáng 1,2 giây và tăng 40% sát thương của mình trong 6 giây.', cooldown: 18 },
     look: { ...LOOKS.lubu, mount: undefined },
   },
@@ -29,8 +30,8 @@ export const QUAN_UNITS: UnitDef[] = [
   {
     ...general, id: 'dongtrac', name: 'Đổng Trác', epithet: 'Thái sư', role: 'support',
     cost: 125, hp: 720, atk: 40, interval: 1.2, range: 3, block: 0, attack: 'heal',
-    aura: { atk: 0.2, speed: 0.1, perLevel: 0.05, range: 2.2 },
-    desc: 'Liên tục chữa cho người bị thương nặng nhất trong tầm. Tướng đứng gần tăng 20% sát thương và 10% tốc đánh, mỗi cấp thêm 5%.',
+    aura: { atk: 0.25, speed: 0.15, perLevel: 0.05, range: 2.4 },
+    desc: 'Liên tục chữa cho người bị thương nặng nhất trong tầm. Tướng đứng gần tăng 25% sát thương và 15% tốc đánh, mỗi cấp thêm 5%.',
     skill: { name: 'Yến tiệc Mi Ổ', desc: 'Hồi 60% máu cho toàn quân, gọi tướng đã rút lui trở lại ngay, tăng 25% sát thương và 25% tốc đánh trong 8 giây. Mở kho Mi Ổ lấy thêm 25 quân lương.', cooldown: 30, auto: 'heal' },
     look: LOOKS.dongtrac,
   },
@@ -87,8 +88,8 @@ export const QUAN_UNITS: UnitDef[] = [
   {
     ...general, id: 'congtontoan', name: 'Công Tôn Toản', epithet: 'Bạch Mã tướng quân', role: 'ranged',
     cost: 135, hp: 400, atk: 20, interval: 0.75, range: 2.8, block: 0, attack: 'arrow',
-    aura: { speed: 0.1, perLevel: 0.02, range: 2 },
-    desc: 'Bắn nhanh. Tướng trong 2 ô đánh nhanh hơn 10%, mỗi cấp thêm 2%.',
+    aura: { speed: 0.15, perLevel: 0.03, range: 2.4 },
+    desc: 'Bắn nhanh. Tướng trong 2,4 ô đánh nhanh hơn 15%, mỗi cấp thêm 3%.',
     skill: { name: 'Bạch Mã Nghĩa Tòng', desc: 'Bắn nhanh gấp 2,5 lần trong 5 giây, tướng trong 3 ô đánh nhanh hơn 30%.', cooldown: 16 },
     look: { face: '#f1cda6', robe: '#e8e6dc', trim: '#2a6f86', hat: 'helmet', hatColor: '#c9d0d0', weapon: 'bow', flags: true },
   },
@@ -97,8 +98,8 @@ export const QUAN_UNITS: UnitDef[] = [
   {
     ...general, id: 'vienthieu', name: 'Viên Thiệu', epithet: 'Minh chủ Quan Đông', role: 'support',
     cost: 155, hp: 480, atk: 26, interval: 1, range: 2.8, block: 0, attack: 'arrow',
-    aura: { atk: 0.15, perLevel: 0.03, range: 2.4 },
-    desc: 'Tướng trong 2,4 ô tăng 15% sát thương, mỗi cấp thêm 3%.',
+    aura: { atk: 0.2, perLevel: 0.04, range: 2.6 },
+    desc: 'Tướng trong 2,6 ô tăng 20% sát thương, mỗi cấp thêm 4%.',
     skill: { name: 'Lầu tên Quan Độ', desc: 'Mưa tên trút xuống chỗ địch đông nhất: 420% sát thương trong 2,2 ô và choáng 1 giây.', cooldown: 18 },
     look: LOOKS.vienthieu,
   },

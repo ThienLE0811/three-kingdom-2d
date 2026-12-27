@@ -339,6 +339,8 @@ ul { list-style: none; padding: 0; }
 .skill-desc { font-size: 15.5px; margin-bottom: 10px; }
 .pop-actions { display: grid; gap: 6px; }
 .path-name { font-weight: 800; color: #ffd84d; }
+.aura-name { font-weight: 800; color: color-mix(in srgb, var(--aura) 72%, white); }
+.aura-name::before { content: ''; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: var(--aura); box-shadow: 0 0 7px var(--aura); }
 .forks { display: grid; gap: 6px; margin-top: 8px; }
 .fork-ask { font-weight: 800; color: var(--gold); }
 .btn.fork { display: grid; gap: 2px; white-space: normal; text-align: left; line-height: 1.25; }

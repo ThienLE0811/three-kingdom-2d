@@ -10,7 +10,7 @@ export const QUAN_BRANCHES: Record<string, [Branch, Branch]> = {
     { name: 'Kiêu tướng Tây Lương', desc: 'Đánh đau hơn 40%.', atk: 1.4 },
   ],
   dongtrac: [
-    { name: 'Thái sư nhiếp chính', desc: 'Hào quang từ 20% lên 30% sát thương và từ 10% lên 18% tốc đánh, chưa kể phần thêm theo cấp. Chữa yếu đi 25%.', atk: 0.75, set: { aura: { atk: 0.3, speed: 0.18, perLevel: 0.05, range: 2.2 } } },
+    { name: 'Thái sư nhiếp chính', desc: 'Hào quang từ 25% lên 38% sát thương và từ 15% lên 24% tốc đánh, chưa kể phần thêm theo cấp. Chữa yếu đi 25%.', atk: 0.75, set: { aura: { atk: 0.38, speed: 0.24, perLevel: 0.05, range: 2.4 } } },
     { name: 'Của chìm Mi Ổ', desc: 'Cứ 10 giây góp 6 quân lương, mỗi cấp thêm 1.', set: { income: { gold: 6, every: 10, perLevel: 1 } } },
   ],
   tuvinh: [
@@ -34,7 +34,7 @@ export const QUAN_BRANCHES: Record<string, [Branch, Branch]> = {
     { name: 'Thà chết không quay lại', desc: 'Tuyệt kỹ hồi sau 17 giây thay vì 25.', skill: { cooldown: 17 } },
   ],
   congtontoan: [
-    { name: 'Ngựa trắng dàn hàng', desc: 'Tướng trong 2,5 ô đánh nhanh hơn 18% thay vì 10%, chưa kể phần thêm theo cấp.', set: { aura: { speed: 0.18, perLevel: 0.02, range: 2.5 } } },
+    { name: 'Ngựa trắng dàn hàng', desc: 'Tướng trong 2,8 ô đánh nhanh hơn 25% thay vì 15%, chưa kể phần thêm theo cấp.', set: { aura: { speed: 0.25, perLevel: 0.03, range: 2.8 } } },
     { name: 'Tên từ lưng ngựa', desc: 'Mỗi lượt bắn ba mục tiêu, mỗi mũi tên yếu đi 20%.', set: { attack: 'multi', hit: 0.8 } },
   ],
   tangba: [
@@ -54,7 +54,7 @@ export const QUAN_BRANCHES: Record<string, [Branch, Branch]> = {
     { name: 'Tên nặng ghim đất', desc: 'Đánh đau hơn 15%, cơ hội ghim địch từ 20% lên 40%.', atk: 1.15, set: { onHit: { stun: 0.6, chance: 0.4 } } },
   ],
   vienthieu: [
-    { name: 'Minh chủ mười tám lộ', desc: 'Tướng trong 2,8 ô tăng 24% sát thương thay vì 15%, chưa kể phần thêm theo cấp.', set: { aura: { atk: 0.24, perLevel: 0.03, range: 2.8 } } },
+    { name: 'Minh chủ mười tám lộ', desc: 'Tướng trong 3 ô tăng 32% sát thương thay vì 20%, chưa kể phần thêm theo cấp.', set: { aura: { atk: 0.32, perLevel: 0.04, range: 3 } } },
     { name: 'Vạn nỏ cùng bắn', desc: 'Tuyệt kỹ hồi sau 12 giây thay vì 18.', skill: { cooldown: 12 } },
   ],
   manhhoach: [

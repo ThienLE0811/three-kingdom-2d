@@ -65,7 +65,11 @@ export interface UnitDef {
   crit?: number;
   targetStrongest?: boolean;
   /** Hào quang quanh tướng. `range` bỏ trống thì lấy tầm đánh. */
-  aura?: { atk?: number; speed?: number; guard?: number; slow?: number; haste?: number; perLevel: number; range?: number };
+  aura?: {
+    atk?: number; speed?: number; guard?: number; slow?: number; haste?: number; perLevel: number; range?: number;
+    /** Hào quang đặc biệt: có tên và màu riêng, người được phủ cũng sáng màu đó. Phần che chở và hồi chiêu có cho cả chính tướng này. */
+    named?: { name: string; color: string };
+  };
   /** Phần sát thương cộng thêm khi gần cạn máu. */
   rage?: number;
   /** Phần sát thương gây ra được hồi thành máu. */

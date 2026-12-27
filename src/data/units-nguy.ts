@@ -44,7 +44,8 @@ export const NGUY_UNITS: UnitDef[] = [
   {
     ...general, id: 'tuanuc', name: 'Tuân Úc', epithet: 'Vương tá chi tài', role: 'mage',
     cost: 210, hp: 430, atk: 46, interval: 1.25, range: 3.2, block: 0, attack: 'chain',
-    desc: 'Mỗi đòn trúng hai tên, bỏ qua giáp và làm chậm 20%.',
+    aura: { atk: 0.15, haste: 0.2, guard: 0.1, perLevel: 0.03, range: 2.5, named: { name: 'Vương tá chi khí', color: '#b98cff' } },
+    desc: 'Mỗi đòn trúng hai tên, bỏ qua giáp và làm chậm 20%. Tướng trong 2,5 ô tăng 15% sát thương. Họ và Tuân Úc hồi tuyệt kỹ nhanh hơn 20%, chịu ít hơn 10% sát thương. Mỗi cấp thêm 3%.',
     skill: { name: 'Khu hổ thôn lang', desc: 'Xúi tám kẻ khỏe nhất bản đồ đánh lẫn nhau: mỗi tên chịu 220% sát thương và chậm 40% trong 4 giây. Cả đội hồi 25% máu và hết choáng.', cooldown: 25 },
     look: { face: FAIR, robe: '#d8d3c0', trim: '#2f4f86', hat: 'scholar', hatColor: '#2f4f86', beard: 'goatee', beardColor: '#17191c', weapon: 'staff' },
   },

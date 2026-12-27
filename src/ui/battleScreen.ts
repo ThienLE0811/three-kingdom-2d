@@ -326,7 +326,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     const fork = battle.atFork(u);
     const ways = BRANCHES[def.id];
     const ready = !!def.skill && u.skillCd <= 0 && u.down <= 0;
-    const key = [u.uid, u.level, battle.gold >= cost, ready, Math.ceil(Math.max(0, u.skillCd)), Math.round(battle.attackOf(u)), Math.ceil(u.hp / 10), Math.ceil(u.down), battle.inCombat(u), battle.blockOf(u), battle.intervalOf(u).toFixed(1), battle.guardOf(u).toFixed(2)].join();
+    const blessed = battle.namedAuras(u);
+    const key = [u.uid, u.level, battle.gold >= cost, ready, Math.ceil(Math.max(0, u.skillCd)), Math.round(battle.attackOf(u)), Math.ceil(u.hp / 10), Math.ceil(u.down), battle.inCombat(u), battle.blockOf(u), battle.intervalOf(u).toFixed(1), battle.guardOf(u).toFixed(2), blessed.map((a) => a.name)].join();
     if (key === popKey) return;
     const focused = (document.activeElement as HTMLElement | null)?.dataset.act;
     popKey = key;
@@ -350,7 +351,8 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
       def.block > 0 && row('Chặn', `${battle.blockOf(u)} tên`));
     fill(pop,
       h('header', {},
-        h('div', {}, h('h3', {}, def.name), h('p', { class: `role ${def.role}` }, `${ROLE_NAME[def.role]}, cấp ${u.level}`), u.path !== undefined && h('p', { class: 'path-name' }, ways[u.path].name)),
+        h('div', {}, h('h3', {}, def.name), h('p', { class: `role ${def.role}` }, `${ROLE_NAME[def.role]}, cấp ${u.level}`), u.path !== undefined && h('p', { class: 'path-name' }, ways[u.path].name),
+          ...blessed.map((a) => h('p', { class: 'aura-name', style: `--aura:${a.color}` }, a.name))),
         h('button', { class: 'btn x', 'aria-label': 'Đóng', 'data-act': 'close', onclick: () => select(null) }, '×')),
       // Đặt trên cùng để màn hình thấp không phải cuộn mới thấy.
       fork ? h('div', { class: 'forks' }, h('p', { class: 'fork-ask' }, `Nâng cấp: ${cost}. Chọn một hướng:`), ...ways.map((w, i) => h('button', {
