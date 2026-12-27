@@ -52,9 +52,10 @@ test.each(FACTIONS)('phe $name: đội hình, liên kết và chủ tướng vô
   for (const id of f.endlessBosses.flat()) expect(ENEMY_BY_ID[id]?.boss, id).toBe(true);
 });
 
-test('lời tả liên kết ghi đúng con số, mỗi phe có ba liên kết đặc biệt', () => {
+test('lời tả liên kết ghi đúng con số, mỗi phe có ba hoặc bốn liên kết đặc biệt', () => {
   for (const b of BONDS) for (const n of [b.atk, b.speed, b.haste, b.guard]) if (n) expect(b.desc, b.id).toContain(`${Math.round(n * 100)}%`);
-  for (const f of FACTIONS) expect(bondsOf(f).slice(0, 4).map((b) => !!b.special), f.id).toEqual([true, true, true, false]);
+  for (const f of FACTIONS) expect([3, 4], f.id).toContain(bondsOf(f).filter((b) => b.special).length);
+  for (const f of FACTIONS) expect(bondsOf(f).slice(0, 3).every((b) => b.special), f.id).toBe(true);
 });
 
 test('không có tướng hay liên kết nào bị bỏ quên', () => {

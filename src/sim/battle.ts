@@ -431,10 +431,11 @@ export class Battle {
     return sum;
   }
 
-  /** Các hào quang đặc biệt đang phủ lên tướng này, kể cả của chính người đó. */
-  namedAuras(u: Unit): { name: string; color: string }[] {
+  /** Những gì đang làm tướng này sáng màu: hào quang đặc biệt phủ tới, kể cả của chính người đó, và liên kết có màu. */
+  blessings(u: Unit): { name: string; color: string }[] {
     if (u.down > 0) return [];
-    return this.units.flatMap((s) => (s.def.aura?.named && this.auraReaches(s, u) ? [s.def.aura.named] : []));
+    const auras = this.units.flatMap((s) => (s.def.aura?.named && this.auraReaches(s, u) ? [s.def.aura.named] : []));
+    return [...auras, ...this.bonds.flatMap(({ name, color, members }) => (color && members.includes(u.def.id) ? [{ name, color }] : []))];
   }
 
   /** Số địch chặn được lúc này. */

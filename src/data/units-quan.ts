@@ -59,7 +59,8 @@ export const QUAN_UNITS: UnitDef[] = [
   {
     ...general, id: 'trancung', name: 'Trần Cung', epithet: 'Công Đài', role: 'mage',
     cost: 230, hp: 420, atk: 44, interval: 1.5, range: 3.2, block: 0, attack: 'lightning', onHit: { slow: 0.2 },
-    desc: 'Đòn phép lan qua ba kẻ địch, bỏ qua giáp và làm chậm 20%.',
+    aura: { haste: 0.1, guard: 0.1, perLevel: 0.01, range: 2.5, named: { name: 'Mưu sâu Công Đài', color: '#b98cff' } },
+    desc: 'Đòn phép lan qua ba kẻ địch, bỏ qua giáp và làm chậm 20%. Trần Cung và tướng trong 2,5 ô hồi tuyệt kỹ nhanh hơn 10%, chịu ít hơn 10% sát thương. Mỗi cấp thêm 1%.',
     skill: { name: 'Thế ỷ giốc', desc: 'Mọi kẻ địch trên bản đồ chịu 130% sát thương và chịu thêm 25% sát thương trong 6 giây. Tuyệt kỹ của mọi tướng khác hồi nhanh thêm 4 giây.', cooldown: 25 },
     look: LOOKS.trancung,
   },

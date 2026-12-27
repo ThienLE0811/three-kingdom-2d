@@ -326,7 +326,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     const fork = battle.atFork(u);
     const ways = BRANCHES[def.id];
     const ready = !!def.skill && u.skillCd <= 0 && u.down <= 0;
-    const blessed = battle.namedAuras(u);
+    const blessed = battle.blessings(u);
     const key = [u.uid, u.level, battle.gold >= cost, ready, Math.ceil(Math.max(0, u.skillCd)), Math.round(battle.attackOf(u)), Math.ceil(u.hp / 10), Math.ceil(u.down), battle.inCombat(u), battle.blockOf(u), battle.intervalOf(u).toFixed(1), battle.guardOf(u).toFixed(2), blessed.map((a) => a.name)].join();
     if (key === popKey) return;
     const focused = (document.activeElement as HTMLElement | null)?.dataset.act;

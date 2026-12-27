@@ -28,7 +28,7 @@ export function openRoster(faction: Faction): void {
         !has && from && h('p', { class: 'unlock-note' }, `Gia nhập sau khi thắng ${from.name}.`)));
   };
   const all = rosterOf(faction).map((id) => UNIT_BY_ID[id]);
-  const bonds = bondsOf(faction).map((b) => h('li', { class: b.special ? 'special' : '' }, h('strong', {}, `${b.name}. `), b.special ? h('em', {}, 'Đặc biệt') : null, b.special ? ' ' : null, b.desc));
+  const bonds = bondsOf(faction).map((b) => h('li', { class: b.special ? 'special' : '' }, b.color && h('span', { class: 'bond-dot', style: `--aura:${b.color}` }), h('strong', {}, `${b.name}. `), b.special ? h('em', {}, 'Đặc biệt') : null, b.special ? ' ' : null, b.desc));
   const d = openDialog('sheet', 'Danh tướng', [
     h('header', {}, h('h2', {}, `Danh tướng ${houseOf(faction)}`), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
     h('p', { class: 'ways-lead' }, `Lên cấp ${FORK_LEVEL}, mỗi tướng chọn một trong hai hướng ghi bên dưới và giữ tới hết trận.`),

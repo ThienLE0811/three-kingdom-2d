@@ -434,7 +434,7 @@ export class BattleView {
     ctx.restore();
   }
 
-  /** Người đang được hào quang đặc biệt phủ: vòng sáng dưới chân và tia lửa bay lên cùng màu. */
+  /** Người đang được hào quang đặc biệt phủ hoặc có liên kết màu: vòng sáng dưới chân và tia lửa bay lên cùng màu. */
   private drawBlessing(colors: string[]): void {
     const { ctx } = this;
     colors.forEach((color, i) => {
@@ -484,7 +484,7 @@ export class BattleView {
     const y = u.y * TILE + 20;
     ctx.save();
     ctx.translate(x, y);
-    this.drawBlessing([...new Set(b.namedAuras(u).map((a) => a.color))]);
+    this.drawBlessing([...new Set(b.blessings(u).map((a) => a.color))]);
     // Bệ đứng: danh tướng viền vàng, lính viền xám
     const oval = (dy: number, rx: number, ry: number) => {
       ctx.beginPath();
