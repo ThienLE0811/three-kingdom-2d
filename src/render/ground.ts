@@ -4,6 +4,7 @@
  * nên mỗi ô trên màn hình vẫn vuông và khớp với luật chơi.
  */
 import * as THREE from 'three';
+import { seasonIdOf, type SeasonId } from '../data/seasons';
 import type { Chapter } from '../data/types';
 import { COLS, ROWS, makeRng, type Battle } from '../sim/battle';
 import { GOLD, add, ball, group, lazy, mat, strand, V } from './clay';
@@ -40,22 +41,27 @@ export function lanePath(ctx: Ctx, chapter: Chapter): void {
 }
 
 // ---------- Mùa ----------
-/** Mỗi trận mang một mùa: màu cỏ, loại cây trong rừng, màu hoa. */
+/** Mỗi trận mang một mùa (xem data/seasons.ts): màu cỏ, loại cây trong rừng, màu hoa. */
 export interface Season {
   base: string;
   /** Loang màu: hai tông hay gặp rồi một tông điểm, dạng "đỏ,lục,lam". */
   wash: [string, string, string];
   /** Ngọn cỏ: gốc sẫm, thân, ngọn sáng. */
   blade: [string, string, string];
+  /** Để trống là mùa không có hoa cỏ. */
   bloom: string[];
   groves: Grove[];
+  /** Tuyết phủ núi, cây, mái thành; mặt nước có băng trôi. */
+  snow?: boolean;
 }
-const SEASONS: Season[] = [
-  { base: '#93c274', wash: ['92,164,96', '178,214,120', '226,210,126'], blade: ['#3f8a4c', '#64a857', '#a5cf6c'], bloom: ['#fff6e4', '#f59ac0', '#ffd45e'], groves: ['peach', 'leaf', 'pine'] },
-  { base: '#7fb878', wash: ['62,142,104', '148,200,118', '204,204,118'], blade: ['#2f7a52', '#4f9a5a', '#92c46a'], bloom: ['#ffffff', '#ffd45e', '#b9a2ee'], groves: ['bamboo', 'leaf', 'pine'] },
-  { base: '#b5b769', wash: ['142,158,82', '216,194,100', '218,160,84'], blade: ['#7d8a3e', '#a3a24a', '#dcc56a'], bloom: ['#ffb347', '#fff1c4', '#e8683c'], groves: ['maple', 'pine', 'maple'] },
-];
-export const seasonOf = (seed: number): Season => SEASONS[Math.abs(seed) % SEASONS.length];
+const SEASONS: Record<SeasonId, Season> = {
+  xuan: { base: '#93c274', wash: ['92,164,96', '178,214,120', '226,210,126'], blade: ['#3f8a4c', '#64a857', '#a5cf6c'], bloom: ['#fff6e4', '#f59ac0', '#ffd45e'], groves: ['peach', 'leaf', 'pine'] },
+  ha: { base: '#7fb878', wash: ['62,142,104', '148,200,118', '204,204,118'], blade: ['#2f7a52', '#4f9a5a', '#92c46a'], bloom: ['#ffffff', '#ffd45e', '#b9a2ee'], groves: ['bamboo', 'leaf', 'pine'] },
+  thu: { base: '#b5b769', wash: ['142,158,82', '216,194,100', '218,160,84'], blade: ['#7d8a3e', '#a3a24a', '#dcc56a'], bloom: ['#ffb347', '#fff1c4', '#e8683c'], groves: ['maple', 'pine', 'maple'] },
+  // Tùng, trúc, mai: ba người bạn mùa rét
+  dong: { base: '#d6e3ec', wash: ['172,198,218', '240,247,252', '200,204,190'], blade: ['#8b8762', '#aea67c', '#e4e8df'], bloom: [], groves: ['plum', 'pine', 'bamboo'], snow: true },
+};
+export const seasonOf = (chapter: Chapter): Season => SEASONS[seasonIdOf(chapter)];
 
 /** Nền cỏ loang màu như thấm lụa. */
 export function paintGrass(ctx: Ctx, rng: () => number, season: Season): void {
@@ -208,6 +214,18 @@ function landSheet(chapter: Chapter, rng: () => number, season: Season): Steps<T
     lay('rgba(224,190,132,0.42)', 50, 38, 1.5);
     lay('rgba(150,104,54,0.03)', 31, 22, 1);
     lay('rgba(238,212,158,0.09)', 20, 6, 1.75);
+    if (season.snow) {
+      // Tuyết mỏng phủ mặt đường, dày dần ra hai lề
+      lay('rgba(222,232,240,0.36)', 58, 58, 1);
+      for (let i = 0; i < 2600; i++) {
+        const x = rng() * W, y = rng() * H, d = roadDistance(chapter, x, y), r = 3 + rng() * 6;
+        if (d < 17 || d > 29) continue;
+        ctx.fillStyle = 'rgba(238,245,250,0.4)';
+        ctx.beginPath();
+        ctx.ellipse(x, y, r, r * 0.6, 0, 0, 7);
+        ctx.fill();
+      }
+    }
     yield;
     // Loang đất khô, đất ẩm trên mặt đường
     for (let i = 0; i < 900; i++) {
@@ -398,7 +416,7 @@ function* buildGround(battle: Battle, seed: number, trash: { dispose(): void }[]
     const bank = smooth(-6, 3.5, shore(x, y));
     return BED_Y + (land - BED_Y) * bank;
   };
-  const season = seasonOf(seed);
+  const season = seasonOf(chapter);
   const land = yield* landSheet(chapter, rng, season);
   trash.push(land);
   yield;
@@ -463,7 +481,7 @@ function* buildGround(battle: Battle, seed: number, trash: { dispose(): void }[]
   }
   yield;
   // Hoa mọc thành đám, mỗi đám một màu: năm cánh quanh nhụy vàng
-  for (let i = 0; i < 46; i++) {
+  if (season.bloom.length) for (let i = 0; i < 46; i++) {
     const cx = rng() * W, cy = rng() * H, c = season.bloom[Math.floor(rng() * season.bloom.length)];
     for (let q = 3 + Math.floor(rng() * 6); q > 0; q--) {
       const a = rng() * 6.28, r = Math.sqrt(rng()) * 19, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.8, k = 0.65 + rng() * 0.35;
@@ -473,12 +491,12 @@ function* buildGround(battle: Battle, seed: number, trash: { dispose(): void }[]
       blooms.push({ p: [x, top + 0.45, y], r: [0, 0, 0], s: [0.6 * k, 0.5 * k, 0.6 * k], c: '#f2b83a' });
     }
   }
-  // Hoa súng nổi trên mặt nước, lau sậy ven bờ
+  // Hoa súng nổi trên mặt nước (mùa đông là băng trôi), lau sậy ven bờ
   const pads: typeof stones = [];
   const lily = (x: number, y: number) => {
-    const k = 3.4 + rng() * 2.8;
-    pads.push({ p: [x, WATER_Y + 1, y], r: [0, rng() * 6, 0], s: [k, 1, k], c: rng() < 0.5 ? '#4f9a58' : '#78b35c' });
-    if (rng() < 0.4) for (let f = 0; f < 6; f++) blooms.push({ p: [x + Math.cos(f * 1.05) * 1.3, WATER_Y + 2.6, y + Math.sin(f * 1.05) * 1.3], r: [0, 0, 0], s: [0.75, 0.9, 0.75], c: f % 2 ? '#ffd3e4' : '#f58fb8' });
+    const k = (3.4 + rng() * 2.8) * (season.snow ? 1.5 : 1);
+    pads.push({ p: [x, WATER_Y + 1, y], r: [0, rng() * 6, 0], s: [k, 1, season.snow ? k * 0.65 : k], c: season.snow ? (rng() < 0.5 ? '#e8f2f6' : '#c4dbe6') : rng() < 0.5 ? '#4f9a58' : '#78b35c' });
+    if (!season.snow && rng() < 0.4) for (let f = 0; f < 6; f++) blooms.push({ p: [x + Math.cos(f * 1.05) * 1.3, WATER_Y + 2.6, y + Math.sin(f * 1.05) * 1.3], r: [0, 0, 0], s: [0.75, 0.9, 0.75], c: f % 2 ? '#ffd3e4' : '#f58fb8' });
   };
   if (chapter.tiles.some((t) => t.includes('~'))) for (let i = 0; i < 2600; i++) {
     const x = rng() * W, y = rng() * H, d = shore(x, y);
@@ -489,7 +507,7 @@ function* buildGround(battle: Battle, seed: number, trash: { dispose(): void }[]
   scatter(world, new THREE.DodecahedronGeometry(1.2, 1), plain(), stones);
   scatter(world, new THREE.ConeGeometry(1.15, 7, 5), plain(), tufts);
   scatter(world, new THREE.SphereGeometry(1.5, 10, 8), plain(), blooms);
-  if (pads.length) scatter(world, new THREE.CylinderGeometry(1, 1, 0.5, 18, 1, false, 0.25, 5.8), plain(), pads);
+  if (pads.length) scatter(world, season.snow ? new THREE.CylinderGeometry(0.94, 1, 1.6, 7) : new THREE.CylinderGeometry(1, 1, 0.5, 18, 1, false, 0.25, 5.8), plain(), pads);
   Object.assign(soil(), { map: land, bumpMap: land });
   return root;
 }

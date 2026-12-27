@@ -87,7 +87,7 @@ function flatCity(ctx: Ctx, cx: number, cy: number): void {
 function flatGround(ctx: Ctx, battle: Battle, seed: number): void {
   const { chapter } = battle;
   const rng = makeRng(seed);
-  paintGrass(ctx, rng, seasonOf(seed));
+  paintGrass(ctx, rng, seasonOf(chapter));
   ctx.strokeStyle = 'rgba(29,90,76,0.4)';
   ctx.lineWidth = 1.3;
   for (let i = 0; i < 170; i++) {
@@ -211,7 +211,7 @@ function* paintTerrain(battle: Battle, scale: number, banner: string): Steps<HTM
   const [cv, ctx] = sheet(scale);
   const seed = hash(chapter.id);
   if (!(yield* paintGround(ctx, battle, scale, seed))) flatGround(ctx, battle, seed);
-  const { groves } = seasonOf(seed);
+  const { groves, snow } = seasonOf(chapter);
 
   // Núi, rừng, thành: vẽ từ trên xuống để lớp trước che lớp sau
   const rng = makeRng(seed + 1);
@@ -222,21 +222,21 @@ function* paintTerrain(battle: Battle, scale: number, banner: string): Steps<HTM
       const y = (r + 1) * TILE;
       if (t === '^') {
         yield;
-        mountain(ctx, x + 14, y - 12, TILE * 0.8, 44 + rng() * 14, rng);
+        mountain(ctx, x + 14, y - 12, TILE * 0.8, 44 + rng() * 14, rng, snow);
         yield;
-        mountain(ctx, x - 6, y - 1, TILE * 1.05, 56 + rng() * 16, rng);
+        mountain(ctx, x - 6, y - 1, TILE * 1.05, 56 + rng() * 16, rng, snow);
       } else if (t === 't') {
         // Mỗi khoảnh rừng một loại cây chính, xen một cây khác
         const main = groves[(c * 5 + r * 3) % groves.length], other = groves[(c + r * 2) % groves.length];
         yield;
-        tree(ctx, x - 15, y - 24, 0.95, rng, main);
+        tree(ctx, x - 15, y - 24, 0.95, rng, main, snow);
         yield;
-        tree(ctx, x + 15, y - 15, 1.05, rng, other);
+        tree(ctx, x + 15, y - 15, 1.05, rng, other, snow);
         yield;
-        tree(ctx, x - 6, y - 4, 1.1, rng, main);
+        tree(ctx, x - 6, y - 4, 1.1, rng, main, snow);
       }
     }
-    if (r === battle.city[1] + 1 && !(yield* castle(ctx, (battle.city[0] + 0.78) * TILE, (battle.city[1] + 0.5) * TILE + 12, banner))) flatCity(ctx, battle.city[0], battle.city[1]);
+    if (r === battle.city[1] + 1 && !(yield* castle(ctx, (battle.city[0] + 0.78) * TILE, (battle.city[1] + 0.5) * TILE + 12, banner, snow))) flatCity(ctx, battle.city[0], battle.city[1]);
   }
   sunlight(ctx);
   return cv;

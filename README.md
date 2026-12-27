@@ -35,7 +35,8 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Luật giao tranh | `src/sim/battle.ts` |
 | Mô hình 3D: mũ, râu, giáp, vũ khí, ngựa, tư thế | `src/render/model.ts` |
 | Mặt đất 3D: cỏ, sông, đường, cầu | `src/render/ground.ts` |
-| Mùa của từng trận: màu cỏ, hoa, loại cây (chọn theo mã bản đồ) | `SEASONS` trong `src/render/ground.ts` |
+| Trận nào mùa nào | `src/data/seasons.ts` |
+| Cảnh của bốn mùa: màu cỏ, hoa, loại cây, tuyết | `SEASONS` trong `src/render/ground.ts` |
 | Thành trì, cây, núi 3D | `src/render/scenery.ts` |
 | Tranh nền màn chọn phe | `src/render/backdrop.ts` |
 | Khối cơ bản và chất liệu dùng chung | `src/render/clay.ts` |
@@ -64,7 +65,7 @@ Mã chương là khóa lưu tiến độ của người chơi, nên đừng đ�
 
 Mỗi hồi gồm 5 trận liên tiếp (`ACT_SIZE`), nên số trận của một phe phải bằng số tên trong `acts` nhân 5. Trận mới có thể chen vào giữa: người đã thắng trận sau đó vẫn giữ được chỗ đang chơi.
 
-Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ. Thêm luôn hệ số bản Khó của chương đó vào `POWER` trong `src/data/hard.ts`.
+Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ. Thêm luôn hệ số bản Khó của chương đó vào `POWER` trong `src/data/hard.ts`, và mùa của nó vào `src/data/seasons.ts`.
 
 ## Lưu tiến độ và bảng xếp hạng
 

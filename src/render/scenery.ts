@@ -58,7 +58,7 @@ function shade(ctx: Ctx, x: number, y: number, rx: number, ry: number, a: number
 const HILLS = 6;
 
 /** Một ngọn núi đá: vách dựng màu lam, chỗ thoải phủ rêu lục, chân lẫn vào cỏ, thông mọc trên sườn. */
-function crag(p: Parent, x: number, z: number, R: number, H: number, seed: number): void {
+function crag(p: Parent, x: number, z: number, R: number, H: number, seed: number, snow: boolean): void {
   const nt = 44, na = 104;
   const pos: number[] = [], idx: number[] = [], depth: number[] = [];
   const lean = Math.sin(seed * 3.1) * R * 0.22;
@@ -83,7 +83,7 @@ function crag(p: Parent, x: number, z: number, R: number, H: number, seed: numbe
   const n = g.attributes.normal as THREE.BufferAttribute;
   // Màu theo độ dốc: dựng đứng là đá, thoải là rêu
   const peakRock = new THREE.Color('#2f7391'), cliff = new THREE.Color('#3a726f'), moss = new THREE.Color('#3f8757'), sunny = new THREE.Color('#93b45c'), foot = new THREE.Color('#84a65a');
-  const pale = new THREE.Color('#cfe3dc');
+  const pale = new THREE.Color('#cfe3dc'), white = new THREE.Color('#f2f8fb');
   const c = new THREE.Color(), col: number[] = [];
   const spots: THREE.Vector3[] = [];
   for (let k = 0; k < n.count; k++) {
@@ -99,14 +99,16 @@ function crag(p: Parent, x: number, z: number, R: number, H: number, seed: numbe
     c.lerp(pale, Math.max(0, t - 0.8) * 1.3);
     // Khe núi chìm trong bóng, sống núi nổi sáng
     c.multiplyScalar(depth[k]);
-    c.lerp(foot, Math.pow(Math.max(0, 1 - t / 0.16), 1.3) * 0.85);
+    // Tuyết đọng trên sống núi và chỗ thoải, khe dựng còn trơ đá
+    if (snow) c.lerp(white, Math.max(0, Math.min(0.92, (depth[k] - 0.72) * 2.2 + t * 0.35 + patch * 0.9)));
+    c.lerp(snow ? white : foot, Math.pow(Math.max(0, 1 - t / 0.16), 1.3) * 0.85);
     c.multiplyScalar(0.92 + noise(px * 0.45, py * 0.45, pz * 0.45) * 0.14);
     col.push(c.r, c.g, c.b);
     if (t > 0.07 && t < 0.5 && pz > z + 2 && green > 0.45 && noise(k * 0.71, seed, 3) > 0.52) spots.push(V(px, py, pz));
   }
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   add(p, g, rock);
-  const dark = mat('#1f6650'), lit = mat('#3f8f62');
+  const dark = mat('#1f6650'), lit = mat(snow ? '#e6f0f2' : '#3f8f62');
   const every = Math.max(1, Math.floor(spots.length / 15));
   spots.filter((_, i) => i % every === 0).forEach((q, i) => {
     const s = 1.5 + (i % 3) * 0.45;
@@ -117,13 +119,13 @@ function crag(p: Parent, x: number, z: number, R: number, H: number, seed: numbe
 const needle = new THREE.ConeGeometry(1, 2, 12);
 const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide });
 
-function buildHill(n: number): THREE.Object3D {
+function buildHill(n: number, snow: boolean): THREE.Object3D {
   const g = new THREE.Group();
   const s = n * 1.7 + 0.6, side = n % 2 ? 1 : -1;
-  crag(g, -side * 3, 0, 39 + (n % 3) * 3, 96 - (n % 3) * 9, s);
-  crag(g, side * 25, 7, 28, 56 + (n % 3) * 8, s + 2.2);
-  crag(g, -side * 27, 11, 25, 36 + (n % 2) * 9, s + 4.1);
-  crag(g, side * 6, 21, 20, 17 + (n % 3) * 4, s + 5.3);
+  crag(g, -side * 3, 0, 39 + (n % 3) * 3, 96 - (n % 3) * 9, s, snow);
+  crag(g, side * 25, 7, 28, 56 + (n % 3) * 8, s + 2.2, snow);
+  crag(g, -side * 27, 11, 25, 36 + (n % 2) * 9, s + 4.1, snow);
+  crag(g, side * 6, 21, 20, 17 + (n % 3) * 4, s + 5.3, snow);
   return g;
 }
 
@@ -141,17 +143,17 @@ function mist(ctx: Ctx, x: number, y: number, rx: number, ry: number): void {
   ctx.restore();
 }
 
-export function mountain(ctx: Ctx, x: number, base: number, w: number, h: number, rng: () => number): void {
+export function mountain(ctx: Ctx, x: number, base: number, w: number, h: number, rng: () => number, snow = false): void {
   const n = Math.floor(rng() * HILLS);
   shade(ctx, x + w * 0.08, base - h * 0.03, w * 0.62, h * 0.2, 0.42);
   const flip = rng() < 0.5 ? -1 : 1;
-  if (!stamp(ctx, `hill${n}`, () => buildHill(n), [-66, -106, 66, 24], HILL, x, base - h * 0.08, (w / 108) * flip, h / 100)) return peak(ctx, x, base, w, h, rng);
+  if (!stamp(ctx, `hill${n}${snow}`, () => buildHill(n, snow), [-66, -106, 66, 24], HILL, x, base - h * 0.08, (w / 108) * flip, h / 100)) return peak(ctx, x, base, w, h, rng);
   mist(ctx, x, base - h * 0.02, w * 0.6, h * 0.16);
 }
 
 // ---------- Cây ----------
 /** Các loại cây trồng chung một khu rừng. */
-export type Grove = 'pine' | 'leaf' | 'peach' | 'maple' | 'bamboo';
+export type Grove = 'pine' | 'leaf' | 'peach' | 'maple' | 'bamboo' | 'plum';
 const TREES = 4;
 /** Màu tán từ trong bóng ra ngoài nắng. */
 const CROWN: Record<Grove, [string, string, string]> = {
@@ -160,7 +162,9 @@ const CROWN: Record<Grove, [string, string, string]> = {
   peach: ['#b0476f', '#f090b0', '#ffe0e2'],
   maple: ['#8c2f1c', '#dd6a2a', '#ffc75a'],
   bamboo: ['#3b7a3c', '#74b04a', '#c9e07a'],
+  plum: ['#8e1f3c', '#d8446a', '#f7a3b8'],
 };
+const SNOW = new THREE.Color('#f4f9fb');
 
 const leafy = lazy(() => {
   // Đốm lá để tán cây không nhẵn như đất nặn
@@ -185,7 +189,7 @@ const leafy = lazy(() => {
 });
 
 /** Một búi lá: khối cầu sần sùi, dưới tối trên sáng. */
-function clump(p: Parent, kind: Grove, x: number, y: number, z: number, r: number, tall = 1): void {
+function clump(p: Parent, kind: Grove, x: number, y: number, z: number, r: number, tall: number, snow: boolean): void {
   const g = new THREE.SphereGeometry(r, 30, 20);
   const pos = g.attributes.position as THREE.BufferAttribute;
   const [lo, mid, hi] = CROWN[kind].map((k) => new THREE.Color(k));
@@ -199,6 +203,8 @@ function clump(p: Parent, kind: Grove, x: number, y: number, z: number, r: numbe
     const lit = b * 0.55 - a * 0.18 + lump * 0.4 + 0.38;
     if (lit < 0.5) c.copy(lo).lerp(mid, Math.max(0, lit * 2));
     else c.copy(mid).lerp(hi, Math.min(1, lit * 2 - 1));
+    // Tuyết đọng trên ngọn, mép lồi lõm theo tán
+    if (snow) c.lerp(SNOW, Math.max(0, Math.min(1, (b + lump * 0.5 - 0.3) * 5)));
     c.toArray(col, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -206,8 +212,8 @@ function clump(p: Parent, kind: Grove, x: number, y: number, z: number, r: numbe
   add(p, g, leafy(), x, y, z);
 }
 
-function buildTree(kind: Grove, n: number): THREE.Object3D {
-  if (kind === 'pine') return buildPine(n);
+function buildTree(kind: Grove, n: number, snow: boolean): THREE.Object3D {
+  if (kind === 'pine') return buildPine(n, snow);
   const g = new THREE.Group();
   if (kind === 'bamboo') {
     const stem = mat('#7fae4a', 'leather'), joint = mat('#cfdc8c', 'leather');
@@ -219,12 +225,13 @@ function buildTree(kind: Grove, n: number): THREE.Object3D {
       for (let q = 1; q < 6; q++) { const j = at(q / 6); ball(g, joint, 1.05, j.x, j.y, j.z, 1, 0.35, 1); }
       for (let q = 0; q < 3; q++) {
         const top = at(0.68 + q * 0.17), s = q % 2 ? 1 : -1;
-        clump(g, kind, top.x + s * 2.4, top.y + 1, top.z + 0.6, 4.3 - q * 0.5, 0.6);
+        clump(g, kind, top.x + s * 2.4, top.y + 1, top.z + 0.6, 4.3 - q * 0.5, 0.6, snow);
       }
     }
     return g;
   }
-  const bark = mat(kind === 'peach' ? '#5e3b34' : '#7a5233', 'leather');
+  const blossom = kind === 'peach' || kind === 'plum';
+  const bark = mat(blossom ? '#5e3b34' : '#7a5233', 'leather');
   const bend = [3, -3, 1.6, -2][n];
   const fork = V(bend * 0.4, 15, 0);
   strand(g, bark, [V(0, -0.5, 0), V(-bend * 0.7, 7, 0.4), fork], 2.7, 1.7);
@@ -232,7 +239,7 @@ function buildTree(kind: Grove, n: number): THREE.Object3D {
     const a = i * 1.7 + n;
     strand(g, bark, [V(0, 2.4, 0), V(Math.cos(a) * 3, 0.8, Math.sin(a) * 3), V(Math.cos(a) * 5, 0, Math.sin(a) * 5)], 1.3, 0.3);
   }
-  const wide = kind === 'peach' ? 1.12 : 1;
+  const wide = blossom ? 1.12 : 1;
   const layout = [
     [[-7.5, 20, 1, 7], [7.6, 21, 0, 7.4], [0, 23, 3.5, 7.4], [-3, 29, -1, 7.4], [4.6, 30, 0, 6.4], [0.6, 35, 0, 5]],
     [[-8, 22, 0, 6.6], [6.6, 19, 2, 6.8], [-1, 24, 3, 8], [4.6, 28, 0, 7], [-4, 32, 0, 6]],
@@ -241,13 +248,13 @@ function buildTree(kind: Grove, n: number): THREE.Object3D {
   ][n];
   for (const [x, y, z, r] of layout) {
     strand(g, bark, [fork, V(x * 0.5 * wide, (15 + y) / 2, z * 0.4), V(x * wide, y, z)], 1.3, 0.4);
-    clump(g, kind, x * wide, y, z, r, 0.84);
+    clump(g, kind, x * wide, y, z, r, 0.84, snow);
   }
   return g;
 }
 
 /** Thông cổ: thân cong, tán xếp tầng như mây. */
-function buildPine(n: number): THREE.Object3D {
+function buildPine(n: number, snow: boolean): THREE.Object3D {
   const g = new THREE.Group();
   const bark = mat('#7a5233', 'leather');
   const bend = [3, -4, 2, -2][n];
@@ -257,10 +264,10 @@ function buildPine(n: number): THREE.Object3D {
     strand(g, bark, [V(0, 2.6, 0), V(Math.cos(a) * 3, 0.8, Math.sin(a) * 3), V(Math.cos(a) * 5, 0, Math.sin(a) * 5)], 1.3, 0.3);
   }
   const pad = (x: number, y: number, z: number, r: number) => {
-    clump(g, 'pine', x, y, z, r, 0.5);
+    clump(g, 'pine', x, y, z, r, 0.5, snow);
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * TAU + n;
-      clump(g, 'pine', x + Math.cos(a) * r * 0.62, y + r * 0.16, z + Math.sin(a) * r * 0.52, r * 0.46, 0.75);
+      clump(g, 'pine', x + Math.cos(a) * r * 0.62, y + r * 0.16, z + Math.sin(a) * r * 0.52, r * 0.46, 0.75, snow);
     }
   };
   const layout = [
@@ -273,10 +280,10 @@ function buildPine(n: number): THREE.Object3D {
   return g;
 }
 
-export function tree(ctx: Ctx, x: number, y: number, s: number, rng: () => number, kind: Grove = 'pine'): void {
+export function tree(ctx: Ctx, x: number, y: number, s: number, rng: () => number, kind: Grove = 'pine', snow = false): void {
   const n = Math.floor(rng() * TREES);
   shade(ctx, x + 4 * s, y, 17 * s, 6 * s, 0.5);
-  if (!stamp(ctx, `${kind}${n}`, () => buildTree(kind, n), [-23, -48, 23, 10], WOOD, x, y, rng() < 0.5 ? -s : s, s)) pine(ctx, x, y, s);
+  if (!stamp(ctx, `${kind}${n}${snow}`, () => buildTree(kind, n, snow), [-23, -48, 23, 10], WOOD, x, y, rng() < 0.5 ? -s : s, s)) pine(ctx, x, y, s);
 }
 
 // ---------- Thành ----------
@@ -323,6 +330,9 @@ function roofTiles(): THREE.CanvasTexture {
 const stone = lazy(() => new THREE.MeshStandardMaterial({ color: '#c4bca6', map: bricks(), bumpMap: bricks(), bumpScale: 1.6, roughness: 0.85 }));
 const glaze = lazy(() => new THREE.MeshPhysicalMaterial({ color: '#23698a', map: roofTiles(), bumpMap: roofTiles(), bumpScale: 2, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, side: THREE.DoubleSide }));
 
+/** Mái ngói phủ tuyết, còn thấy gờ ngói bên dưới. */
+const whiteRoof = lazy(() => { const m = glaze().clone(); m.color.set('#dbe8ef'); m.roughness = 0.7; m.clearcoat = 0.1; m.bumpScale = 1.2; return m; });
+
 /** Các chất liệu chỉ có ở thành, để biên dịch trước (xem warmUp). */
 export const castleMaterials = () => [stone(), glaze(), cloth()];
 
@@ -360,7 +370,7 @@ function rampart(p: Parent, w: number, h: number, d: number, x = 0, z = 0): THRE
 }
 
 /** Mái ngói cong, bốn góc hất lên. */
-function roof(p: Parent, w: number, d: number, H: number, ridge: number, lift: number, y: number): void {
+function roof(p: Parent, w: number, d: number, H: number, ridge: number, lift: number, y: number, snow: boolean): void {
   const g = group(p, 0, y, 0);
   const per = 2 * (w + d), nu = 96, nt = 12;
   const eave = (u: number): [number, number] => {
@@ -391,7 +401,7 @@ function roof(p: Parent, w: number, d: number, H: number, ridge: number, lift: n
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  add(g, geo, glaze());
+  add(g, geo, snow ? whiteRoof() : glaze());
   const gold = mat(GOLD, 'metal');
   const side = (a: [number, number], b: [number, number]) => strand(g, gold, [...Array(9).keys()].map((i) => at(a[0] + ((b[0] - a[0]) * i) / 8, a[1] + ((b[1] - a[1]) * i) / 8, 0)), 1.1, 1.1);
   const [A, B, C, D]: [number, number][] = [[-w / 2, d / 2], [w / 2, d / 2], [w / 2, -d / 2], [-w / 2, -d / 2]];
@@ -427,7 +437,7 @@ function banner(p: Parent, color: string, x: number, y: number, z: number, h: nu
 }
 const cloth = lazy(() => new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.7, sheen: 0.5, side: THREE.DoubleSide }));
 
-function* buildCastle(color: string): Steps<THREE.Object3D> {
+function* buildCastle(color: string, snow: boolean): Steps<THREE.Object3D> {
   const root = new THREE.Group();
   root.rotation.y = -0.86; // cổng quay về phía địch, chếch ra trước để thấy rõ
   const red = mat('#b03a28', 'leather'), dark = mat('#4a1a14', 'leather'), gold = mat(GOLD, 'metal');
@@ -438,7 +448,7 @@ function* buildCastle(color: string): Steps<THREE.Object3D> {
   for (const [x, z, w, tone] of [[-32, -52, 34, 0.1], [14, -58, 40, 0], [-20, -92, 40, 0.05], [36, -96, 34, 0.1]]) {
     const house = group(root, x, 0, z);
     slab(house, mat(mix('#e6d6ae', '#a5673a', tone * 3), 'leather'), w, 20, 22, 0, 0, 0);
-    roof(house, w + 12, 34, 13, w * 0.6, 4, 20);
+    roof(house, w + 12, 34, 13, w * 0.6, 4, 20, snow);
     yield;
   }
 
@@ -448,7 +458,7 @@ function* buildCastle(color: string): Steps<THREE.Object3D> {
     const tower = rampart(root, 32, HW + 13, 34, s * (L / 2 - 6), 0);
     for (const [x, z] of [[-9, -9], [9, -9], [-9, 9], [9, 9]]) add(tower, new THREE.CylinderGeometry(1.5, 1.5, 15, 10), red, x, HW + 20, z);
     slab(tower, dark, 15, 12, 15, 0, HW + 13, 0);
-    roof(tower, 36, 36, 17, 0, 5, HW + 26);
+    roof(tower, 36, 36, 17, 0, 5, HW + 26, snow);
     yield;
   }
 
@@ -492,10 +502,10 @@ function* buildCastle(color: string): Steps<THREE.Object3D> {
     slab(hall, gold, w + 2, 1.6, d + 2, 0, y + h - 1.6, 0);
   };
   storey(66, 19, 25, 3, 5);
-  roof(hall, 92, 46, 15, 50, 7, 21);
+  roof(hall, 92, 46, 15, 50, 7, 21, snow);
   yield;
   storey(42, 14, 17, 31, 3);
-  roof(hall, 68, 37, 20, 30, 7, 45);
+  roof(hall, 68, 37, 20, 30, 7, 45, snow);
 
   for (const s of [-1, 1]) banner(root, color, s * (L / 2 - 6), HW + 41, 0, 27);
   return root;
@@ -504,15 +514,15 @@ function* buildCastle(color: string): Steps<THREE.Object3D> {
 const YARD: Box = [-78, -150, 110, 62];
 
 /** Thành của người chơi, (x, y) là chân tường giữa cổng. */
-export function* castle(ctx: Ctx, x: number, y: number, color: string): Steps<boolean> {
+export function* castle(ctx: Ctx, x: number, y: number, color: string, snow = false): Steps<boolean> {
   shade(ctx, x + 34, y + 20, 92, 40, 0.6);
   if (!canShoot()) return false;
   const m = ctx.getTransform();
   const scale = sizeFor(Math.hypot(m.a, m.b));
-  const key = `castle${color}|${scale}`;
+  const key = `castle${color}${snow}|${scale}`;
   let cv = prints.get(key);
   if (!cv) {
-    const model = yield* buildCastle(color);
+    const model = yield* buildCastle(color, snow);
     yield;
     const shot = shootThing(model, YARD, scale, FORT);
     if (!shot) return false;
