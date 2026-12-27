@@ -27,6 +27,8 @@ export const CODE_ORDER = [
   // Quần Hùng thêm ba hồi: họ Viên, Mã Siêu, Mạnh Hoạch.
   'bachma', 'dientan', 'thoson', 'osao', 'giunghiep', 'binhduong', 'catrau', 'vikieu', 'kythanh', 'giamanh',
   'camdai', 'vuotlo', 'ngoclong', 'ngankhanh', 'banxa',
+  // Hậu Thế.
+  'baococ', 'ambinh', 'nhacgia', 'thaotay', 'thoxuanhau', 'daptrung', 'mientruchau', 'xetu', 'hienson', 'dongda',
 ];
 
 /** Bỏ I, L, O, U cho khỏi nhầm khi chép tay. */

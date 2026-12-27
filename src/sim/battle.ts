@@ -761,17 +761,11 @@ export class Battle {
   private attack(u: Unit): boolean {
     const { attack: kind } = u.def;
     if (kind === 'none') return false;
-    if (kind === 'heal') {
-      const hurt = this.units
-        .filter((o) => o.down <= 0 && o.hp < o.maxHp * 0.97 && dist(o.x, o.y, u.x, u.y) <= u.def.range)
-        .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
-      if (!hurt) return false;
-      this.healUnit(hurt, this.attackOf(u));
-      return true;
-    }
+    if (kind === 'heal') return this.mend(u, this.attackOf(u));
+    const mended = !!u.def.mend && this.mend(u, this.attackOf(u) * u.def.mend);
 
-    const targets = this.pickTargets(u, kind === 'cleave' ? 6 : kind === 'multi' ? 3 : kind === 'chain' ? 2 : 1);
-    if (!targets.length) return false;
+    const targets = this.pickTargets(u, kind === 'cleave' ? 6 : kind === 'multi' || kind === 'mirror' ? 3 : kind === 'chain' ? 2 : 1);
+    if (!targets.length) return mended;
     const first = targets[0];
     if (Math.abs(first.x - u.x) > 0.05) u.facing = first.x > u.x ? 1 : -1;
     const atk = this.attackOf(u);
@@ -824,6 +818,13 @@ export class Battle {
           this.slowEnemy(e, e.def.boss ? 0.1 : 0.2, 1.5);
         }
         break;
+      case 'mirror':
+        for (const e of targets) {
+          this.events.push({ k: 'bolt', pts: [[u.x, u.y - 0.7], [e.x, e.y - 0.3]], color: '#a8f0ea' });
+          this.hurtEnemy(e, atk, { magic: true });
+          this.chill(u, e);
+        }
+        break;
       case 'lightning': {
         const chain: Enemy[] = [first];
         while (chain.length < 3) {
@@ -840,6 +841,16 @@ export class Battle {
         break;
       }
     }
+    return true;
+  }
+
+  /** Chữa cho người bị thương nặng nhất trong tầm. Không ai cần thì trả về false. */
+  private mend(u: Unit, amount: number): boolean {
+    const hurt = this.units
+      .filter((o) => o.down <= 0 && o.hp < o.maxHp * 0.97 && dist(o.x, o.y, u.x, u.y) <= u.def.range)
+      .sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0];
+    if (!hurt) return false;
+    this.healUnit(hurt, amount);
     return true;
   }
 

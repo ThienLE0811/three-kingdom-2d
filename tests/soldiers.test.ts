@@ -17,7 +17,7 @@ const tough = (b: Battle, type: string, d: number): Enemy => {
 const lost = (e: Enemy) => e.maxHp - e.hp;
 
 test('mỗi phe có hai lính cũ, Thương binh và một loại tinh nhuệ riêng', () => {
-  const elite = { nguy: 'hobaoky', thuc: 'liennobinh', ngo: 'hoatienbinh', quan: 'phihung' };
+  const elite = { nguy: 'hobaoky', thuc: 'liennobinh', ngo: 'hoatienbinh', quan: 'phihung', hau: 'liennobinh' };
   for (const f of FACTIONS) {
     expect(rosterOf(f).filter((id) => UNIT_BY_ID[id].soldier)).toEqual(['daobinh', 'cungthu', 'thuongbinh', elite[f.id]]);
     expect(lookIn(f, elite[f.id]).robe).toBe(f.color);

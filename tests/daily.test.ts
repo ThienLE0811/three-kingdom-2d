@@ -1,7 +1,7 @@
 import { describe, expect, it, test } from 'vitest';
 import { dailyBeats, dayLabel, dayNumber, joinDaily, readDaily, streakOn, today } from '../src/data/day';
 import { ENEMY_BY_ID } from '../src/data/enemies';
-import { FACTIONS } from '../src/data/factions';
+import { FACTIONS, HOUSES } from '../src/data/factions';
 import { UNIT_BY_ID } from '../src/data/units';
 import { Battle, MAX_CITY, makeRng, type Unit } from '../src/sim/battle';
 import { FIELD_RULES, FLAG_NEED, TEAM_RULES, dailyOf, dailySquad, type Daily } from '../src/sim/daily';
@@ -62,12 +62,12 @@ describe('thử thách của một ngày', () => {
     }
   });
 
-  it('hai ngày liền không trùng phe hay trùng luật, và mọi luật, mọi phe đều có lượt', () => {
+  it('hai ngày liền không trùng phe hay trùng luật, và mọi luật, cả bốn phe đều có lượt', () => {
     ALL.slice(1).forEach((d, i) => {
       expect(d.rules.some((r) => ALL[i].rules.includes(r))).toBe(false);
     });
     expect(new Set(ALL.slice(0, 30).map((d) => d.rules.map((r) => r.id).join())).size).toBe(TEAM_RULES.length * FIELD_RULES.length);
-    expect(new Set(ALL.slice(0, 30).map((d) => d.faction.id)).size).toBe(FACTIONS.length);
+    expect(new Set(ALL.slice(0, 30).map((d) => d.faction.id)).size).toBe(HOUSES.length);
   });
 });
 

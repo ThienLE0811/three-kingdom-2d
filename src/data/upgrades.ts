@@ -45,7 +45,7 @@ const COMMON = [2, 3, 5];
 const SPECIAL = [3, 5, 7];
 const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-/** Mua hết của một phe tốn đúng 75 sao, bằng số sao của 25 trận. */
+/** Mua hết của một phe tốn đúng 75 sao, bằng số sao của 25 trận. Hậu Thế mới có 10 trận nên phải chọn. */
 export const UPGRADES: Upgrade[] = [
   { id: 'khothoc', name: 'Kho thóc', costs: COMMON, perk: 'gold', step: 20, text: (v) => `Thêm ${v} quân lương đầu trận.` },
   { id: 'thanhluy', name: 'Đắp thành lũy', costs: COMMON, perk: 'city', step: 1, text: (v) => `Thành thêm ${v} độ bền.` },
@@ -57,6 +57,7 @@ export const UPGRADES: Upgrade[] = [
   { id: 'liennho', name: 'Nỏ liên châu', faction: 'thuc', costs: SPECIAL, perk: 'rapid', step: 0.04, text: (v) => `Tướng và lính tay dài đánh nhanh hơn ${pct(v)}.` },
   { id: 'xichsat', name: 'Xích sắt chặn sông', faction: 'ngo', costs: SPECIAL, perk: 'snare', step: 0.02, text: (v) => `Địch đi chậm hơn ${pct(v)}.` },
   { id: 'thietky', name: 'Thiết kỵ Tịnh Châu', faction: 'quan', costs: SPECIAL, perk: 'fury', step: 0.04, text: (v) => `Tướng và lính cận chiến đánh nhanh hơn ${pct(v)}.` },
+  { id: 'nuongdau', name: 'Nương dâu Thủy Kính', faction: 'hau', costs: SPECIAL, perk: 'income', step: 5, text: (v) => `Mỗi đợt mới nhận thêm ${v} quân lương.` },
 ];
 
 export const upgradesOf = (f: FactionId): Upgrade[] => UPGRADES.filter((u) => !u.faction || u.faction === f);

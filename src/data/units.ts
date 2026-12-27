@@ -1,5 +1,6 @@
 import type { UnitDef } from './types';
 import { LOOKS } from './looks';
+import { HAU_UNITS } from './units-hau';
 import { NGO_UNITS } from './units-ngo';
 import { NGUY_UNITS } from './units-nguy';
 import { QUAN_UNITS } from './units-quan';
@@ -171,7 +172,7 @@ const THUC_UNITS: UnitDef[] = [
   },
 ];
 
-export const UNITS: UnitDef[] = [...THUC_UNITS, ...NGUY_UNITS, ...NGO_UNITS, ...QUAN_UNITS];
+export const UNITS: UnitDef[] = [...THUC_UNITS, ...NGUY_UNITS, ...NGO_UNITS, ...QUAN_UNITS, ...HAU_UNITS];
 
 export const UNIT_BY_ID: Record<string, UnitDef> = Object.fromEntries(UNITS.map((u) => [u.id, u]));
 
@@ -239,4 +240,12 @@ export const BONDS: Bond[] = [
   { id: 'luongchau', name: 'Thiết kỵ Lương Châu', members: ['masieu', 'bangduc'], need: 2, atk: 0.2, speed: 0.15, desc: 'Mã Siêu và Bàng Đức: cả hai tăng 20% sát thương và đánh nhanh hơn 15%.' },
   { id: 'cotcach', name: 'Không kém Lã Bố năm xưa', members: ['lubu', 'masieu'], need: 2, atk: 0.2, desc: 'Lã Bố và Mã Siêu: cả hai tăng 20% sát thương.' },
   { id: 'namman', name: 'Các động Nam Trung', members: ['manhhoach', 'chucdung', 'mocloc'], need: 2, atk: 0.2, haste: 0.2, desc: 'Có hai trong ba người Mạnh Hoạch, Chúc Dung, Mộc Lộc: họ tăng 20% sát thương, tuyệt kỹ hồi nhanh hơn 20%.' },
+
+  // Phe Hậu Thế. Chỉ những người đã có ở phe khác thì không được đủ để kích hoạt, kẻo liên kết lọt vào viễn chinh hay thử thách ngày.
+  { id: 'hoctro', name: 'Học trò Thủy Kính', members: ['thuykinh', 'khuongduy', 'giacatchiem', 'luuthien'], need: 3, special: true, atk: 0.2, haste: 0.3, desc: 'Có ba trong bốn người Thủy Kính, Khương Duy, Gia Cát Chiêm, Lưu Thiện: họ tăng 20% sát thương, tuyệt kỹ hồi nhanh hơn 30%.' },
+  { id: 'tieuho', name: 'Lứa hổ con', members: ['vanuong', 'nganbinh', 'quanhung', 'truongbao'], need: 3, special: true, atk: 0.3, speed: 0.2, desc: 'Có ba trong bốn người Văn Ương, Quan Ngân Bình, Quan Hưng, Trương Bào: họ tăng 30% sát thương và đánh nhanh hơn 20%.' },
+  { id: 'motmam', name: 'Ba nước một mâm', members: ['luuthien', 'hahauba', 'tanhienanh', 'lukhang', 'dinhphung'], need: 3, special: true, atk: 0.25, guard: 0.2, desc: 'Có ba trong năm người Lưu Thiện, Hạ Hầu Bá, Tân Hiến Anh, Lục Kháng, Đinh Phụng: họ tăng 25% sát thương và giảm 20% sát thương nhận vào.' },
+  { id: 'anhemquan', name: 'Anh em họ Quan', members: ['quanhung', 'nganbinh'], need: 2, speed: 0.15, desc: 'Quan Hưng và Quan Ngân Bình: cả hai đánh nhanh hơn 15%.' },
+  { id: 'danloi', name: 'Người quen dẫn lối', members: ['hahauba', 'khuongduy'], need: 2, atk: 0.2, desc: 'Hạ Hầu Bá và Khương Duy: cả hai tăng 20% sát thương.' },
+  { id: 'doantruoc', name: 'Lời đoán về Chung Hội', members: ['tanhienanh', 'chunghoi'], need: 2, haste: 0.25, desc: 'Tân Hiến Anh và Chung Hội: tuyệt kỹ hồi nhanh hơn 25%.' },
 ];

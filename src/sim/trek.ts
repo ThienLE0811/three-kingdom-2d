@@ -5,12 +5,12 @@
  */
 import { ENEMY_BY_ID } from '../data/enemies';
 import { EVENTS, EVENT_BY_ID, PERILS, type Boost, type Gain, type TrekEvent } from '../data/events';
-import { FACTIONS, FACTION_BY_ID, rosterOf, type FactionId } from '../data/factions';
+import { FACTION_BY_ID, HOUSES, HOUSE_BONDS, HOUSE_UNITS, rosterOf, type FactionId } from '../data/factions';
 import { SCENARIO_BY_ID, type Scenario } from '../data/scenarios';
 import { SQUAD_SIZE } from '../data/squad';
 import { RELICS, RELIC_BY_ID, TREK_FLEE, TREK_GOLD, TREK_LENGTH, TREK_LEVELS, TREK_POWER, TREK_REPAIR, TREK_RULES, TREK_START } from '../data/trek';
 import type { Chapter, Role } from '../data/types';
-import { BONDS, UNITS, UNIT_BY_ID, type Bond } from '../data/units';
+import { UNIT_BY_ID, type Bond } from '../data/units';
 import { NO_PERKS, type Perks } from '../data/upgrades';
 import { Battle, MAX_CITY, makeRng } from './battle';
 
@@ -48,10 +48,10 @@ export interface Road { chapter: string; name: string; boost?: Boost }
 
 export type Offer = { kind: 'hero' | 'relic'; id: string } | { kind: 'repair'; amount: number };
 
-const CHAPTERS = FACTIONS.flatMap((f) => f.chapters);
+const CHAPTERS = HOUSES.flatMap((f) => f.chapters);
 const CHAPTER_BY_ID: Record<string, Chapter> = Object.fromEntries(CHAPTERS.map((c) => [c.id, c]));
-const HEROES = UNITS.filter((u) => !u.soldier).map((u) => u.id);
-const BONDS_OF: Record<string, Bond[]> = Object.fromEntries(HEROES.map((id) => [id, BONDS.filter((b) => b.members.includes(id))]));
+const HEROES = HOUSE_UNITS.filter((u) => !u.soldier).map((u) => u.id);
+const BONDS_OF: Record<string, Bond[]> = Object.fromEntries(HEROES.map((id) => [id, HOUSE_BONDS.filter((b) => b.members.includes(id))]));
 /** Mỗi trận của chuyến bốc trong bấy nhiêu trận liền nhau của từng phe. */
 const BAND = 3;
 /** Ba tướng đầu phải gọi được với số quân lương ít ỏi của những trận đầu. */
@@ -121,7 +121,7 @@ export function recruits(t: Trek): string[] {
   };
   const liked = free.filter((id) => appeal(id, lead) > 1), blocker = lead.some(melee) ? undefined : liked.find(melee) ?? free.find(melee);
   const friends = [...new Set([...(blocker ? [blocker] : []), ...liked])].slice(0, 2);
-  const out = lead.length ? [...lead, ...friends] : ready(pick(BONDS.filter((b) => b.special && b.need <= TREK_START && ready(b).length >= b.need), rng));
+  const out = lead.length ? [...lead, ...friends] : ready(pick(HOUSE_BONDS.filter((b) => b.special && b.need <= TREK_START && ready(b).length >= b.need), rng));
   const seats = [...START_SEATS];
   for (const id of out) { const at = seats.indexOf(UNIT_BY_ID[id].role); if (at >= 0) seats.splice(at, 1); }
   while (out.length < START_SEATS.length) { const role = seats.shift()!; out.push(free.find((id) => UNIT_BY_ID[id].role === role && !out.includes(id))!); }
@@ -134,7 +134,7 @@ function nextMap(t: Trek, rng: () => number, not: string[] = []): string {
   const places = [...t.route, ...not].map((id) => CHAPTER_BY_ID[id].place);
   const last = Math.round((stage / (TREK_LENGTH - 1)) * (25 - BAND)) + BAND;
   for (let width = BAND; ; width++) {
-    const pool = FACTIONS.filter((f) => !maps || maps.includes(f.id) || width > BAND * 2).flatMap((f) => f.chapters.slice(Math.max(0, last - width), last))
+    const pool = HOUSES.filter((f) => !maps || maps.includes(f.id) || width > BAND * 2).flatMap((f) => f.chapters.slice(Math.max(0, last - width), last))
       .filter((c) => !places.includes(c.place) && !bossesOf(c).some((id) => t.heroes.includes(id)));
     if (pool.length) return pick(pool, rng).id;
   }
@@ -338,7 +338,7 @@ export function trekBattle(t: Trek, rng: () => number = Math.random): Battle {
 export const soldiersOf = (t: Trek): string[] => scenarioOf(t).noSoldiers ? [] : rosterOf(FACTION_BY_ID[t.faction]).filter((id) => UNIT_BY_ID[id].soldier);
 
 /** Liên kết mà những tướng đang có, hoặc đang được chọn, có thể tạo ra. */
-export const bondsAmong = (ids: string[]): Bond[] => BONDS.filter((b) => b.members.filter((m) => ids.includes(m)).length >= b.need);
+export const bondsAmong = (ids: string[]): Bond[] => HOUSE_BONDS.filter((b) => b.members.filter((m) => ids.includes(m)).length >= b.need);
 
 /** Chuyến đi đọc từ bản lưu. Sai chỗ nào thì coi như chưa có chuyến nào. */
 export function readTrek(raw: unknown): Trek | undefined {

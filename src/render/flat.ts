@@ -192,6 +192,15 @@ function drawWeapon(ctx: Ctx, look: Look, t: number): void {
       shape(ctx, '#d08a3a');
       line(ctx, '#c8402b', 2.5, -5, -2, 5, -2);
       break;
+    case 'mirror':
+      pole(ctx, '#6b3f1e', -6, 10);
+      ctx.beginPath();
+      ctx.arc(0, -14, 10, 0, 7);
+      shape(ctx, '#e3b94f');
+      ctx.beginPath();
+      ctx.arc(0, -14, 7.4, 0, 7);
+      shape(ctx, '#bff2ee', LINE, 0);
+      break;
     case 'staff':
       pole(ctx, '#7a5a38', -32, 22);
       ctx.beginPath();
@@ -568,7 +577,7 @@ export function drawFigure(ctx: Ctx, look: Look, pose: Pose): void {
   ctx.restore();
 
   // Tay phải cầm vũ khí
-  const ranged = look.weapon === 'bow' || look.weapon === 'firebow' || look.weapon === 'crossbow' || look.weapon === 'fan' || look.weapon === 'torch' || look.weapon === 'ribbon' || look.weapon === 'gourd' || look.weapon === 'firepot' || look.weapon === 'staff';
+  const ranged = look.weapon === 'bow' || look.weapon === 'firebow' || look.weapon === 'crossbow' || look.weapon === 'fan' || look.weapon === 'torch' || look.weapon === 'ribbon' || look.weapon === 'gourd' || look.weapon === 'firepot' || look.weapon === 'staff' || look.weapon === 'mirror';
   const k = swing === undefined ? 0 : Math.sin(Math.min(1, swing) * Math.PI);
   ctx.save();
   ctx.translate(14 + (ranged ? k * 3 : k * 5), -17);

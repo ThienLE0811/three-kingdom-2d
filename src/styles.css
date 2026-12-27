@@ -68,7 +68,7 @@ ul { list-style: none; padding: 0; }
 .choose > header, .choose > .flags { position: relative; z-index: 1; }
 .choose header { text-align: center; display: grid; gap: 8px; }
 .choose h1 { font-size: clamp(38px, 5vw, 68px); color: #fff3cd; }
-.flags { display: grid; grid-template-columns: repeat(4, minmax(0, 310px)); justify-content: center; gap: clamp(10px, 2vw, 32px); align-items: start; }
+.flags { display: grid; grid-template-columns: repeat(5, minmax(0, 300px)); justify-content: center; gap: clamp(8px, 1.4vw, 26px); align-items: start; }
 /* Cờ đuôi nheo treo trên thanh ngang */
 .banner-flag {
   display: grid;

@@ -478,6 +478,19 @@ function buildWeapon(p: Parent, look: Look): (k: number) => void {
       strand(p, mat('#c8402b'), [V(3, 5.6, 2), V(6.6, 1, 4), V(6.6, -8, 5)], 0.9, 0.6);
       break;
     }
+    case 'mirror': {
+      // Gương đồng tròn, mặt gương sáng như nước, tua ở chuôi
+      pole(p, '#6b3f1e', -10, 3, 1.3);
+      const disc = group(p, 0, 12, 0);
+      const disk = (r: number, h: number, m: THREE.Material, z: number) => { add(disc, new THREE.CylinderGeometry(r, r, h, 40), m, 0, 0, z).rotation.x = Math.PI / 2; };
+      disk(9.6, 1.8, gold, 0);
+      add(disc, new THREE.TorusGeometry(9.6, 1.2, 12, 44), gold);
+      disk(8.4, 0.6, mat('#bff2ee', 'glow'), 1);
+      add(disc, new THREE.TorusGeometry(5.2, 0.35, 8, 36), mat('#ffffff', 'glow'), 0, 0, 1.4);
+      for (let i = 0; i < 8; i++) ball(disc, mat('#4e9a82', 'metal'), 0.9, Math.cos((i / 8) * TAU) * 9.6, Math.sin((i / 8) * TAU) * 9.6, 1);
+      strand(p, mat('#3f8f96'), [V(0, -10, 0), V(1, -14, 0.6), V(0, -19, 0.6)], 1, 0.6);
+      break;
+    }
     case 'staff': {
       pole(p, '#8a6238', -15, 31);
       const orb = group(p, 0, 37, 0);
@@ -836,7 +849,7 @@ export function buildFigure(look: Look): Rig {
 
   const bowed = look.weapon === 'bow' || look.weapon === 'firebow';
   const aimed = bowed || look.weapon === 'crossbow';
-  const ranged = ['bow', 'firebow', 'crossbow', 'fan', 'torch', 'ribbon', 'gourd', 'staff', 'firepot'].includes(look.weapon);
+  const ranged = ['bow', 'firebow', 'crossbow', 'fan', 'torch', 'ribbon', 'gourd', 'staff', 'firepot', 'mirror'].includes(look.weapon);
   const yaw = look.mount ? 0.98 : 0.5;
 
   return {

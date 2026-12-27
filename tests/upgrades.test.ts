@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest';
-import { FACTIONS, FACTION_BY_ID } from '../src/data/factions';
+import { FACTIONS, FACTION_BY_ID, HOUSES } from '../src/data/factions';
 import { NO_PERKS, perksOf, readLevels, spentOn, upgradesOf, type Perks } from '../src/data/upgrades';
 import { Battle, MAX_CITY, makeRng } from '../src/sim/battle';
 
@@ -15,14 +15,13 @@ async function fresh(data: object = {}, storage = new Map([['tam-quoc-thu-thanh'
 beforeEach(() => () => vi.unstubAllGlobals());
 
 test('mua hết nâng cấp tốn đúng 75 sao, bằng số sao của cả phe', () => {
-  for (const f of FACTIONS) {
-    expect(spentOn(f.id, full(f))).toBe(75);
-    expect(f.chapters.length * 3).toBe(75);
-  }
+  for (const f of FACTIONS) expect(spentOn(f.id, full(f))).toBe(75);
+  // Hậu Thế mới có hai hồi nên chưa đủ sao để mua hết.
+  for (const f of HOUSES) expect(f.chapters.length * 3).toBe(75);
 });
 
 test('mỗi phe có một nâng cấp riêng', () => {
-  expect(FACTIONS.map((f) => upgradesOf(f.id).filter((u) => u.faction).map((u) => u.id))).toEqual([['dondien'], ['liennho'], ['xichsat'], ['thietky']]);
+  expect(FACTIONS.map((f) => upgradesOf(f.id).filter((u) => u.faction).map((u) => u.id))).toEqual([['dondien'], ['liennho'], ['xichsat'], ['thietky'], ['nuongdau']]);
 });
 
 test('bỏ nâng cấp lạ, nâng cấp của phe khác và số cấp sai', () => {

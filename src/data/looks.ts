@@ -19,6 +19,8 @@ export const LOOKS = {
   nhactien: { face: '#d9a06c', robe: '#2b3f63', trim: '#c8402b', hat: 'helmet', hatColor: '#93a3ad', beard: 'goatee', beardColor: '#17191c', weapon: 'sword', flags: true },
   vucam: { face: '#e9c19a', robe: '#2b3f63', trim: '#c9d0d0', hat: 'helmet', hatColor: '#6b7a86', beard: 'long', beardColor: '#6d6a68', weapon: 'halberd', flags: true },
   chunghoi: { face: '#f8dcc0', robe: '#3a3560', trim: '#e3b94f', hat: 'scholar', hatColor: '#4a3a6a', weapon: 'sword' },
+  hahauba: { face: '#dba877', paint: '#17191c', robe: '#2f6b4a', trim: '#c7772e', hat: 'helmet', hatColor: '#5c6c78', beard: 'goatee', beardColor: '#17191c', weapon: 'spear', flags: true },
+  giacatchiem: { face: '#f6dcbc', robe: '#cfdccf', trim: '#17485a', hat: 'scholar', hatColor: '#2f6b4a', beard: 'goatee', beardColor: '#17191c', weapon: 'fan' },
   quanbinh: { face: '#f1c49a', robe: '#3c7a56', trim: '#e3b94f', hat: 'helmet', hatColor: '#8a959a', weapon: 'guandao', flags: true },
   lubu: { face: '#f8dcc0', paint: '#c8402b', robe: '#6b2f63', trim: '#f0cf7a', hat: 'crown', hatColor: '#e3b94f', weapon: 'halberd', plumes: '#c8402b', mount: '#a4321f', flags: true },
   hoahung: { face: '#c98a5a', paint: '#7c1f16', robe: '#5b2a26', trim: '#d08a3a', hat: 'helmet', hatColor: '#3c3230', beard: 'wild', beardColor: '#3a2418', weapon: 'guandao', flags: true },

@@ -116,4 +116,10 @@ export const PHASES: Record<string, Phase> = {
     'Trương Phi cởi mũ giáp: ra đòn nhanh hơn nhưng dễ trúng thương.', { interval: 0.7, armor: -20 }),
   banxa: phase('giacatluong', 'Thả thú gỗ', 'Bảy lần bắt, bảy lần tha. Mạnh Hoạch, ra xem thú gỗ của ta đây.',
     'Gia Cát Lượng thả thú gỗ, không ai chặn được. Dồn sức phá trước khi nó tới cổng.', { cast: [call('Thú gỗ phun lửa', 'xungxa', 1)] }),
+
+  // ---------- Hậu Thế ----------
+  thoxuanhau: phase('vuongco', 'Cãi chiếu', 'Chiếu lại tới bảo ta lui? Cất đi, ta đang bận đánh!',
+    'Vương Cơ rời lũy xông ra: đi nhanh và đánh nhanh hơn, nhưng giáp mỏng đi.', { speed: 1.35, interval: 0.8, armor: -25, drop: ['Hào sâu lũy cao'] }),
+  dongda: phase('tanvude', 'Vứt xe dê', 'Bỏ xe dê lại! Năm xưa trẫm cũng từng cầm quân, đưa kích đây!',
+    'Tấn Vũ Đế hồi lại một phần máu và ra đòn đau hơn.', { heal: 0.6, atk: 1.2 }),
 };

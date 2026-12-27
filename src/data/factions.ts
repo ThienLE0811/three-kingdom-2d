@@ -1,17 +1,20 @@
+import { HAU_CHAPTERS } from './chapters-hau';
 import { NGO_CHAPTERS } from './chapters-ngo';
 import { NGUY_CHAPTERS } from './chapters-nguy';
 import { QUAN_CHAPTERS } from './chapters-quan';
 import { THUC_CHAPTERS } from './chapters-thuc';
-import type { Chapter, Look } from './types';
-import { BONDS, UNIT_BY_ID, type Bond } from './units';
+import type { Chapter, Look, UnitDef } from './types';
+import { BONDS, UNITS, UNIT_BY_ID, type Bond } from './units';
 
-export type FactionId = 'nguy' | 'thuc' | 'ngo' | 'quan';
+export type FactionId = 'nguy' | 'thuc' | 'ngo' | 'quan' | 'hau';
 
 export interface Faction {
   id: FactionId;
   name: string;
   /** Cách gọi cả phe trong câu, bỏ trống thì là "nhà" cộng với tên. */
   house?: string;
+  /** Chiến dịch riêng: bản đồ và tướng của phe này không xuất hiện ở viễn chinh hay thử thách ngày. */
+  apart?: boolean;
   lord: string;
   /** Hai người đứng hai bên chúa công trên lá cờ chọn phe. */
   escorts: [string, string];
@@ -97,7 +100,26 @@ export const FACTIONS: Faction[] = [
       ['luubi', 'tonquyen', 'tumay', 'giacatluong'],
     ],
   },
+  {
+    id: 'hau', name: 'Hậu Thế', house: 'phe Hậu Thế', apart: true, lord: 'thuykinh', escorts: ['khuongduy', 'vanuong'], color: '#94621f', dark: '#452b10',
+    style: 'Chỉ có lớp tướng trẻ sau thời Khổng Minh. Thủy Kính vừa chữa, vừa làm chậm, vừa đánh đau nhất game.',
+    starters: ['daobinh', 'cungthu', 'thuykinh', 'khuongduy', 'truongbao', 'quanhung'],
+    line: ['truongbao', 'khuongduy', 'thuykinh', 'quanhung', 'vanuong', 'nganbinh', 'giacatchiem', 'luuthien', 'hahauba', 'lukhang', 'chunghoi', 'dangngai', 'tanhienanh', 'dinhphung'],
+    chapters: HAU_CHAPTERS,
+    acts: ['Lứa sau ra trận', 'Gương vỡ lại lành'],
+    endlessBosses: [
+      ['quachhoai', 'tranthai', 'vuongkinh'],
+      ['dangtrung', 'vequan', 'hophan'],
+      ['vuongky', 'vuongco', 'tumaviem'],
+      ['tumasu', 'holiet', 'giasung'],
+      ['duongho', 'dodu', 'vuonghon'],
+      ['tumay', 'tumachieu', 'tanvude', 'vuongtuan'],
+    ],
+  },
 ];
+
+/** Bốn phe của chiến dịch chính, dùng cho viễn chinh và thử thách ngày. */
+export const HOUSES: Faction[] = FACTIONS.filter((f) => !f.apart);
 
 export const FACTION_BY_ID = Object.fromEntries(FACTIONS.map((f) => [f.id, f])) as Record<FactionId, Faction>;
 
@@ -110,6 +132,11 @@ export function factionOf(chapter: Chapter): Faction {
 export function rosterOf(f: Faction): string[] {
   return [...f.starters, ...f.chapters.flatMap((c) => c.unlocks)];
 }
+
+const inHouses = new Set(HOUSES.flatMap(rosterOf));
+/** Tướng, lính và liên kết của bốn phe chính, để tướng của chiến dịch riêng không lọt sang viễn chinh và thử thách ngày. */
+export const HOUSE_UNITS: UnitDef[] = UNITS.filter((u) => inHouses.has(u.id));
+export const HOUSE_BONDS: Bond[] = BONDS.filter((b) => b.members.every((m) => inHouses.has(m)));
 
 /** Liên kết của phe, loại đặc biệt xếp trước. */
 export function bondsOf(f: Faction): Bond[] {

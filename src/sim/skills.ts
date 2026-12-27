@@ -654,6 +654,83 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  // ---------- Hậu Thế ----------
+
+  thuykinh(b, u) {
+    if (!b.enemies.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 9, color: '#a8f0ea' });
+    for (const e of [...b.enemies]) {
+      b.hurtEnemy(e, b.attackOf(u) * 3, { magic: true });
+      b.slowEnemy(e, e.def.boss ? 0.35 : 0.6, 5);
+    }
+    rescue(b, 0.5);
+    return true;
+  },
+
+  luuthien(b, u) {
+    const hit = b.near(u.x, u.y, 3);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#ffe48a' });
+    for (const e of hit) b.stunEnemy(e, 3);
+    for (const o of b.units) if (Math.hypot(o.x - u.x, o.y - u.y) <= 3) b.healUnit(o, o.maxHp * 0.2);
+    return true;
+  },
+
+  vanuong(b, u) {
+    const hit = b.near(u.x, u.y, 2.6);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.6, color: '#d9c7ff' });
+    for (const e of hit) {
+      b.strike(u, e, b.attackOf(u) * 2.6);
+      b.pushEnemy(e, 1);
+    }
+    u.invulnUntil = b.time + 3;
+    hurry(b, u, 0.5, 6);
+    return true;
+  },
+
+  nganbinh(b, u) {
+    const hit = b.near(u.x, u.y, 2.1);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.1, color: '#7fe0b0' });
+    for (const e of hit) b.hurtEnemy(e, b.attackOf(u) * 2.9);
+    protect(b, u, 0.4, 5);
+    return true;
+  },
+
+  hahauba(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => a.lane.len - a.d - (c.lane.len - c.d)).slice(0, 4);
+    if (!hit.length) return false;
+    for (const e of hit) b.shoot('arrow', u, e, 0.1, () => {
+      b.hurtEnemy(e, b.attackOf(u) * 2.8, { pierce: true });
+      b.pushEnemy(e, 1.5);
+    });
+    return true;
+  },
+
+  giacatchiem(b, u) {
+    const hit = b.near(u.x, u.y, u.def.range);
+    if (!hit.length) return false;
+    const dmg = b.attackOf(u) * 1.3;
+    for (let i = 0; i < 14; i++) {
+      const e = hit[i % hit.length];
+      b.shoot('arrow', u, e, i * 0.05, () => b.hurtEnemy(e, dmg, { pierce: true }));
+    }
+    return true;
+  },
+
+  tanhienanh(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => c.hp - a.hp).slice(0, 3);
+    if (!hit.length) return false;
+    for (const e of hit) {
+      b.events.push({ k: 'bolt', pts: [[u.x, u.y - 0.7], [e.x, e.y - 0.3]], color: '#f7d8ff' });
+      b.hurtEnemy(e, b.attackOf(u) * 2, { magic: true });
+      b.stunEnemy(e, 2);
+      expose(b, e, 0.3, 6);
+    }
+    return true;
+  },
+
   // ---------- Quần Hùng ----------
 
   congtontoan(b, u) {

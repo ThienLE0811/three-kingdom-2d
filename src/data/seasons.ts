@@ -12,22 +12,26 @@ const WHEN: Record<SeasonId, string> = {
     uyenthanh gianglang nhutunguy hoainam thiettoa kiennghiep
     khanvang holao linhlang dinhquan hanthuy nhaidinh thanhdo vinhan tacoc truongan
     duongnhan hakhau namquan nhutu kienbinh lachuong vuxuong bankieu thachdau
-    tythuy holaoquan huynhduong thuongson`,
+    tythuy holaoquan huynhduong thuongson
+    ambinh nhacgia xetu`,
   ha: `
     duyenchau dinhdao bachlang vinam tanthanh
     tanda lacthanh bachde lothuy
     ngoquan tuyenthanh ichduong dilang
-    truonganloan bocduong baylo bachma dientan giunghiep giamanh camdai vuotlo ngoclong ngankhanh banxa`,
+    truonganloan bocduong baylo bachma dientan giunghiep giamanh camdai vuotlo ngoclong ngankhanh banxa
+    thoxuanhau hienson`,
   thu: `
     huado thoxuan quando nghiepthanh dongquan duongbinh hopphi phannguy lieudong doancoc duongan
     bachai tieubai cothanh bacvong truongban phanthanh kyson
     nguuchu thandinh hoike tieudao quanglang thachdinh taylang
-    lacduong vaytieubai thoson binhduong catrau vikieu kythanh`,
+    lacduong vaytieubai thoson binhduong catrau vikieu kythanh
+    baococ thaotay daptrung`,
   dong: `
     haphi tranthuong mientruc
     xichbich ngoakhau kiemcac trucson
     hoanthanh olam kinhchau dongkhau donghung
-    bachmonlau osao`,
+    bachmonlau osao
+    mientruchau dongda`,
 };
 
 /** Mã bản đồ → mùa. */

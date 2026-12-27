@@ -1,6 +1,6 @@
 /** Thành tựu: chỉ để khoe, không cộng sức mạnh. Tệp này không đụng tới bản lưu hay giao diện. */
 import type { DailyRecord } from './day';
-import { FACTIONS, FACTION_BY_ID, bondsOf, rosterOf, type Faction, type FactionId } from './factions';
+import { FACTIONS, FACTION_BY_ID, HOUSES, bondsOf, rosterOf, type Faction, type FactionId } from './factions';
 import { SCENARIOS, scenarioMark } from './scenarios';
 import { generalsIn } from './squad';
 import type { Role } from './types';
@@ -72,6 +72,7 @@ const NAMES: Record<FactionId, [win: string, bonds: string, roster: string]> = {
   thuc: ['Cờ Hán lại bay', 'Nghĩa nặng tình sâu', 'Không bỏ sót người hiền'],
   ngo: ['Vững bền Giang Đông', 'Sông dài sóng cả', 'Giang Đông lắm tuấn kiệt'],
   quan: ['Một thời Phi tướng', 'Quần hùng tụ nghĩa', 'Hào kiệt bốn phương'],
+  hau: ['Hậu sinh khả úy', 'Gương vỡ lại lành', 'Tốt, tốt, tốt'],
 };
 
 function ofFaction(f: Faction): Feat[] {
@@ -103,6 +104,7 @@ const TALES: Feat[] = [
   { id: 'thusinh', faction: 'ngo', group: 'phe', name: 'Thư sinh đốt trại', desc: 'Thắng Hỏa thiêu liên doanh với Lục Tốn là mưu sĩ duy nhất.', fight: (f) => onMap(f, 'dilang') && roleOf(f, 'mage').join() === 'lucton' },
   { id: 'docchien', faction: 'quan', group: 'phe', name: 'Một ngựa chặn ba anh', desc: 'Thắng Tam anh chiến Lã Bố với Lã Bố là tướng cận chiến duy nhất.', fight: (f) => onMap(f, 'holaoquan') && roleOf(f, 'melee').join() === 'lubu' },
   { id: 'vangphi', faction: 'quan', group: 'phe', name: 'Hạ Phì vắng Phi tướng', desc: 'Thắng Nước dâng Hạ Phì mà không dùng Lã Bố.', fight: (f) => onMap(f, 'bachmonlau') && !has(f, 'lubu') },
+  { id: 'khongguong', faction: 'hau', group: 'phe', name: 'Học trò tự soi', desc: 'Thắng Mưa dầm Thọ Xuân mà không dùng Thủy Kính.', fight: (f) => onMap(f, 'thoxuanhau') && !has(f, 'thuykinh') },
 ];
 
 const ARTS: Feat[] = [
@@ -116,9 +118,9 @@ const ARTS: Feat[] = [
 const STANDS: Feat[] = [
   { id: 'votan20', group: 'votan', name: 'Thành cao hào sâu', desc: 'Dọn sạch 20 đợt vô tận trên một bản đồ.', tally: (s) => reach(top(s.best), 20) },
   { id: 'votan30', group: 'votan', name: 'Kiên thành bất bại', desc: 'Dọn sạch 30 đợt vô tận trên một bản đồ.', tally: (s) => reach(top(s.best), 30) },
-  { id: 'bonphuong', group: 'votan', name: 'Bốn phương đều giữ', desc: 'Dọn sạch 15 đợt vô tận với cả bốn phe.', tally: (s) => {
-    const missing = FACTIONS.filter((f) => top(s.best, f) < 15).map((f) => f.name);
-    return { have: FACTIONS.length - missing.length, need: FACTIONS.length, missing };
+  { id: 'bonphuong', group: 'votan', name: 'Bốn phương đều giữ', desc: 'Dọn sạch 15 đợt vô tận với cả bốn phe Ngụy, Thục, Ngô, Quần Hùng.', tally: (s) => {
+    const missing = HOUSES.filter((f) => top(s.best, f) < 15).map((f) => f.name);
+    return { have: HOUSES.length - missing.length, need: HOUSES.length, missing };
   } },
   { id: 'ngay10', group: 'votan', name: 'Khách quen trà quán', desc: 'Dọn sạch 10 đợt trong một thử thách ngày.', fight: (f) => f.mode === 'daily' && f.cleared >= 10 },
   { id: 'ngay20', group: 'votan', name: 'Trà ngon rượu nồng', desc: 'Dọn sạch 20 đợt trong một thử thách ngày.', fight: (f) => f.mode === 'daily' && f.cleared >= 20 },

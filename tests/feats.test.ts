@@ -30,6 +30,7 @@ describe('mỗi thành tựu đều có đội làm được', () => {
     ['thusinh', 'ngo', 'dilang', 'tonkien tonsach tonquyen lucton thaisutu camninh handuong lotuc'],
     ['docchien', 'quan', 'holaoquan', 'lubu dongtrac dieuthuyen tuvinh lynho trancung'],
     ['vangphi', 'quan', 'bachmonlau', 'truonglieu caothuan tangba dongtrac lynho trancung tuvinh congtontoan'],
+    ['khongguong', 'hau', 'thoxuanhau', 'truongbao khuongduy quanhung vanuong nganbinh luuthien hahauba thuongbinh'],
     ['bontuong', 'thuc', 'bacvong', 'quanvu truongphi luubi giacatluong'],
     ['khonglinh', 'thuc', 'bacvong', 'quanvu truongphi luubi giacatluong trieuvan'],
     ['vobien', 'thuc', 'bacvong', 'quanvu truongphi hoangtrung trieuvan masieu tonthuonghuong'],
@@ -95,7 +96,7 @@ test('đếm tiến độ: đủ mới đạt, mọi thành tựu loại đếm 
   expect(readMarks(marks)).toEqual(marks);
   expect(dueFeats(full).sort()).toEqual(FEATS.filter((f) => f.tally).map((f) => f.id).sort());
   expect(dueFeats({ stars: {}, best: {} })).toEqual([]);
-  expect(dueFeats({ stars: { ...every(3), khanvang: 2 }, best: {} })).toEqual(['thang-nguy', 'sao-nguy', 'thang-thuc', 'thang-ngo', 'sao-ngo', 'thang-quan', 'sao-quan']);
+  expect(dueFeats({ stars: { ...every(3), khanvang: 2 }, best: {} })).toEqual(['thang-nguy', 'sao-nguy', 'thang-thuc', 'thang-ngo', 'sao-ngo', 'thang-quan', 'sao-quan', 'thang-hau', 'sao-hau']);
   expect(feat('lk-thuc').tally!({ stars: {}, best: {}, marks: { 'lk:daovien': 1 } })).toEqual({ have: 1, need: 3, missing: ['Ngũ Hổ tướng', 'Ngọa Long Phượng Sồ'] });
 });
 

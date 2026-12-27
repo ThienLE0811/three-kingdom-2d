@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của cả bốn phe, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Phe thứ năm, Hậu Thế, kể chuyện sau khi Khổng Minh mất: 10 trận chia 2 hồi, chỉ dùng tướng đời sau, do Thủy Kính tiên sinh dẫn đầu. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của bốn phe đầu, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -17,10 +17,10 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Số tướng mang vào trận, liên kết gợi ý, bước chọn đội hình | `src/data/squad.ts`, `src/ui/squadDialog.ts`, `src/ui/squadPicker.ts` |
 | Nâng cấp bằng sao: giá, mức tăng | `src/data/upgrades.ts`, `src/ui/upgradeDialog.ts` |
 | Tướng Thục, lính, liên kết của mọi phe | `src/data/units.ts` |
-| Tướng và lính tinh nhuệ của Ngụy, Ngô, Quần Hùng | `src/data/units-nguy.ts`, `units-ngo.ts`, `units-quan.ts` |
+| Tướng và lính tinh nhuệ của Ngụy, Ngô, Quần Hùng, tướng mới của Hậu Thế | `src/data/units-nguy.ts`, `units-ngo.ts`, `units-quan.ts`, `units-hau.ts` |
 | Ngoại hình người vừa là tướng nhà vừa là địch | `src/data/looks.ts` |
 | Lính địch, chủ tướng địch và chiêu của họ | `src/data/enemies.ts`, `src/data/commanders.ts` |
-| Bản đồ, đường đi, đợt quân, lời thoại, tướng mở khóa | `src/data/chapters-nguy.ts`, `chapters-thuc.ts`, `chapters-ngo.ts`, `chapters-quan.ts` |
+| Bản đồ, đường đi, đợt quân, lời thoại, tướng mở khóa | `src/data/chapters-nguy.ts`, `chapters-thuc.ts`, `chapters-ngo.ts`, `chapters-quan.ts`, `chapters-hau.ts` |
 | Hiệu ứng tuyệt kỹ | `src/sim/skills.ts` |
 | Bản Khó: địch mạnh hơn bao nhiêu ở từng trận, số tướng | `src/data/hard.ts` |
 | Chế độ vô tận: đợt quân, tốc độ mạnh lên | `src/sim/endless.ts` |
@@ -66,6 +66,8 @@ Mã chương là khóa lưu tiến độ của người chơi, nên đừng đ�
 Mỗi hồi gồm 5 trận liên tiếp (`ACT_SIZE`), nên số trận của một phe phải bằng số tên trong `acts` nhân 5. Trận mới có thể chen vào giữa: người đã thắng trận sau đó vẫn giữ được chỗ đang chơi.
 
 Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ. Thêm luôn hệ số bản Khó của chương đó vào `POWER` trong `src/data/hard.ts`, và mùa của nó vào `src/data/seasons.ts`.
+
+Hậu Thế được đánh dấu `apart` trong `factions.ts`: tướng, liên kết và bản đồ riêng của phe này không vào viễn chinh hay thử thách ngày, vì Thủy Kính cố ý mạnh hơn mọi người. Hai chế độ đó chỉ đọc `HOUSES`, `HOUSE_UNITS`, `HOUSE_BONDS`.
 
 ## Lưu tiến độ và bảng xếp hạng
 

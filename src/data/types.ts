@@ -17,7 +17,7 @@ export interface Look {
   hatColor: string;
   beard?: 'long' | 'wild' | 'goatee';
   beardColor?: string;
-  weapon: 'guandao' | 'serpent' | 'spear' | 'halberd' | 'axe' | 'sword' | 'bow' | 'fan' | 'gourd' | 'ribbon' | 'staff' | 'torch' | 'shield' | 'crossbow' | 'firebow' | 'drum' | 'firepot';
+  weapon: 'guandao' | 'serpent' | 'spear' | 'halberd' | 'axe' | 'sword' | 'bow' | 'fan' | 'gourd' | 'ribbon' | 'staff' | 'torch' | 'shield' | 'crossbow' | 'firebow' | 'drum' | 'firepot' | 'mirror';
   flags?: boolean;
   plumes?: string;
   female?: boolean;
@@ -31,7 +31,7 @@ export interface Look {
   barding?: string;
 }
 
-export type AttackKind = 'slash' | 'cleave' | 'arrow' | 'multi' | 'fire' | 'lightning' | 'petal' | 'ice' | 'heal' | 'none' | 'chain' | 'poison';
+export type AttackKind = 'slash' | 'cleave' | 'arrow' | 'multi' | 'fire' | 'lightning' | 'petal' | 'ice' | 'heal' | 'none' | 'chain' | 'poison' | 'mirror';
 
 export interface UnitDef {
   id: string;
@@ -63,6 +63,8 @@ export interface UnitDef {
   /** Phần sát thương gây ra được hồi thành máu. */
   lifesteal?: number;
   onHit?: { stun?: number; chance?: number; burn?: number; push?: number; slow?: number };
+  /** Mỗi đòn đánh còn chữa cho đồng đội bị thương nặng nhất trong tầm, bằng bấy nhiêu phần sát thương. */
+  mend?: number;
   /** Hạ ngay kẻ địch còn dưới phần máu này, trừ chủ tướng. */
   execute?: number;
   /** Hết máu lần đầu thì còn đánh tiếp bấy nhiêu giây rồi mới lui. */

@@ -333,6 +333,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     const atk = battle.attackOf(u);
     const stats = h('dl', {},
       def.atk > 0 && row(def.attack === 'heal' ? 'Hồi máu' : 'Sát thương', String(Math.round(atk)), String(Math.round(atk * grow))),
+      !!def.mend && row('Chữa mỗi đòn', String(Math.round(atk * def.mend)), String(Math.round(atk * grow * def.mend))),
       ...AURA_ROWS.map(([key, label]) => {
         const base = def.aura?.[key];
         const at = (l: number) => `${Math.round((base! + def.aura!.perLevel * (l - 1)) * 100)}%`;
