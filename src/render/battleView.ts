@@ -390,7 +390,10 @@ export class BattleView {
   private drawAura(u: Unit): void {
     if (u.down > 0) return;
     const { ctx } = this;
-    if (u.def.aura!.named) return this.drawNamedAura(u, u.def.aura!.named.color);
+    if (u.def.aura!.named) {
+      if (u === this.selected) this.drawNamedAura(u, u.def.aura!.named.color);
+      return;
+    }
     ctx.save();
     ctx.globalAlpha = 0.5;
     ctx.strokeStyle = u.def.aura!.atk ? '#ffe48a' : u.def.aura!.slow || u.def.aura!.haste ? '#f7a8c8' : u.def.aura!.guard ? '#a5f0c0' : '#9fc4ff';
@@ -403,7 +406,7 @@ export class BattleView {
     ctx.restore();
   }
 
-  /** Hào quang đặc biệt: nền sáng dần ra rìa, hai vòng quay ngược nhau. */
+  /** Tầm phủ của hào quang đặc biệt, chỉ hiện khi đang chọn tướng đó cho đỡ rối: nền sáng dần ra rìa, hai vòng quay ngược nhau. */
   private drawNamedAura(u: Unit, color: string): void {
     const { ctx } = this;
     const r = this.battle.auraRange(u.def) * TILE;
