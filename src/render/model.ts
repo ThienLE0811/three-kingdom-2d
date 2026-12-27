@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import type { Look } from '../data/types';
-import { GOLD, STEEL, TAU, V, add, ball, group, lathe, limb, mat, mix, plate, pole, ring, strand, type Parent } from './clay';
+import { GOLD, STEEL, TAU, V, add, ball, cuff, group, lathe, limb, mat, mix, plate, pleat, pole, ring, strand, type Parent } from './clay';
 import { faceTexture } from './face';
 
 export type Action = 'idle' | 'walk' | 'attack';
@@ -16,9 +16,12 @@ export interface Rig {
 
 // ---------- Đầu ----------
 const HEAD = 14;
+/** Nhấc thân lên một chút cho lộ ủng, dáng cao và gọn hơn. */
+const LIFT = 2.6;
 
 function buildHead(p: Parent, look: Look): THREE.Group {
-  const head = group(p, 0, 39, 0);
+  const head = group(p, 0, 38.6, 0);
+  head.scale.setScalar(0.95);
   const skull = new THREE.SphereGeometry(HEAD, 48, 36);
   // Chiếu thẳng tranh mặt lên nửa trước; nửa sau lấy mép tranh, vốn chỉ có màu da.
   const pos = skull.attributes.position as THREE.BufferAttribute;
@@ -53,6 +56,14 @@ function buildHair(head: Parent, look: Look, color: string): void {
   cap.scale.set(1, 0.95, 0.98);
   cap.rotation.x = -0.72;
   for (const s of [-1, 1]) strand(head, m, [V(s * 12.8, 6, 5), V(s * 14, 0, 4), V(s * 13.2, -6, 3.4)], 2.1, 0.5);
+  // Lọn tóc chải ngược, ánh sáng bắt vào từng lọn
+  const light = mat(mix(color === '#17191c' ? '#26262e' : color, '#ffffff', 0.06), 'hair');
+  const bare = look.hat === 'crown' || look.hat === 'buns' || look.hat === 'bald';
+  if (bare) for (let i = -3; i <= 3; i++) {
+    const a = i * 0.36;
+    const at = (t: number, r: number) => V(Math.sin(a) * Math.sin(t) * r, Math.cos(t) * r * 0.96, Math.cos(a) * Math.sin(t) * r);
+    strand(head, i % 2 ? m : light, [at(0.98, 14.1), at(0.6, 14.9), at(0.1, 15), at(-0.6, 14.8)], 1.7, 1.1, 0.7);
+  }
   if (look.female) {
     for (const s of [-1, 1]) {
       strand(head, m, [V(s * 1, 12.6, 6), V(s * 8, 9.8, 9.8), V(s * 12.8, 1, 7), V(s * 12.6, -9, 5.5)], 3.2, 0.5);
@@ -283,7 +294,7 @@ function flower(p: Parent, color: string, x: number, y: number, z: number, s: nu
 
 // ---------- Vũ khí: tay cầm ở gốc, cán hướng lên ----------
 function buildWeapon(p: Parent, look: Look): (k: number) => void {
-  const steel = mat(STEEL, 'metal');
+  const steel = mat(STEEL, 'steel');
   const gold = mat(GOLD, 'metal');
   const red = mat('#c8402b', 'fur');
   const tassel = (y: number) => {
@@ -293,7 +304,9 @@ function buildWeapon(p: Parent, look: Look): (k: number) => void {
     }
   };
   const sword = (q: Parent, len: number) => {
-    plate(q, steel, (s) => { s.moveTo(-1.8, 4); s.lineTo(-1.7, len - 5); s.lineTo(0, len); s.lineTo(1.7, len - 5); s.lineTo(1.8, 4); }, 0.5, 0.4);
+    plate(q, steel, (s) => { s.moveTo(-1.4, 4); s.lineTo(-1.3, len - 5); s.lineTo(0, len); s.lineTo(1.3, len - 5); s.lineTo(1.4, 4); }, 0.3, 0.8);
+    // Rãnh máu mạ vàng giữa lưỡi
+    for (const z of [-1, 1]) strand(q, gold, [V(0, 6, z), V(0, len * 0.4, z), V(0, len * 0.66, z)], 0.42, 0.2);
     plate(q, gold, (s) => { s.moveTo(-5, 2.6); s.quadraticCurveTo(0, 5, 5, 2.6); s.lineTo(4, 5); s.quadraticCurveTo(0, 6.2, -4, 5); }, 1.4, 0.4);
     const grip = pole(q, '#5a2d22', -4.5, 3, 1.1);
     grip.castShadow = true;
@@ -310,7 +323,9 @@ function buildWeapon(p: Parent, look: Look): (k: number) => void {
         s.lineTo(-3.4, 49.5);
         s.quadraticCurveTo(-1.6, 42, -4.4, 38);
         s.quadraticCurveTo(-2.6, 34, -2, 28);
-      }, 0.9, 0.55);
+      }, 0.5, 0.9);
+      // Vân rồng cẩn vàng dọc sống đao
+      for (const z of [-1.2, 1.2]) strand(p, gold, [V(0.4, 30, z), V(3.6, 34, z), V(2.4, 39, z), V(5.4, 43, z), V(6.8, 48, z)], 0.75, 0.25);
       lathe(p, gold, [[1.6, 24.5], [2.9, 26.4], [2.2, 29.5]]);
       ball(p, mat('#3f9a6b', 'metal'), 1.9, 0, 27, 2);
       tassel(24.5);
@@ -324,21 +339,23 @@ function buildWeapon(p: Parent, look: Look): (k: number) => void {
         s.bezierCurveTo(-5, 52, -1, 55, 0, 61);
         s.bezierCurveTo(5, 54, 3.4, 51, 3, 47);
         s.bezierCurveTo(6.4, 41, -1.6, 37, 3, 30);
-      }, 0.8, 0.5);
+      }, 0.4, 0.85);
+      for (const z of [-1.1, 1.1]) strand(p, gold, [V(0.4, 32, z), V(-1.2, 37, z), V(1.4, 42, z), V(-0.4, 48, z), V(0.6, 54, z)], 0.5, 0.2);
       lathe(p, gold, [[1.5, 27], [2.7, 29], [1.9, 31.5]]);
       tassel(27);
       break;
     case 'spear':
       pole(p, '#a8703c', -15, 32);
       ball(p, steel, 1.6, 0, -15.5, 0);
-      plate(p, steel, (s) => { s.moveTo(0, 32); s.quadraticCurveTo(5, 37, 3, 41); s.lineTo(0, 51); s.lineTo(-3, 41); s.quadraticCurveTo(-5, 37, 0, 32); }, 0.6, 0.6);
+      plate(p, steel, (s) => { s.moveTo(0, 32); s.quadraticCurveTo(5, 37, 3, 41); s.lineTo(0, 51); s.lineTo(-3, 41); s.quadraticCurveTo(-5, 37, 0, 32); }, 0.3, 0.9);
+      for (const z of [-1.1, 1.1]) strand(p, gold, [V(0, 34, z), V(0, 40, z), V(0, 46, z)], 0.55, 0.15);
       lathe(p, gold, [[1.4, 29], [2.2, 31], [1.5, 33]]);
       tassel(30);
       break;
     case 'halberd':
       pole(p, '#6a2438', -15, 36);
       ball(p, gold, 1.8, 0, -15.5, 0);
-      plate(p, steel, (s) => { s.moveTo(-2, 36); s.lineTo(-3, 44); s.lineTo(0, 60); s.lineTo(3, 44); s.lineTo(2, 36); }, 0.7, 0.5);
+      plate(p, steel, (s) => { s.moveTo(-2, 36); s.lineTo(-3, 44); s.lineTo(0, 60); s.lineTo(3, 44); s.lineTo(2, 36); }, 0.4, 0.9);
       for (const k of [-1, 1]) {
         plate(p, gold, (s) => {
           s.moveTo(k * 1.4, 39); s.lineTo(k * 7, 37); s.quadraticCurveTo(k * 11, 43, k * 8.6, 52);
@@ -350,7 +367,8 @@ function buildWeapon(p: Parent, look: Look): (k: number) => void {
     case 'axe':
       pole(p, '#7a4c28', -13, 33, 1.4);
       ball(p, gold, 2, 0, 34, 0);
-      plate(p, steel, (s) => { s.moveTo(1, 21); s.quadraticCurveTo(8, 22, 14, 13); s.quadraticCurveTo(22, 25, 15, 39); s.quadraticCurveTo(9, 31, 1, 31); }, 1.6, 0.7);
+      plate(p, steel, (s) => { s.moveTo(1, 21); s.quadraticCurveTo(8, 22, 14, 13); s.quadraticCurveTo(22, 25, 15, 39); s.quadraticCurveTo(9, 31, 1, 31); }, 1, 1.1);
+      for (const z of [-1.7, 1.7]) strand(p, gold, [V(4, 23, z), V(10, 21, z), V(12.5, 27, z), V(8.5, 29, z), V(8, 25.5, z)], 0.6, 0.3);
       plate(p, steel, (s) => { s.moveTo(-1, 22); s.lineTo(-8, 26); s.lineTo(-1, 30); }, 1.4, 0.5);
       lathe(p, gold, [[1.8, 20], [2.8, 22], [2.8, 30], [1.8, 32]]);
       break;
@@ -614,7 +632,8 @@ function buildHorse(p: Parent, color: string, trim: string, barding?: string): T
 export function buildFigure(look: Look): Rig {
   const root = new THREE.Group();
   const gold = mat(GOLD, 'metal');
-  const robe = mat(look.robe);
+  const robe = mat(look.robe, 'silk');
+  const plain = mat(look.robe);
   const deep = mat(mix(look.robe, '#0a0a12', 0.28));
   const trim = mat(look.trim);
   const grand = !!look.flags || !!look.plumes || look.hat === 'crown';
@@ -630,32 +649,48 @@ export function buildFigure(look: Look): Rig {
   const legs: THREE.Group[] = [];
   const boot = mat('#33261f', 'leather');
   for (const s of [-1, 1]) {
-    const leg = group(body, s * 4.8, 11, 0);
+    const leg = group(body, s * 4.8, look.mount ? 11 : 11 + LIFT, 0);
     if (look.mount) {
       limb(leg, robe, V(0, 1, 0), V(s * 6, -3, 6), 4.4, 3.8);
       limb(leg, boot, V(s * 6, -3, 6), V(s * 6.4, -11, 4), 3.2, 2.8);
       ball(leg, boot, 3, s * 6.4, -12.4, 6.4, 0.9, 0.7, 1.5);
     } else {
       limb(leg, mat(mix(look.robe, '#e8dcc0', 0.55)), V(0, 0, 0), V(0, -5, 0), 3.9, 3.5);
-      limb(leg, boot, V(0, -4.6, 0), V(0, -8.6, 0), 3.5, 3.2);
-      ring(leg, trim, 3.6, 0.6, -4.4);
-      ball(leg, boot, 3.4, 0, -9.2, 1.9, 0.98, 0.62, 1.5);
+      limb(leg, boot, V(0, -4.8, 0), V(0, -8.6 - LIFT, 0), 3.5, 3.1);
+      ring(leg, trim, 3.6, 0.65, -4.6);
+      ball(leg, boot, 3.4, 0, -9.2 - LIFT, 1.9, 0.98, 0.62, 1.5);
+      // Đế ủng trắng, mũi hếch
+      ball(leg, mat('#e8dcc0', 'leather'), 3.5, 0, -10.6 - LIFT, 2, 1, 0.3, 1.52);
+      ball(leg, boot, 1.5, 0, -8 - LIFT, 6.6, 1, 0.9, 1);
     }
     legs.push(leg);
   }
 
-  const torso = group(body);
+  const torso = group(body, 0, look.mount ? 0 : LIFT, 0);
   // Vạt áo
   const hem = look.female ? 1.5 : wide ? 3 : 6.5;
   const hemR = look.female ? 14 : wide ? 13 : 12;
   if (!look.mount) {
-    lathe(torso, robe, [[8, 17], [9.6, 13], [hemR - 1, hem + 3], [hemR, hem]], 0.88);
-    lathe(torso, trim, [[hemR - 0.55, hem + 2.2], [hemR + 0.45, hem + 0.2], [hemR + 0.1, hem - 0.5]], 0.88);
+    const folds = look.female ? 14 : 11, fold = armored ? 0.025 : 0.045;
+    const skirt = (m: THREE.Material, pts: [number, number][], uv?: [number, number]) => pleat(lathe(torso, m, pts, 0.88, 0, uv), folds, fold, 14, hem);
+    skirt(robe, [[8, 17], [9.6, 13], [hemR - 1, hem + 3], [hemR, hem]], [7, 2]);
+    skirt(trim, [[hemR - 0.55, hem + 2.4], [hemR + 0.45, hem + 0.2], [hemR + 0.1, hem - 0.5]]);
+    // Chỉ vàng chạy trên gấu áo, lót trong sẫm
+    skirt(look.trim === GOLD ? deep : gold, [[hemR - 0.55, hem + 3.5], [hemR - 0.2, hem + 3.1], [hemR - 0.45, hem + 2.7]]);
+    lathe(torso, deep, [[7, hem + 7], [hemR - 1.4, hem + 0.6]], 0.88);
     if (look.female || wide) lathe(torso, deep, [[8.6, 17], [10, 12.4], [hemR - 1.3, hem + 6.4]], 0.92, look.female ? 4.9 : 5.3);
+    if (wide) {
+      // Ngọc bội đeo bên hông
+      const jade = group(torso, -5.6, 12.6, 8.4);
+      strand(jade, trim, [V(0, 1.8, -0.4), V(0, 0, 0.4), V(0, -1.2, 0.8)], 0.4, 0.4);
+      const disc = add(jade, new THREE.TorusGeometry(1.35, 0.72, 10, 22), mat('#6fc7a0', 'skin'), 0, -2.9, 1.2);
+      disc.rotation.x = -0.2;
+      strand(jade, mat('#c8402b', 'fur'), [V(0, -4.6, 1.4), V(0.2, -6.6, 1.9), V(0, -9, 2)], 0.85, 0.5);
+    }
   }
   // Thân trên
   // Lính thường để lộ áo màu phe cho dễ phân biệt địch ta; tướng mới mặc giáp vảy kín ngực.
-  lathe(torso, grand && look.hat === 'helmet' ? mat(metalColor, 'scale') : robe, look.female
+  lathe(torso, grand && look.hat === 'helmet' ? mat(metalColor, 'scale') : armored ? plain : robe, look.female
     ? [[7, 14], [6.4, 17.5], [8.4, 23], [7.4, 27], [3.6, 29.5]]
     : [[8.8, 13], [8.8, 17], [10.4, 23], [9.2, 27], [4, 29.8]], 0.84, 0, [9, 5]);
   if (armored) {
@@ -672,6 +707,9 @@ export function buildFigure(look: Look): Rig {
     // Hộ tâm kính
     ball(torso, gold, 4.3, 0, 22, 7.6, 1, 1, 0.42);
     ball(torso, mat(look.hat === 'helmet' ? look.trim : look.robe, 'metal'), 2.9, 0, 22, 8.6, 1, 1, 0.42);
+    // Nẹp vàng ôm ngực và dây choàng qua vai
+    strand(torso, gold, [V(-8.6, 24.6, 3.6), V(-5.2, 20.4, 7.4), V(0, 18.4, 8.9), V(5.2, 20.4, 7.4), V(8.6, 24.6, 3.6)], 0.62, 0.62);
+    for (const s of [-1, 1]) strand(torso, mat('#5a2d22', 'leather'), [V(s * 5.4, 28, 3.4), V(s * 4.6, 25.6, 6.6), V(s * 3, 23.6, 8)], 1, 0.9, 0.5);
   } else {
     // Cổ áo vắt chéo
     strand(torso, trim, [V(-4.6, 28.4, 3.4), V(-1, 24, 8.2), V(4.6, 17.5, 7.6)], 1.5, 1.4, 0.7);
@@ -729,11 +767,15 @@ export function buildFigure(look: Look): Rig {
       const sleeve = group(shoulder);
       sleeve.quaternion.setFromUnitVectors(V(0, -1, 0), d.clone().normalize());
       const len = d.length(), r = look.female ? 4.8 : 5.6;
-      lathe(sleeve, robe, [[0.1, 2.8], [3.4, 1.8], [3.9, -len * 0.4], [r, -len + 0.6]]);
-      lathe(sleeve, trim, [[r - 0.7, -len + 2.2], [r + 0.35, -len + 0.4], [r - 0.3, -len]]);
+      pleat(lathe(sleeve, robe, [[0.1, 2.8], [3.4, 1.8], [3.9, -len * 0.4], [r, -len + 0.6]], 1, 0, [3, 1.4]), 7, 0.05, 0, -len);
+      lathe(sleeve, trim, [[r - 0.7, -len + 2.4], [r + 0.4, -len + 0.3], [r - 0.2, -len - 0.2]]);
+      lathe(sleeve, deep, [[r - 0.4, -len], [2.2, -len + 2.4]]);
     } else {
-      limb(shoulder, robe, V(0, 0, 0), elbow, 3.9, 3.3);
-      limb(shoulder, mat(metalColor, 'metal'), elbow, elbow.clone().lerp(hand, 0.78), 3.3, 2.9);
+      limb(shoulder, plain, V(0, 0, 0), elbow, 3.9, 3.3);
+      const wrist = elbow.clone().lerp(hand, 0.78), along = hand.clone().sub(elbow);
+      limb(shoulder, mat(metalColor, 'metal'), elbow, wrist, 3.3, 2.9);
+      cuff(shoulder, gold, elbow.clone().lerp(hand, 0.12), along, 3.3, 0.55);
+      cuff(shoulder, gold, wrist, along, 2.95, 0.6);
     }
     ball(shoulder, skin, 3.1, hand.x, hand.y, hand.z);
   };
@@ -745,7 +787,18 @@ export function buildFigure(look: Look): Rig {
     const uv = d.geometry.attributes.uv as THREE.BufferAttribute;
     for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 7, uv.getY(i) * 3);
     ring(g, gold, 5.75, 0.7, 0.6);
-    if (grand) ball(g, gold, 1.8, 0, 5.4, 0);
+    // Lớp giáp vai thứ hai xòe ra dưới lớp trên
+    lathe(g, mat(metalColor, 'scale'), [[5.2, 1.4], [6.3, -0.8], [6.7, -2.8]], 1, 0, [6, 1.4]);
+    ring(g, gold, 6.75, 0.55, -2.8);
+    if (grand) {
+      // Đầu thú trên vai: mõm, hai mắt đỏ, đôi sừng
+      ball(g, gold, 2.3, s * 1.4, 5, 1.6, 1, 0.9, 1);
+      ball(g, gold, 1.2, s * 1.7, 4.4, 3.7);
+      for (const e of [-1, 1]) {
+        ball(g, mat('#c8402b', 'metal'), 0.5, s * 1.4 + e * 1.1, 5.8, 3.2);
+        strand(g, gold, [V(s * 1.4 + e * 1.2, 6.4, 1.4), V(s * 1.4 + e * 2.3, 8, 0.8), V(s * 1.4 + e * 2, 9.4, -0.2)], 0.75, 0.15);
+      }
+    }
   };
   const armL = group(torso, -9, 25, 0);
   arm(armL, V(-4.4, -4, 0.6), V(-4.6, -9.4, 4.2));

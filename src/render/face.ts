@@ -24,6 +24,19 @@ export function faceTexture(look: Look): THREE.CanvasTexture {
   const opera = look.paint && look.paint !== BLUSH ? look.paint : null;
   const fierce = look.beard === 'wild' || (!!opera && !look.female);
 
+  // Khối mặt: giữa mặt sáng, trán dưới vành mũ và hai bên thái dương dịu xuống
+  const form = c.createRadialGradient(-1.5, 2.5, 3, 0, 1, 14.5);
+  form.addColorStop(0, 'rgba(255,246,226,0.2)');
+  form.addColorStop(0.55, 'rgba(255,240,220,0)');
+  form.addColorStop(1, 'rgba(120,44,30,0.26)');
+  c.fillStyle = form;
+  c.fillRect(-R, -R, R * 2, R * 2);
+  const brim = c.createLinearGradient(0, -10, 0, -3);
+  brim.addColorStop(0, 'rgba(96,34,30,0.3)');
+  brim.addColorStop(1, 'rgba(96,34,30,0)');
+  c.fillStyle = brim;
+  c.fillRect(-R, -R, R * 2, R);
+
   // Má hồng
   both(() => {
     const g = c.createRadialGradient(8.2, 4.4, 0, 8.2, 4.4, 4.6);
@@ -79,7 +92,7 @@ export function faceTexture(look: Look): THREE.CanvasTexture {
   }
 
   // Mắt
-  const ey = 0.8, ex = 5.5, rw = look.female ? 2.9 : 2.75, rh = look.female ? 3.7 : fierce ? 2.9 : 3.25;
+  const ey = 0.8, ex = 5.5, rw = look.female ? 3.15 : 2.95, rh = look.female ? 4.05 : fierce ? 3.05 : 3.55;
   both(() => {
     if (look.female || look.paint === BLUSH) {
       // Phấn mắt đỏ
@@ -103,25 +116,37 @@ export function faceTexture(look: Look): THREE.CanvasTexture {
     c.fillStyle = '#fffdf6';
     c.fill();
     c.clip();
+    // Tròng mắt: vành sẫm, đáy hổ phách sáng dần
+    c.fillStyle = '#1a0d08';
+    c.beginPath();
+    c.ellipse(ex - 0.35, ey + 0.15, rw * 0.82, rh * 0.9, 0, 0, 7);
+    c.fill();
     const iris = c.createLinearGradient(0, ey - rh, 0, ey + rh);
-    iris.addColorStop(0, '#160c08');
-    iris.addColorStop(0.55, '#3a2013');
-    iris.addColorStop(1, '#a4683a');
+    iris.addColorStop(0, '#1c0f0a');
+    iris.addColorStop(0.45, '#4a2714');
+    iris.addColorStop(0.8, '#b5702f');
+    iris.addColorStop(1, '#f0b45a');
     c.fillStyle = iris;
     c.beginPath();
-    c.ellipse(ex - 0.35, ey + 0.2, rw * 0.78, rh * 0.86, 0, 0, 7);
+    c.ellipse(ex - 0.35, ey + 0.25, rw * 0.7, rh * 0.78, 0, 0, 7);
     c.fill();
     c.fillStyle = '#0c0705';
     c.beginPath();
-    c.ellipse(ex - 0.35, ey, rw * 0.4, rh * 0.48, 0, 0, 7);
+    c.ellipse(ex - 0.35, ey - 0.1, rw * 0.38, rh * 0.45, 0, 0, 7);
     c.fill();
+    // Bóng mi đổ lên mắt
+    const lash = c.createLinearGradient(0, ey - rh, 0, ey);
+    lash.addColorStop(0, 'rgba(40,14,20,0.62)');
+    lash.addColorStop(1, 'rgba(40,14,20,0)');
+    c.fillStyle = lash;
+    c.fillRect(0, ey - rh - 1, R, rh + 1);
     c.restore();
   });
   // Đốm sáng cùng phía ở hai mắt mới ra vẻ có hồn
   c.fillStyle = '#ffffff';
   for (const s of [-1, 1]) {
     c.beginPath();
-    c.ellipse(s * (ex - 0.35) - 0.8, ey - rh * 0.34, 0.92, 1.15, 0, 0, 7);
+    c.ellipse(s * (ex - 0.35) - 0.85, ey - rh * 0.34, 1.05, 1.35, 0, 0, 7);
     c.fill();
     c.beginPath();
     c.arc(s * (ex - 0.35) + 0.9, ey + rh * 0.42, 0.45, 0, 7);
@@ -147,6 +172,26 @@ export function faceTexture(look: Look): THREE.CanvasTexture {
       c.quadraticCurveTo(ex, ey - rh * 1.05, ex - rw - 0.6, ey - rh * 0.3);
     }
     c.fill();
+    // Nếp hai mí
+    if (!fierce) {
+      c.lineWidth = 0.32;
+      c.globalAlpha = 0.45;
+      c.beginPath();
+      c.moveTo(ex - rw + 0.3, ey - rh * 0.98);
+      c.quadraticCurveTo(ex + 0.2, ey - rh * 1.62, ex + rw + 0.9, ey - rh * 1.02);
+      c.stroke();
+    }
+    if (look.female) {
+      // Mi cong ở đuôi mắt
+      c.lineWidth = 0.5;
+      c.globalAlpha = 1;
+      for (const [dx, dy] of [[1.9, 1.5], [2.5, 0.7]]) {
+        c.beginPath();
+        c.moveTo(ex + rw * 0.9, ey - rh * 0.5);
+        c.quadraticCurveTo(ex + rw + dx * 0.6, ey - rh * 0.55, ex + rw + dx, ey - rh * 0.55 - dy);
+        c.stroke();
+      }
+    }
     c.lineWidth = 0.35;
     c.globalAlpha = 0.6;
     c.beginPath();
@@ -175,6 +220,12 @@ export function faceTexture(look: Look): THREE.CanvasTexture {
     c.fill();
   });
 
+  // Bóng dưới chóp mũi
+  c.fillStyle = 'rgba(150,62,44,0.32)';
+  c.beginPath();
+  c.ellipse(0.2, 4.1, 1.25, 0.5, 0, 0, 7);
+  c.fill();
+
   // Miệng
   if (look.female) {
     c.fillStyle = '#cf2f33';
@@ -183,6 +234,10 @@ export function faceTexture(look: Look): THREE.CanvasTexture {
     c.quadraticCurveTo(-0.8, 6, 0, 6.6);
     c.quadraticCurveTo(0.8, 6, 1.8, 7);
     c.quadraticCurveTo(0, 9, -1.8, 7);
+    c.fill();
+    c.fillStyle = 'rgba(255,226,216,0.75)';
+    c.beginPath();
+    c.ellipse(-0.3, 7.6, 0.6, 0.24, 0, 0, 7);
     c.fill();
   } else {
     c.strokeStyle = look.beard === 'wild' ? '#7c1f16' : '#8c3f30';

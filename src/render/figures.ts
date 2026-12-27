@@ -71,13 +71,25 @@ function scaleOf(ctx: Ctx, size: number): number {
   return Math.min(2.5, Math.max(0.75, Math.ceil(Math.hypot(m.a, m.b) * size * 4) / 4));
 }
 
+let soft: HTMLCanvasElement | null = null;
+/** Vệt bóng mềm dùng chung, vẽ một lần. */
+function gloom(): HTMLCanvasElement {
+  if (soft) return soft;
+  soft = document.createElement('canvas');
+  soft.width = soft.height = 128;
+  const c = soft.getContext('2d')!;
+  const g = c.createRadialGradient(64, 64, 8, 64, 64, 64);
+  g.addColorStop(0, 'rgba(10,28,38,0.62)');
+  g.addColorStop(0.5, 'rgba(10,28,38,0.4)');
+  g.addColorStop(1, 'rgba(10,28,38,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 128, 128);
+  return soft;
+}
+
 function shadow(ctx: Ctx, rx: number, ry: number): void {
-  for (const [k, a] of [[1.25, 0.14], [1, 0.2], [0.72, 0.2]]) {
-    ctx.fillStyle = `rgba(12,34,42,${a})`;
-    ctx.beginPath();
-    ctx.ellipse(1, 1, rx * k, ry * k, 0, 0, 7);
-    ctx.fill();
-  }
+  // Nắng từ trái sang nên bóng ngả về bên phải
+  ctx.drawImage(gloom(), 3 - rx * 1.5, 1 - ry * 1.6, rx * 3, ry * 3.2);
 }
 
 function paste(ctx: Ctx, { cv, box }: Shot): void {
@@ -126,7 +138,7 @@ function blank(w: number, h: number): [HTMLCanvasElement, Ctx] {
 /** Ba người đứng cạnh nhau, người giữa ở trước. Nền trong suốt. */
 export function groupPortrait(left: Look, middle: Look, right: Look): HTMLCanvasElement {
   const S = 5.2;
-  const [cv, ctx] = blank(800, 530);
+  const [cv, ctx] = blank(800, 560);
   const at = (look: Look, x: number, y: number, size: number, flip = false) => {
     const solo = { ...look, mount: undefined };
     const shot = shoot(idOf(solo), solo, 'idle', 0.2, STILL, S * size);

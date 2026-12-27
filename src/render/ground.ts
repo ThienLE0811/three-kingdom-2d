@@ -10,7 +10,7 @@ import { GOLD, add, ball, group, lazy, mat, strand, V } from './clay';
 import { H, TILE, W } from './grid';
 import { INK, waves, type Ctx } from './paint';
 import type { Steps } from './ahead';
-import { castleMaterials } from './scenery';
+import { castleMaterials, type Grove } from './scenery';
 import { canShoot, precompile, settled, shootThing, type Lens } from './studio';
 
 const PITCH = 0.96;
@@ -23,33 +23,56 @@ const DECK_Y = 5;
 export const isWater = (chapter: Chapter, c: number, r: number) =>
   chapter.tiles[Math.max(0, Math.min(ROWS - 1, r))][Math.max(0, Math.min(COLS - 1, c))] === '~';
 
+/** Bán kính bo ở chỗ đường rẽ. */
+const BEND = 29;
+
 export function lanePath(ctx: Ctx, chapter: Chapter): void {
   ctx.beginPath();
   for (const lane of chapter.lanes) {
+    const at = lane.map(([c, r]) => [(c + 0.5) * TILE, (r + 0.5) * TILE]);
     lane.forEach(([c, r], i) => {
-      const x = (c + 0.5) * TILE;
-      const y = (r + 0.5) * TILE;
-      if (i) ctx.lineTo(x, y);
-      else ctx.moveTo(x - (c < 0 ? TILE : 0), y - (r < 0 ? TILE : 0));
+      const [x, y] = at[i];
+      if (!i) ctx.moveTo(x - (c < 0 ? TILE : 0), y - (r < 0 ? TILE : 0));
+      else if (i < lane.length - 1) ctx.arcTo(x, y, at[i + 1][0], at[i + 1][1], BEND);
+      else ctx.lineTo(x, y);
     });
   }
 }
 
+// ---------- Mùa ----------
+/** Mỗi trận mang một mùa: màu cỏ, loại cây trong rừng, màu hoa. */
+export interface Season {
+  base: string;
+  /** Loang màu: hai tông hay gặp rồi một tông điểm, dạng "đỏ,lục,lam". */
+  wash: [string, string, string];
+  /** Ngọn cỏ: gốc sẫm, thân, ngọn sáng. */
+  blade: [string, string, string];
+  bloom: string[];
+  groves: Grove[];
+}
+const SEASONS: Season[] = [
+  { base: '#93c274', wash: ['92,164,96', '178,214,120', '226,210,126'], blade: ['#3f8a4c', '#64a857', '#a5cf6c'], bloom: ['#fff6e4', '#f59ac0', '#ffd45e'], groves: ['peach', 'leaf', 'pine'] },
+  { base: '#7fb878', wash: ['62,142,104', '148,200,118', '204,204,118'], blade: ['#2f7a52', '#4f9a5a', '#92c46a'], bloom: ['#ffffff', '#ffd45e', '#b9a2ee'], groves: ['bamboo', 'leaf', 'pine'] },
+  { base: '#b5b769', wash: ['142,158,82', '216,194,100', '218,160,84'], blade: ['#7d8a3e', '#a3a24a', '#dcc56a'], bloom: ['#ffb347', '#fff1c4', '#e8683c'], groves: ['maple', 'pine', 'maple'] },
+];
+export const seasonOf = (seed: number): Season => SEASONS[Math.abs(seed) % SEASONS.length];
+
 /** Nền cỏ loang màu như thấm lụa. */
-export function paintGrass(ctx: Ctx, rng: () => number): void {
-  ctx.fillStyle = '#7fb395';
+export function paintGrass(ctx: Ctx, rng: () => number, season: Season): void {
+  ctx.fillStyle = season.base;
   ctx.fillRect(0, 0, W, H);
-  for (let i = 0; i < 46; i++) {
+  const blot = (r: number, a: number) => {
     const x = rng() * W;
     const y = rng() * H;
-    const r = 50 + rng() * 120;
     const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    const c = rng() < 0.5 ? '71,146,122' : rng() < 0.6 ? '160,199,158' : '205,190,128';
-    g.addColorStop(0, `rgba(${c},0.38)`);
+    const c = season.wash[rng() < 0.48 ? 0 : rng() < 0.66 ? 1 : 2];
+    g.addColorStop(0, `rgba(${c},${a})`);
     g.addColorStop(1, `rgba(${c},0)`);
     ctx.fillStyle = g;
     ctx.fillRect(x - r, y - r, r * 2, r * 2);
-  }
+  };
+  for (let i = 0; i < 40; i++) blot(60 + rng() * 120, 0.36);
+  for (let i = 0; i < 130; i++) blot(14 + rng() * 34, 0.3);
 }
 
 // ---------- Hình thế ----------
@@ -73,15 +96,29 @@ function shoreDistance(chapter: Chapter, x: number, y: number): number {
   return wet ? -best : best;
 }
 
-/** Các khúc đường, mỗi khúc là hai đầu ở tâm ô. Đường chỉ đi ngang hoặc dọc. */
+/** Các khúc đường thẳng nối nhau, chỗ rẽ chia thành nhiều khúc ngắn theo cung tròn của `lanePath`. */
 const runs = new WeakMap<Chapter, number[][]>();
 function runsOf(chapter: Chapter): number[][] {
   let list = runs.get(chapter);
   if (!list) {
     list = [];
-    for (const lane of chapter.lanes) for (let i = 1; i < lane.length; i++) {
-      const [ax, ay] = lane[i - 1], [bx, by] = lane[i];
-      list.push([Math.min(ax, bx), Math.min(ay, by), Math.max(ax, bx), Math.max(ay, by)].map((v) => (v + 0.5) * TILE));
+    for (const lane of chapter.lanes) {
+      const at = lane.map(([c, r]) => [(c + 0.5) * TILE, (r + 0.5) * TILE]);
+      let [px, py] = at[0];
+      const to = (x: number, y: number) => { if (x !== px || y !== py) list!.push([px, py, x, y]); px = x; py = y; };
+      for (let i = 1; i < at.length; i++) {
+        const [x, y] = at[i];
+        if (i === at.length - 1) { to(x, y); break; }
+        const ux = Math.sign(x - at[i - 1][0]), uy = Math.sign(y - at[i - 1][1]);
+        const vx = Math.sign(at[i + 1][0] - x), vy = Math.sign(at[i + 1][1] - y);
+        if (ux * vx + uy * vy !== 0) { to(x, y); continue; } // đi thẳng, không rẽ
+        // Tâm cung nằm phía trong góc rẽ
+        const cx = x + (vx - ux) * BEND, cy = y + (vy - uy) * BEND;
+        for (let k = 0; k <= 5; k++) {
+          const a = (k / 5) * (Math.PI / 2);
+          to(cx - vx * BEND * Math.cos(a) + ux * BEND * Math.sin(a), cy - vy * BEND * Math.cos(a) + uy * BEND * Math.sin(a));
+        }
+      }
     }
     runs.set(chapter, list);
   }
@@ -91,7 +128,9 @@ function runsOf(chapter: Chapter): number[][] {
 function roadDistance(chapter: Chapter, x: number, y: number): number {
   let best = Infinity;
   for (const [x0, y0, x1, y1] of runsOf(chapter)) {
-    const dx = x < x0 ? x0 - x : x > x1 ? x - x1 : 0, dy = y < y0 ? y0 - y : y > y1 ? y - y1 : 0;
+    const ex = x1 - x0, ey = y1 - y0;
+    const t = Math.max(0, Math.min(1, ((x - x0) * ex + (y - y0) * ey) / (ex * ex + ey * ey)));
+    const dx = x - x0 - ex * t, dy = y - y0 - ey * t;
     best = Math.min(best, dx * dx + dy * dy);
   }
   return Math.sqrt(best);
@@ -118,53 +157,85 @@ function links(chapter: Chapter): Map<string, Set<string>> {
 }
 
 // ---------- Tranh phủ lên mặt đất ----------
-function sheet(k: number, draw: (ctx: Ctx) => void): THREE.CanvasTexture {
+function* sheet(k: number, draw: (ctx: Ctx) => Steps): Steps<THREE.CanvasTexture> {
   const cv = document.createElement('canvas');
   cv.width = W * k;
   cv.height = H * k;
   const ctx = cv.getContext('2d')!;
   ctx.scale(k, k);
-  draw(ctx);
+  yield* draw(ctx);
   const t = new THREE.CanvasTexture(cv);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 8;
   return t;
 }
 
-function landSheet(chapter: Chapter, rng: () => number): THREE.CanvasTexture {
-  return sheet(2, (ctx) => {
-    paintGrass(ctx, rng);
-    // Thớ cỏ
+function landSheet(chapter: Chapter, rng: () => number, season: Season): Steps<THREE.CanvasTexture> {
+  return sheet(2, function* (ctx): Steps {
+    paintGrass(ctx, rng, season);
+    yield;
+    // Khóm cỏ: mỗi khóm xòe vài ngọn, gốc sẫm ngọn sáng. Vẽ từ xa tới gần cho lớp trước đè lớp sau.
     ctx.lineCap = 'round';
-    for (let i = 0; i < 5200; i++) {
-      const x = rng() * W, y = rng() * H, l = 3 + rng() * 4;
-      ctx.strokeStyle = rng() < 0.55 ? `rgba(38,104,82,${0.1 + rng() * 0.16})` : `rgba(206,226,160,${0.1 + rng() * 0.18})`;
-      ctx.lineWidth = 0.8 + rng() * 0.8;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + (rng() - 0.5) * 3, y - l);
-      ctx.stroke();
+    for (let i = 0; i < 2300; i++) {
+      if (i % 300 === 299) yield;
+      const x = rng() * W, y = ((i + rng()) / 2300) * H, s = 0.7 + rng() * 0.8, thick = rng();
+      for (let k = 0; k < 4; k++) {
+        const lean = (k - 1.5) * 2.1 + (rng() - 0.5) * 1.6;
+        ctx.globalAlpha = 0.16 + thick * 0.34;
+        ctx.strokeStyle = season.blade[k === 0 ? 0 : k === 3 ? 2 : 1];
+        ctx.lineWidth = 1.1 * s;
+        ctx.beginPath();
+        ctx.moveTo(x + lean * 0.3, y);
+        ctx.quadraticCurveTo(x + lean * 0.4, y - 3.4 * s, x + lean * s, y - (5.4 + rng() * 2) * s);
+        ctx.stroke();
+      }
     }
-    // Đường: cỏ úa ven lề, lề đất, mặt đường, hai vệt bánh xe
+    ctx.globalAlpha = 1;
+    yield;
+    // Đường: chồng nhiều nét mờ hẹp dần để mép đất tan vào cỏ, không thành sọc
     ctx.lineJoin = 'round';
     ctx.lineCap = 'butt';
-    for (const [style, width] of [
-      ['rgba(150,142,84,0.35)', 72], ['rgba(140,112,62,0.6)', 60], ['#a97b44', 54], ['#dcbf85', 47],
-      ['rgba(160,112,55,0.14)', 27], ['rgba(226,200,145,0.55)', 17],
-    ] as const) {
-      lanePath(ctx, chapter);
+    const lay = (style: string, from: number, to: number, step: number) => {
       ctx.strokeStyle = style;
-      ctx.lineWidth = width;
-      ctx.stroke();
+      for (let w = from; w >= to; w -= step) {
+        lanePath(ctx, chapter);
+        ctx.lineWidth = w;
+        ctx.stroke();
+      }
+    };
+    lay('rgba(150,138,78,0.13)', 76, 58, 4);
+    lay('rgba(146,104,58,0.4)', 57, 51, 2);
+    lay('rgba(224,190,132,0.42)', 50, 38, 1.5);
+    lay('rgba(150,104,54,0.03)', 31, 22, 1);
+    lay('rgba(238,212,158,0.09)', 20, 6, 1.75);
+    yield;
+    // Loang đất khô, đất ẩm trên mặt đường
+    for (let i = 0; i < 900; i++) {
+      const x = rng() * W, y = rng() * H, r = 5 + rng() * 9;
+      if (roadDistance(chapter, x, y) > 24 - r * 0.6) continue;
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      const c = rng() < 0.5 ? '160,112,62' : '252,232,186';
+      g.addColorStop(0, `rgba(${c},0.24)`);
+      g.addColorStop(1, `rgba(${c},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(x - r, y - r, r * 2, r * 2);
     }
-    for (let i = 0; i < 2600; i++) {
+    yield;
+    for (let i = 0; i < 3600; i++) {
       const x = rng() * W, y = rng() * H;
-      if (roadDistance(chapter, x, y) > 23) continue;
-      ctx.fillStyle = rng() < 0.5 ? 'rgba(122,84,42,0.3)' : 'rgba(255,240,205,0.5)';
+      if (roadDistance(chapter, x, y) > 24) continue;
+      const rx = 0.7 + rng() * 1.6, ry = 0.6 + rng() * 0.9, a = rng() * 3;
+      // Sỏi có bóng dưới chân
+      ctx.fillStyle = 'rgba(104,68,34,0.32)';
       ctx.beginPath();
-      ctx.ellipse(x, y, 0.7 + rng() * 1.5, 0.6 + rng(), rng() * 3, 0, 7);
+      ctx.ellipse(x + 0.5, y + 0.7, rx, ry, a, 0, 7);
+      ctx.fill();
+      ctx.fillStyle = rng() < 0.4 ? 'rgba(178,150,112,0.85)' : 'rgba(255,240,208,0.7)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, a, 0, 7);
       ctx.fill();
     }
+    yield;
     // Bờ cát
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -186,7 +257,7 @@ function landSheet(chapter: Chapter, rng: () => number): THREE.CanvasTexture {
   });
 }
 
-const waterSheet = () => sheet(2, (ctx) => {
+const waterSheet = () => sheet(2, function* (ctx): Steps {
   ctx.fillStyle = '#a9bcc2';
   ctx.fillRect(0, 0, W, H);
   waves(ctx, 0, 0, W, H, 32, 'rgba(255,255,255,0.75)');
@@ -194,7 +265,7 @@ const waterSheet = () => sheet(2, (ctx) => {
 
 // ---------- Chất liệu: giữ lại giữa các trận, chỉ thay tranh ----------
 const blank = lazy(() => new THREE.CanvasTexture(document.createElement('canvas')));
-const soil = lazy(() => new THREE.MeshStandardMaterial({ map: blank(), bumpMap: blank(), bumpScale: 1.4, roughness: 0.92, color: '#b4b6b2', envMapIntensity: 0.4 }));
+const soil = lazy(() => new THREE.MeshStandardMaterial({ map: blank(), bumpMap: blank(), bumpScale: 1.4, roughness: 0.92, color: '#bdbab0', envMapIntensity: 0.4 }));
 const sea = lazy(() => new THREE.MeshPhysicalMaterial({ map: blank(), bumpMap: blank(), bumpScale: 1.2, vertexColors: true, roughness: 0.34, clearcoat: 0.8, clearcoatRoughness: 0.22, envMapIntensity: 0.7 }));
 const plain = lazy(() => new THREE.MeshStandardMaterial({ roughness: 0.8, envMapIntensity: 0.6 }));
 
@@ -327,15 +398,16 @@ function* buildGround(battle: Battle, seed: number, trash: { dispose(): void }[]
     const bank = smooth(-6, 3.5, shore(x, y));
     return BED_Y + (land - BED_Y) * bank;
   };
-  const land = landSheet(chapter, rng);
+  const season = seasonOf(seed);
+  const land = yield* landSheet(chapter, rng, season);
   trash.push(land);
   yield;
   add(world, yield* field(3.2, height), soil());
   yield;
 
   if (chapter.tiles.some((t) => t.includes('~'))) {
-    const map = waterSheet();
-    const deep = new THREE.Color('#0f638a'), shallow = new THREE.Color('#2f8389'), foam = new THREE.Color('#b9d8cc');
+    const map = yield* waterSheet();
+    const deep = new THREE.Color('#126a96'), shallow = new THREE.Color('#3b9f9c'), foam = new THREE.Color('#d6eee0');
     trash.push(map);
     yield;
     add(world, yield* field(4, (x, y) => WATER_Y + ripple(x * 1.7, y * 1.7) * 0.35, (x, y, c) => {
@@ -376,16 +448,48 @@ function* buildGround(battle: Battle, seed: number, trash: { dispose(): void }[]
     if (d > 3 && d < 9 && roadDistance(chapter, x, y) > 30 && rng() < 0.4) stone(x, y, 1.7 + rng() * 2.4, Math.floor(rng() * 4));
   }
   yield;
-  for (let i = 0; i < 330; i++) {
-    const x = rng() * W, y = rng() * H;
-    if (shore(x, y) < 12 || roadDistance(chapter, x, y) < 33) continue;
+  const tuft = (x: number, y: number, k: number) => {
     const base = height(x, y);
-    for (let k = -1; k <= 1; k++) tufts.push({ p: [x + k * 1.9, base + 2.4, y + rng() * 1.5], r: [0, 0, -k * 0.42], s: [1, 1 + rng() * 0.5, 1], c: ['#3d7f61', '#2f6f54', '#5b946b'][k + 1] });
-    if (rng() < 0.13) blooms.push({ p: [x + 3.5, base + 2.2, y + 2], r: [0, 0, 0], s: [1, 0.8, 1], c: ['#fff4d8', '#f7b7cf', '#ffd977'][Math.floor(rng() * 3)] });
+    for (let q = -2; q <= 2; q++) tufts.push({ p: [x + q * 1.3 * k, base + (2.7 - Math.abs(q) * 0.4) * k, y + rng() * 1.5], r: [0, 0, -q * 0.3], s: [k * 0.8, k * (1.05 - Math.abs(q) * 0.14 + rng() * 0.25), k * 0.8], c: season.blade[q === 0 ? 2 : q % 2 ? 1 : 0] });
+  };
+  for (let i = 0; i < 420; i++) {
+    const x = rng() * W, y = rng() * H;
+    if (shore(x, y) > 12 && roadDistance(chapter, x, y) > 33) tuft(x, y, 0.8 + rng() * 0.6);
+  }
+  // Cỏ mọc lấn ra lề đường
+  for (let i = 0; i < 1500; i++) {
+    const x = rng() * W, y = rng() * H, d = roadDistance(chapter, x, y);
+    if (d > 25.5 && d < 31 && shore(x, y) > 6) tuft(x, y, 0.55 + rng() * 0.4);
+  }
+  yield;
+  // Hoa mọc thành đám, mỗi đám một màu: năm cánh quanh nhụy vàng
+  for (let i = 0; i < 46; i++) {
+    const cx = rng() * W, cy = rng() * H, c = season.bloom[Math.floor(rng() * season.bloom.length)];
+    for (let q = 3 + Math.floor(rng() * 6); q > 0; q--) {
+      const a = rng() * 6.28, r = Math.sqrt(rng()) * 19, x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r * 0.8, k = 0.65 + rng() * 0.35;
+      if (shore(x, y) < 10 || roadDistance(chapter, x, y) < 32) continue;
+      const top = height(x, y) + 3.4;
+      for (let f = 0; f < 5; f++) blooms.push({ p: [x + Math.cos(f * 1.257) * 1.5 * k, top, y + Math.sin(f * 1.257) * 1.5 * k], r: [0, 0, 0], s: [0.8 * k, 0.4 * k, 0.8 * k], c });
+      blooms.push({ p: [x, top + 0.45, y], r: [0, 0, 0], s: [0.6 * k, 0.5 * k, 0.6 * k], c: '#f2b83a' });
+    }
+  }
+  // Hoa súng nổi trên mặt nước, lau sậy ven bờ
+  const pads: typeof stones = [];
+  const lily = (x: number, y: number) => {
+    const k = 3.4 + rng() * 2.8;
+    pads.push({ p: [x, WATER_Y + 1, y], r: [0, rng() * 6, 0], s: [k, 1, k], c: rng() < 0.5 ? '#4f9a58' : '#78b35c' });
+    if (rng() < 0.4) for (let f = 0; f < 6; f++) blooms.push({ p: [x + Math.cos(f * 1.05) * 1.3, WATER_Y + 2.6, y + Math.sin(f * 1.05) * 1.3], r: [0, 0, 0], s: [0.75, 0.9, 0.75], c: f % 2 ? '#ffd3e4' : '#f58fb8' });
+  };
+  if (chapter.tiles.some((t) => t.includes('~'))) for (let i = 0; i < 2600; i++) {
+    const x = rng() * W, y = rng() * H, d = shore(x, y);
+    if (roadDistance(chapter, x, y) < 38) continue;
+    if (d < -9 && d > -24 && rng() < 0.3) lily(x, y);
+    else if (d > -3 && d < 4 && rng() < 0.5) for (let q = 0; q < 4; q++) tufts.push({ p: [x + (q - 1.5) * 1.7, height(x, y) + 6, y + rng() * 2], r: [0, 0, (1.5 - q) * 0.13], s: [0.75, 2.1 + rng() * 0.8, 0.75], c: season.blade[q % 3] });
   }
   scatter(world, new THREE.DodecahedronGeometry(1.2, 1), plain(), stones);
   scatter(world, new THREE.ConeGeometry(1.15, 7, 5), plain(), tufts);
   scatter(world, new THREE.SphereGeometry(1.5, 10, 8), plain(), blooms);
+  if (pads.length) scatter(world, new THREE.CylinderGeometry(1, 1, 0.5, 18, 1, false, 0.25, 5.8), plain(), pads);
   Object.assign(soil(), { map: land, bumpMap: land });
   return root;
 }

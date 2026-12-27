@@ -55,7 +55,7 @@ export function paintCampaign(cv: HTMLCanvasElement, w: number, h: number, route
     taken.stroke();
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
-    for (const [c, k] of [[INK.gold, width + 5], [INK.azurite, width], ['rgba(158,212,214,0.45)', 2]] as const) {
+    for (const [c, k] of [['rgba(222,200,140,0.35)', width + 13], [INK.gold, width + 5], ['#3f8f96', width], ['#2a7488', width * 0.76], [INK.azurite, width * 0.5], ['rgba(190,232,232,0.5)', 1.6]] as const) {
       trace(ctx);
       ctx.strokeStyle = c;
       ctx.lineWidth = k * u;
@@ -134,5 +134,5 @@ export function paintCampaign(cv: HTMLCanvasElement, w: number, h: number, route
       taken.fill();
     }
   }
-  for (const [x, y, s] of [[0.1, 0.3, 190], [0.3, 0.52, 150], [0.72, 0.42, 210], [0.05, 0.8, 170], [0.55, 0.94, 230], [0.36, 0.2, 140]]) cloud(ctx, x * w, y * h, s * u, 0.8);
+  for (const [x, y, s] of [[0.1, 0.3, 190], [0.3, 0.52, 150], [0.72, 0.42, 210], [0.05, 0.8, 170], [0.55, 0.94, 230], [0.36, 0.2, 140]]) cloud(ctx, x * w, y * h, s * u, 0.66);
 }

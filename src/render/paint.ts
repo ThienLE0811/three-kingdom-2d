@@ -73,20 +73,50 @@ export function pine(ctx: Ctx, x: number, y: number, s: number): void {
   }
 }
 
-/** Dải mây cuộn. */
+let puff: HTMLCanvasElement | null = null;
+/** Cụm mây lành: búi tròn chồng nhau, xoáy cuộn viền vàng. Vẽ một lần rồi dán. */
+function cloudSprite(): HTMLCanvasElement {
+  if (puff) return puff;
+  puff = document.createElement('canvas');
+  puff.width = 520;
+  puff.height = 260;
+  const c = puff.getContext('2d')!;
+  c.translate(260, 150);
+  const lobes = [[-168, 26, 34], [-118, 4, 50], [-52, -26, 66], [28, -40, 74], [104, -8, 56], [164, 22, 38]];
+  const shape = (grow: number) => {
+    c.beginPath();
+    for (const [x, y, r] of lobes) { c.moveTo(x + r + grow, y); c.arc(x, y, r + grow, 0, 7); }
+    c.roundRect(-226 - grow, 18 - grow, 452 + grow * 2, 44 + grow * 2, 22 + grow);
+  };
+  shape(3);
+  c.fillStyle = '#d6ab66';
+  c.fill();
+  shape(0);
+  const g = c.createLinearGradient(0, -110, 0, 62);
+  g.addColorStop(0, '#fffdf4');
+  g.addColorStop(0.6, '#f8efd8');
+  g.addColorStop(1, '#d5dccb');
+  c.fillStyle = g;
+  c.fill();
+  c.strokeStyle = 'rgba(207,159,88,0.6)';
+  c.lineWidth = 3;
+  c.lineCap = 'round';
+  for (const [x, y, r, s] of [[-52, -22, 34, 1], [36, -32, 40, -1], [108, 2, 26, -1], [-122, 12, 24, 1]]) {
+    c.beginPath();
+    for (let i = 0; i <= 40; i++) {
+      const t = i / 40, a = -0.4 + t * 8.4, q = r * (1 - t * 0.86);
+      c.lineTo(x + Math.cos(a) * q * s, y + Math.sin(a) * q);
+    }
+    c.stroke();
+  }
+  return puff;
+}
+
 export function cloud(ctx: Ctx, x: number, y: number, w: number, alpha = 0.85): void {
   ctx.save();
   ctx.globalAlpha *= alpha;
-  ctx.fillStyle = '#f4ecd2';
-  ctx.strokeStyle = 'rgba(207,159,88,0.75)';
-  ctx.lineWidth = 1.2;
-  const h = w * 0.09;
-  for (const [ox, oy, k] of [[0.12, -1.3, 0.55], [-0.1, 0, 1], [0.2, 1.2, 0.62]]) {
-    ctx.beginPath();
-    ctx.roundRect(x + ox * w - (w * k) / 2, y + oy * h - h / 2, w * k, h, h / 2);
-    ctx.fill();
-    ctx.stroke();
-  }
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(cloudSprite(), x - w * 0.55, y - w * 0.3, w * 1.1, w * 0.55);
   ctx.restore();
 }
 

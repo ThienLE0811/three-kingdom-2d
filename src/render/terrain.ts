@@ -1,7 +1,7 @@
 import { COLS, ROWS, makeRng, type Battle } from '../sim/battle';
 import { ahead, type Steps } from './ahead';
 import { H, TILE, W } from './grid';
-import { isWater, lanePath, paintGrass, paintGround } from './ground';
+import { isWater, lanePath, paintGrass, paintGround, seasonOf } from './ground';
 import { INK, waves, type Ctx } from './paint';
 import { castle, mountain, tree } from './scenery';
 
@@ -84,9 +84,10 @@ function flatCity(ctx: Ctx, cx: number, cy: number): void {
 }
 
 /** Mặt đất vẽ phẳng, dùng khi máy không chạy được WebGL. */
-function flatGround(ctx: Ctx, battle: Battle, rng: () => number): void {
+function flatGround(ctx: Ctx, battle: Battle, seed: number): void {
   const { chapter } = battle;
-  paintGrass(ctx, rng);
+  const rng = makeRng(seed);
+  paintGrass(ctx, rng, seasonOf(seed));
   ctx.strokeStyle = 'rgba(29,90,76,0.4)';
   ctx.lineWidth = 1.3;
   for (let i = 0; i < 170; i++) {
@@ -183,15 +184,34 @@ function sheet(scale: number): [HTMLCanvasElement, Ctx] {
 /** Nền vẽ nhanh để dùng tạm trong lúc chờ nền 3D. */
 export function roughTerrain(battle: Battle, scale: number): HTMLCanvasElement {
   const [cv, ctx] = sheet(scale);
-  flatGround(ctx, battle, makeRng(hash(battle.chapter.id)));
+  flatGround(ctx, battle, hash(battle.chapter.id));
   return cv;
+}
+
+/** Nắng chiều từ góc trái trên, bốn góc tối dịu để mắt dồn vào giữa trận. */
+function sunlight(ctx: Ctx): void {
+  ctx.save();
+  ctx.globalCompositeOperation = 'soft-light';
+  const sun = ctx.createRadialGradient(W * 0.24, -H * 0.1, 0, W * 0.24, -H * 0.1, W * 0.85);
+  sun.addColorStop(0, 'rgba(255,232,170,0.6)');
+  sun.addColorStop(1, 'rgba(255,232,170,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'multiply';
+  const rim = ctx.createRadialGradient(W / 2, H / 2, H * 0.52, W / 2, H / 2, W * 0.64);
+  rim.addColorStop(0, 'rgba(54,84,110,0)');
+  rim.addColorStop(1, 'rgba(54,84,110,0.32)');
+  ctx.fillStyle = rim;
+  ctx.fillRect(0, 0, W, H);
+  ctx.restore();
 }
 
 function* paintTerrain(battle: Battle, scale: number, banner: string): Steps<HTMLCanvasElement> {
   const { chapter } = battle;
   const [cv, ctx] = sheet(scale);
   const seed = hash(chapter.id);
-  if (!(yield* paintGround(ctx, battle, scale, seed))) flatGround(ctx, battle, makeRng(seed));
+  if (!(yield* paintGround(ctx, battle, scale, seed))) flatGround(ctx, battle, seed);
+  const { groves } = seasonOf(seed);
 
   // Núi, rừng, thành: vẽ từ trên xuống để lớp trước che lớp sau
   const rng = makeRng(seed + 1);
@@ -206,16 +226,19 @@ function* paintTerrain(battle: Battle, scale: number, banner: string): Steps<HTM
         yield;
         mountain(ctx, x - 6, y - 1, TILE * 1.05, 56 + rng() * 16, rng);
       } else if (t === 't') {
+        // Mỗi khoảnh rừng một loại cây chính, xen một cây khác
+        const main = groves[(c * 5 + r * 3) % groves.length], other = groves[(c + r * 2) % groves.length];
         yield;
-        tree(ctx, x - 15, y - 24, 0.95, rng);
+        tree(ctx, x - 15, y - 24, 0.95, rng, main);
         yield;
-        tree(ctx, x + 15, y - 15, 1.05, rng);
+        tree(ctx, x + 15, y - 15, 1.05, rng, other);
         yield;
-        tree(ctx, x - 6, y - 4, 1.1, rng);
+        tree(ctx, x - 6, y - 4, 1.1, rng, main);
       }
     }
     if (r === battle.city[1] + 1 && !(yield* castle(ctx, (battle.city[0] + 0.78) * TILE, (battle.city[1] + 0.5) * TILE + 12, banner))) flatCity(ctx, battle.city[0], battle.city[1]);
   }
+  sunlight(ctx);
   return cv;
 }
 

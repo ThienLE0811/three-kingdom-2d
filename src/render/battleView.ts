@@ -428,12 +428,25 @@ export class BattleView {
     ctx.save();
     ctx.translate(x, y);
     // Bệ đứng: danh tướng viền vàng, lính viền xám
-    ctx.beginPath();
-    ctx.ellipse(0, 1, 25, 10, 0, 0, 7);
-    ctx.fillStyle = u.def.soldier ? 'rgba(80,95,95,0.75)' : 'rgba(18,63,85,0.8)';
+    const oval = (dy: number, rx: number, ry: number) => {
+      ctx.beginPath();
+      ctx.ellipse(0, dy, rx, ry, 0, 0, 7);
+    };
+    oval(4.5, 26.5, 11);
+    ctx.fillStyle = 'rgba(12,30,38,0.55)';
     ctx.fill();
-    ctx.strokeStyle = u === this.selected ? '#fff6cf' : u.def.soldier ? '#c9d0d0' : '#e9c567';
+    oval(3, 25, 10);
+    ctx.fillStyle = u.def.soldier ? '#5c6a6a' : '#8c6a2c';
+    ctx.fill();
+    oval(0.6, 25, 10);
+    ctx.fillStyle = u.def.soldier ? '#7d8b89' : '#1c5a78';
+    ctx.fill();
+    ctx.strokeStyle = u === this.selected ? '#fff6cf' : u.def.soldier ? '#d3dada' : '#f0cd6c';
     ctx.lineWidth = u === this.selected ? 4 : 2;
+    ctx.stroke();
+    oval(0.6, 20, 7.6);
+    ctx.strokeStyle = u.def.soldier ? 'rgba(230,238,236,0.35)' : 'rgba(240,205,108,0.5)';
+    ctx.lineWidth = 1;
     ctx.stroke();
 
     if (u.down > 0) {

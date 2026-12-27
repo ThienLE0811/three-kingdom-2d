@@ -19,10 +19,12 @@ export interface Lens {
   /** Độ dày và màu nét viền; độ dày 0 là không viền. */
   line: number;
   ink: string;
+  /** Tô thêm sáng tối theo chiều cao và để viền ngả theo màu áo. */
+  soft?: boolean;
   /** Nửa bề rộng vùng tính bóng đổ. */
   span: number;
 }
-const FIGURE: Lens = { pitch: 0.2, line: 0.85, ink: '#1c1210', span: 75 };
+const FIGURE: Lens = { pitch: 0.2, line: 0.72, ink: '#1c1012', span: 75, soft: true };
 
 interface Studio { gl: THREE.WebGLRenderer; scene: THREE.Scene; cam: THREE.OrthographicCamera; stage: THREE.Group; key: THREE.DirectionalLight }
 let studio: Studio | null | undefined;
@@ -57,7 +59,7 @@ function open(): Studio | null {
     key.shadow.bias = -0.0006;
     key.shadow.normalBias = 0.6;
     key.shadow.radius = 3;
-    const rim = new THREE.DirectionalLight('#9fe0ff', 1.9);
+    const rim = new THREE.DirectionalLight('#a8e2ff', 2.3);
     rim.position.set(90, 60, -90);
     scene.add(key, key.target, rim);
     const stage = new THREE.Group();
@@ -171,9 +173,26 @@ function capture(thing: THREE.Object3D, box: Box, scale: number, lens: Lens): HT
   // Ảnh lớn chụp xong thì trả lại bộ nhớ GPU
   if (Math.max(W, H) > 2048) gl.setSize(1024, 1024, false);
   if (!lens.line) return flat;
+  if (lens.soft) {
+    // Chân ngả lạnh và tối dần, phần trên hứng nắng: khối nhìn nặng và nổi hơn
+    f.globalCompositeOperation = 'source-atop';
+    const foot = f.createLinearGradient(0, h * ((-34 - y0) / (y1 - y0)), 0, h * (-y0 / (y1 - y0)));
+    foot.addColorStop(0, 'rgba(22,20,58,0)');
+    foot.addColorStop(1, 'rgba(22,20,58,0.2)');
+    f.fillStyle = foot;
+    f.fillRect(0, 0, w, h);
+    const sky = f.createLinearGradient(w * 0.2, 0, w * 0.6, h * 0.7);
+    sky.addColorStop(0, 'rgba(255,244,210,0.07)');
+    sky.addColorStop(1, 'rgba(255,244,210,0)');
+    f.fillStyle = sky;
+    f.fillRect(0, 0, w, h);
+    f.globalCompositeOperation = 'source-over';
+  }
+  // Nét viền giữ lại chút màu của chỗ nó ôm, dịu hơn viền một màu
   const [ink, i] = canvas(w, h);
   i.drawImage(flat, 0, 0);
-  i.globalCompositeOperation = 'source-in';
+  i.globalCompositeOperation = 'source-atop';
+  i.globalAlpha = lens.soft ? 0.8 : 1;
   i.fillStyle = lens.ink;
   i.fillRect(0, 0, w, h);
   const [out, o] = canvas(w, h);

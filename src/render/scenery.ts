@@ -1,13 +1,13 @@
 /** Cảnh vật 3D: núi, thông và thành trì. Mỗi mẫu chụp một lần rồi dán lại nhiều chỗ. */
 import * as THREE from 'three';
-import { GOLD, TAU, V, add, ball, group, lathe, lazy, mat, mix, plate, strand, type Parent } from './clay';
+import { GOLD, TAU, V, add, ball, group, lathe, lazy, mat, mix, noise, plate, strand, type Parent } from './clay';
 import { INK, peak, pine, type Ctx } from './paint';
 import type { Steps } from './ahead';
 import { canShoot, settled, shootOnce, shootThing, type Box, type Lens } from './studio';
 
 const PITCH = 0.52;
-const HILL: Lens = { pitch: 0.34, line: 0.9, ink: '#d9b35a', span: 90 };
-const WOOD: Lens = { pitch: 0.3, line: 0.6, ink: '#123c33', span: 60 };
+const HILL: Lens = { pitch: 0.34, line: 0.45, ink: '#d9b35a', span: 90 };
+const WOOD: Lens = { pitch: 0.3, line: 0.4, ink: '#17352c', span: 60 };
 const FORT: Lens = { pitch: PITCH, line: 0.9, ink: '#1c1a1a', span: 150 };
 
 // ---------- Kho mẫu ----------
@@ -55,62 +55,199 @@ function shade(ctx: Ctx, x: number, y: number, rx: number, ry: number, a: number
 }
 
 // ---------- Núi ----------
-const HILLS = 5;
+const HILLS = 6;
 
-/** Một ngọn núi có sống đá: đỉnh lam, thân lục, chân ngả đất như tranh thanh lục. */
+/** Một ngọn núi đá: vách dựng màu lam, chỗ thoải phủ rêu lục, chân lẫn vào cỏ, thông mọc trên sườn. */
 function crag(p: Parent, x: number, z: number, R: number, H: number, seed: number): void {
-  const nt = 26, na = 72;
-  const pos: number[] = [], col: number[] = [], idx: number[] = [];
-  const top = new THREE.Color('#16587a'), mid = new THREE.Color('#1f7566'), low = new THREE.Color('#4a8a62'), foot = new THREE.Color('#8f8f58');
-  const c = new THREE.Color();
-  const lean = Math.sin(seed * 3.1) * R * 0.25;
+  const nt = 44, na = 104;
+  const pos: number[] = [], idx: number[] = [], depth: number[] = [];
+  const lean = Math.sin(seed * 3.1) * R * 0.22;
+  const ox = seed * 7.3, oz = seed * 3.7;
   for (let j = 0; j <= nt; j++) for (let i = 0; i <= na; i++) {
-    const t = j / nt, a = (i / na) * TAU;
-    const spine = 1 - Math.abs(Math.sin(a * 2.5 + seed + t * 0.7));
-    const crack = 1 - Math.abs(Math.sin(a * 5.5 + seed * 2.3 - t * 1.6));
-    const near = (i === na ? 0 : i) === 0 ? 0 : 1; // khép kín đường nối
-    const bump = (0.24 * spine + 0.1 * crack) * Math.min(1, near + 1);
-    const r = R * (0.55 * Math.pow(1 - t, 0.62) + 0.45 * (1 - t)) * (0.84 + bump * (1 - t * 0.35));
-    const y = H * t + Math.sin(a * 3 + seed) * H * 0.03 * Math.sin(t * Math.PI);
-    pos.push(x + Math.cos(a) * r + lean * t * t, y, z + Math.sin(a) * r * 0.72);
-    const k = t + (spine - 0.5) * 0.16;
-    if (k > 0.55) c.copy(mid).lerp(top, Math.min(1, (k - 0.55) / 0.3));
-    else if (k > 0.2) c.copy(low).lerp(mid, (k - 0.2) / 0.35);
-    else c.copy(foot).lerp(low, Math.max(0, k / 0.2));
-    c.multiplyScalar(0.62 + spine * 0.42);
-    col.push(c.r, c.g, c.b);
+    const t = j / nt, a = ((i % na) / na) * TAU; // cột cuối trùng cột đầu để khép kín
+    const ca = Math.cos(a), sa = Math.sin(a);
+    // Sống núi lớn, khe nước chảy dọc, rồi mặt đá lởm chởm
+    const spine = 1 - Math.abs(noise(ca * 1.5 + ox, t * 0.9, sa * 1.5 + oz)) * 1.7;
+    const gully = 1 - Math.abs(noise(ca * 4.2 + ox, t * 1.6 + 9, sa * 4.2 + oz)) * 1.8;
+    const chip = noise(ca * 7 + ox, t * 4.5, sa * 7 + oz);
+    const r = R * (0.62 * Math.pow(1 - t, 0.7) + 0.38 * (1 - t) * (1 - t)) * (0.78 + 0.24 * spine + 0.15 * gully + 0.045 * chip);
+    depth.push(0.42 + 0.34 * Math.max(0, spine) + 0.42 * Math.max(0, gully));
+    const y = H * t;
+    pos.push(x + ca * r + lean * t * t, y, z + sa * r * 0.76);
     if (j < nt && i < na) { const q = j * (na + 1) + i; idx.push(q, q + na + 1, q + 1, q + 1, q + na + 1, q + na + 2); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  // Màu theo độ dốc: dựng đứng là đá, thoải là rêu
+  const peakRock = new THREE.Color('#2f7391'), cliff = new THREE.Color('#3a726f'), moss = new THREE.Color('#3f8757'), sunny = new THREE.Color('#93b45c'), foot = new THREE.Color('#84a65a');
+  const pale = new THREE.Color('#cfe3dc');
+  const c = new THREE.Color(), col: number[] = [];
+  const spots: THREE.Vector3[] = [];
+  for (let k = 0; k < n.count; k++) {
+    const j = Math.floor(k / (na + 1)), t = j / nt;
+    const px = pos[k * 3], py = pos[k * 3 + 1], pz = pos[k * 3 + 2];
+    // Rêu dày ở chân, lên cao thưa dần, bám theo sống núi
+    const patch = noise(px * 0.1, py * 0.05, pz * 0.1 + seed) * 0.32 + noise(px * 0.3, py * 0.16, pz * 0.3) * 0.12;
+    const green = Math.max(0, Math.min(1, (0.62 - t + patch) / 0.3));
+    c.copy(cliff).lerp(peakRock, Math.min(1, t * 1.3));
+    c.lerp(moss, green);
+    c.lerp(sunny, green * Math.max(0, Math.min(0.8, noise(px * 0.09, py * 0.06, seed) * 0.8 + 0.25)));
+    // Đỉnh hứng nắng sáng lên
+    c.lerp(pale, Math.max(0, t - 0.8) * 1.3);
+    // Khe núi chìm trong bóng, sống núi nổi sáng
+    c.multiplyScalar(depth[k]);
+    c.lerp(foot, Math.pow(Math.max(0, 1 - t / 0.16), 1.3) * 0.85);
+    c.multiplyScalar(0.92 + noise(px * 0.45, py * 0.45, pz * 0.45) * 0.14);
+    col.push(c.r, c.g, c.b);
+    if (t > 0.07 && t < 0.5 && pz > z + 2 && green > 0.45 && noise(k * 0.71, seed, 3) > 0.52) spots.push(V(px, py, pz));
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   add(p, g, rock);
+  const dark = mat('#1f6650'), lit = mat('#3f8f62');
+  const every = Math.max(1, Math.floor(spots.length / 15));
+  spots.filter((_, i) => i % every === 0).forEach((q, i) => {
+    const s = 1.5 + (i % 3) * 0.45;
+    add(p, needle, dark, q.x, q.y + s * 1.1, q.z).scale.set(s * 1.1, s * 1.5, s * 1.1);
+    add(p, needle, lit, q.x, q.y + s * 2.3, q.z).scale.set(s * 0.8, s * 1.3, s * 0.8);
+  });
 }
-const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.82, side: THREE.DoubleSide });
+const needle = new THREE.ConeGeometry(1, 2, 12);
+const rock = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.86, side: THREE.DoubleSide });
 
 function buildHill(n: number): THREE.Object3D {
   const g = new THREE.Group();
-  const s = n * 1.7 + 0.6;
-  crag(g, 0, 0, 40, 100, s);
-  crag(g, n % 2 ? 24 : -24, 6, 27, 58 + (n % 3) * 8, s + 2.2);
-  crag(g, n % 2 ? -26 : 27, 9, 22, 40 + (n % 2) * 8, s + 4.1);
+  const s = n * 1.7 + 0.6, side = n % 2 ? 1 : -1;
+  crag(g, -side * 3, 0, 39 + (n % 3) * 3, 96 - (n % 3) * 9, s);
+  crag(g, side * 25, 7, 28, 56 + (n % 3) * 8, s + 2.2);
+  crag(g, -side * 27, 11, 25, 36 + (n % 2) * 9, s + 4.1);
+  crag(g, side * 6, 21, 20, 17 + (n % 3) * 4, s + 5.3);
   return g;
+}
+
+/** Sương vắt ngang chân núi, xóa đường cắt giữa núi và cỏ. */
+function mist(ctx: Ctx, x: number, y: number, rx: number, ry: number): void {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, 'rgba(238,244,214,0.24)');
+  g.addColorStop(0.5, 'rgba(238,244,214,0.12)');
+  g.addColorStop(1, 'rgba(238,244,214,0)');
+  ctx.fillStyle = g;
+  ctx.fillRect(-rx, -rx, rx * 2, rx * 2);
+  ctx.restore();
 }
 
 export function mountain(ctx: Ctx, x: number, base: number, w: number, h: number, rng: () => number): void {
   const n = Math.floor(rng() * HILLS);
   shade(ctx, x + w * 0.08, base - h * 0.03, w * 0.62, h * 0.2, 0.42);
   const flip = rng() < 0.5 ? -1 : 1;
-  if (!stamp(ctx, `hill${n}`, () => buildHill(n), [-62, -106, 62, 16], HILL, x, base - h * 0.06, (w / 104) * flip, h / 100)) peak(ctx, x, base, w, h, rng);
+  if (!stamp(ctx, `hill${n}`, () => buildHill(n), [-66, -106, 66, 24], HILL, x, base - h * 0.08, (w / 108) * flip, h / 100)) return peak(ctx, x, base, w, h, rng);
+  mist(ctx, x, base - h * 0.02, w * 0.6, h * 0.16);
 }
 
 // ---------- Cây ----------
+/** Các loại cây trồng chung một khu rừng. */
+export type Grove = 'pine' | 'leaf' | 'peach' | 'maple' | 'bamboo';
 const TREES = 4;
+/** Màu tán từ trong bóng ra ngoài nắng. */
+const CROWN: Record<Grove, [string, string, string]> = {
+  pine: ['#17564a', '#2f8a63', '#7cc07a'],
+  leaf: ['#2c6b3a', '#5fa548', '#bcd765'],
+  peach: ['#b0476f', '#f090b0', '#ffe0e2'],
+  maple: ['#8c2f1c', '#dd6a2a', '#ffc75a'],
+  bamboo: ['#3b7a3c', '#74b04a', '#c9e07a'],
+};
+
+const leafy = lazy(() => {
+  // Đốm lá để tán cây không nhẵn như đất nặn
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = 128;
+  const c = cv.getContext('2d')!;
+  c.fillStyle = '#b4b4b4';
+  c.fillRect(0, 0, 128, 128);
+  for (let i = 0; i < 420; i++) {
+    const x = (noise(i * 1.37, 2.5, 0.5) * 0.9 + 0.5) * 128, y = (noise(i * 2.11, 7.5, 0.5) * 0.9 + 0.5) * 128;
+    const v = i % 3 ? 255 : 128;
+    c.fillStyle = `rgba(${v},${v},${v},0.6)`;
+    c.beginPath();
+    c.ellipse(x, y, 5.5, 3, i, 0, 7);
+    c.fill();
+  }
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.repeat.set(3, 2);
+  return new THREE.MeshStandardMaterial({ vertexColors: true, map: t, bumpMap: t, bumpScale: 2.4, roughness: 0.8 });
+});
+
+/** Một búi lá: khối cầu sần sùi, dưới tối trên sáng. */
+function clump(p: Parent, kind: Grove, x: number, y: number, z: number, r: number, tall = 1): void {
+  const g = new THREE.SphereGeometry(r, 30, 20);
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  const [lo, mid, hi] = CROWN[kind].map((k) => new THREE.Color(k));
+  const col = new Float32Array(pos.count * 3);
+  const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const a = pos.getX(i) / r, b = pos.getY(i) / r, d = pos.getZ(i) / r;
+    const lump = noise(a * 2.1 + x, b * 2.1 + y, d * 2.1 + z);
+    const k = 1 + lump * 0.22 + noise(a * 5 + x, b * 5, d * 5 + z) * 0.09;
+    pos.setXYZ(i, a * r * k, b * r * k * tall, d * r * k);
+    const lit = b * 0.55 - a * 0.18 + lump * 0.4 + 0.38;
+    if (lit < 0.5) c.copy(lo).lerp(mid, Math.max(0, lit * 2));
+    else c.copy(mid).lerp(hi, Math.min(1, lit * 2 - 1));
+    c.toArray(col, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  add(p, g, leafy(), x, y, z);
+}
+
+function buildTree(kind: Grove, n: number): THREE.Object3D {
+  if (kind === 'pine') return buildPine(n);
+  const g = new THREE.Group();
+  if (kind === 'bamboo') {
+    const stem = mat('#7fae4a', 'leather'), joint = mat('#cfdc8c', 'leather');
+    for (let i = 0; i < 6; i++) {
+      const x = (i - 2.5) * 3 + Math.sin(i * 3 + n) * 1.2, z = Math.cos(i * 2.3 + n) * 4, h = 28 + ((i * 7 + n * 5) % 5) * 2.6;
+      const lean = x * 0.42 + Math.sin(i + n) * 2;
+      const at = (t: number) => V(x + lean * t * t, h * t, z);
+      strand(g, stem, [at(0), at(0.5), at(1)], 1, 0.6);
+      for (let q = 1; q < 6; q++) { const j = at(q / 6); ball(g, joint, 1.05, j.x, j.y, j.z, 1, 0.35, 1); }
+      for (let q = 0; q < 3; q++) {
+        const top = at(0.68 + q * 0.17), s = q % 2 ? 1 : -1;
+        clump(g, kind, top.x + s * 2.4, top.y + 1, top.z + 0.6, 4.3 - q * 0.5, 0.6);
+      }
+    }
+    return g;
+  }
+  const bark = mat(kind === 'peach' ? '#5e3b34' : '#7a5233', 'leather');
+  const bend = [3, -3, 1.6, -2][n];
+  const fork = V(bend * 0.4, 15, 0);
+  strand(g, bark, [V(0, -0.5, 0), V(-bend * 0.7, 7, 0.4), fork], 2.7, 1.7);
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.7 + n;
+    strand(g, bark, [V(0, 2.4, 0), V(Math.cos(a) * 3, 0.8, Math.sin(a) * 3), V(Math.cos(a) * 5, 0, Math.sin(a) * 5)], 1.3, 0.3);
+  }
+  const wide = kind === 'peach' ? 1.12 : 1;
+  const layout = [
+    [[-7.5, 20, 1, 7], [7.6, 21, 0, 7.4], [0, 23, 3.5, 7.4], [-3, 29, -1, 7.4], [4.6, 30, 0, 6.4], [0.6, 35, 0, 5]],
+    [[-8, 22, 0, 6.6], [6.6, 19, 2, 6.8], [-1, 24, 3, 8], [4.6, 28, 0, 7], [-4, 32, 0, 6]],
+    [[-7, 18, 2, 6.2], [8, 22, 0, 6.8], [0, 21, 4, 7], [-4, 27, 0, 7.4], [4.6, 31, 0, 6.2], [-1, 35.4, 0, 5]],
+    [[-6.4, 20, 2, 7], [7, 19.4, 1, 6.4], [0.6, 26, 2, 8.4], [-5, 30, -1, 5.8], [4.6, 32, 0, 5.6]],
+  ][n];
+  for (const [x, y, z, r] of layout) {
+    strand(g, bark, [fork, V(x * 0.5 * wide, (15 + y) / 2, z * 0.4), V(x * wide, y, z)], 1.3, 0.4);
+    clump(g, kind, x * wide, y, z, r, 0.84);
+  }
+  return g;
+}
 
 /** Thông cổ: thân cong, tán xếp tầng như mây. */
-function buildTree(n: number): THREE.Object3D {
+function buildPine(n: number): THREE.Object3D {
   const g = new THREE.Group();
   const bark = mat('#7a5233', 'leather');
   const bend = [3, -4, 2, -2][n];
@@ -119,16 +256,11 @@ function buildTree(n: number): THREE.Object3D {
     const a = i * 1.7 + n;
     strand(g, bark, [V(0, 2.6, 0), V(Math.cos(a) * 3, 0.8, Math.sin(a) * 3), V(Math.cos(a) * 5, 0, Math.sin(a) * 5)], 1.3, 0.3);
   }
-  const tones = [['#1f6b52', '#2f8a66', '#58ab78'], ['#23705a', '#36916f', '#6bb583']][n % 2];
   const pad = (x: number, y: number, z: number, r: number) => {
-    ball(g, mat(tones[0]), r, x, y, z, 1, 0.46, 0.9);
-    for (let i = 0; i < 7; i++) {
-      const a = (i / 7) * TAU + n;
-      ball(g, mat(tones[1]), r * 0.46, x + Math.cos(a) * r * 0.72, y + r * 0.14, z + Math.sin(a) * r * 0.62, 1, 0.72, 1);
-    }
-    for (let i = 0; i < 4; i++) {
-      const a = (i / 4) * TAU + n * 1.3;
-      ball(g, mat(tones[2]), r * 0.4, x + Math.cos(a) * r * 0.3, y + r * 0.38, z + Math.sin(a) * r * 0.28, 1, 0.72, 1);
+    clump(g, 'pine', x, y, z, r, 0.5);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * TAU + n;
+      clump(g, 'pine', x + Math.cos(a) * r * 0.62, y + r * 0.16, z + Math.sin(a) * r * 0.52, r * 0.46, 0.75);
     }
   };
   const layout = [
@@ -141,10 +273,10 @@ function buildTree(n: number): THREE.Object3D {
   return g;
 }
 
-export function tree(ctx: Ctx, x: number, y: number, s: number, rng: () => number): void {
+export function tree(ctx: Ctx, x: number, y: number, s: number, rng: () => number, kind: Grove = 'pine'): void {
   const n = Math.floor(rng() * TREES);
-  shade(ctx, x + 3 * s, y, 15 * s, 5.5 * s, 0.5);
-  if (!stamp(ctx, `tree${n}`, () => buildTree(n), [-21, -46, 21, 8], WOOD, x, y, rng() < 0.5 ? -s : s, s)) pine(ctx, x, y, s);
+  shade(ctx, x + 4 * s, y, 17 * s, 6 * s, 0.5);
+  if (!stamp(ctx, `${kind}${n}`, () => buildTree(kind, n), [-23, -48, 23, 10], WOOD, x, y, rng() < 0.5 ? -s : s, s)) pine(ctx, x, y, s);
 }
 
 // ---------- Thành ----------
@@ -154,11 +286,11 @@ function bricks(): THREE.CanvasTexture {
   const cv = document.createElement('canvas');
   cv.width = cv.height = 128;
   const c = cv.getContext('2d')!;
-  c.fillStyle = '#7d7d78';
+  c.fillStyle = '#94908a';
   c.fillRect(0, 0, 128, 128);
   for (let r = 0; r < 4; r++) for (let i = -1; i < 2; i++) {
-    const v = 214 + ((r * 7 + i * 13 + 20) % 5) * 9;
-    c.fillStyle = `rgb(${v},${v},${v - 5})`;
+    const v = 204 + ((r * 7 + i * 13 + 20) % 5) * 11;
+    c.fillStyle = `rgb(${v},${v - 3},${v - 9})`;
     c.beginPath();
     c.roundRect(i * 64 + (r % 2 ? 32 : 0) + 2.5, r * 32 + 2.5, 59, 27, 4);
     c.fill();
@@ -188,7 +320,7 @@ function roofTiles(): THREE.CanvasTexture {
   tileTex.anisotropy = 4;
   return tileTex;
 }
-const stone = lazy(() => new THREE.MeshStandardMaterial({ color: '#c3c8bd', map: bricks(), bumpMap: bricks(), bumpScale: 1.6, roughness: 0.85 }));
+const stone = lazy(() => new THREE.MeshStandardMaterial({ color: '#c4bca6', map: bricks(), bumpMap: bricks(), bumpScale: 1.6, roughness: 0.85 }));
 const glaze = lazy(() => new THREE.MeshPhysicalMaterial({ color: '#23698a', map: roofTiles(), bumpMap: roofTiles(), bumpScale: 2, roughness: 0.38, clearcoat: 0.5, clearcoatRoughness: 0.3, side: THREE.DoubleSide }));
 
 /** Các chất liệu chỉ có ở thành, để biên dịch trước (xem warmUp). */
@@ -211,7 +343,7 @@ function rampart(p: Parent, w: number, h: number, d: number, x = 0, z = 0): THRE
   add(g, body, stone(), 0, h / 2, 0);
   const lip = mat('#8f3324', 'leather');
   slab(g, lip, w + 2.4, 2, d + 2.4, 0, h - 1, 0);
-  const cap = mat('#d5d8cb', 'leather');
+  const cap = mat('#d9d0b8', 'leather');
   const row = (len: number, along: 'x' | 'z', at: number) => {
     const n = Math.max(2, Math.round(len / 11));
     for (let i = 0; i < n; i++) {

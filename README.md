@@ -35,7 +35,9 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Luật giao tranh | `src/sim/battle.ts` |
 | Mô hình 3D: mũ, râu, giáp, vũ khí, ngựa, tư thế | `src/render/model.ts` |
 | Mặt đất 3D: cỏ, sông, đường, cầu | `src/render/ground.ts` |
+| Mùa của từng trận: màu cỏ, hoa, loại cây (chọn theo mã bản đồ) | `SEASONS` trong `src/render/ground.ts` |
 | Thành trì, cây, núi 3D | `src/render/scenery.ts` |
+| Tranh nền màn chọn phe | `src/render/backdrop.ts` |
 | Khối cơ bản và chất liệu dùng chung | `src/render/clay.ts` |
 | Mắt và hóa trang trên mặt | `src/render/face.ts` |
 | Ánh sáng và viền mực của nhân vật | `src/render/studio.ts` |

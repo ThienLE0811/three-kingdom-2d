@@ -9,8 +9,25 @@ export const lazy = <T,>(make: () => T) => { let v: T | undefined; return () => 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 export const mix = (a: string, b: string, k: number) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
 
+// ---------- Nhiễu ----------
+const spin = (x: number, y: number, z: number) => {
+  let h = Math.imul(x, 374761393) ^ Math.imul(y, 668265263) ^ Math.imul(z, 1440662683);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+};
+/** Nhiễu mượt trong không gian, từ -1 đến 1. Cùng chỗ thì luôn cùng giá trị. */
+export function noise(x: number, y: number, z: number): number {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+  const e = (t: number) => t * t * (3 - 2 * t);
+  const u = e(x - i), v = e(y - j), w = e(z - k);
+  const row = (b: number, c: number) => { const p = spin(i, j + b, k + c); return p + (spin(i + 1, j + b, k + c) - p) * u; };
+  const slab = (c: number) => { const p = row(0, c); return p + (row(1, c) - p) * v; };
+  const p = slab(0);
+  return (p + (slab(1) - p) * w) * 2 - 1;
+}
+
 // ---------- Chất liệu ----------
-type Finish = 'cloth' | 'skin' | 'metal' | 'hair' | 'leather' | 'scale' | 'glow' | 'fur';
+type Finish = 'cloth' | 'silk' | 'steel' | 'skin' | 'metal' | 'hair' | 'leather' | 'scale' | 'glow' | 'fur';
 const mats = new Map<string, THREE.Material>();
 
 /** Vảy giáp xếp lớp, dùng làm cả màu lẫn độ gồ ghề. */
@@ -47,13 +64,81 @@ function scales(): THREE.CanvasTexture {
   return scaleTex;
 }
 
+function pattern(size: number, draw: (c: CanvasRenderingContext2D) => void): THREE.CanvasTexture {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  draw(cv.getContext('2d')!);
+  const t = new THREE.CanvasTexture(cv);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** Gấm dệt hoa tròn chìm, chỉ hơi sáng hơn nền vải. */
+const brocade = lazy(() => pattern(128, (c) => {
+  c.fillStyle = '#e0e0e0';
+  c.fillRect(0, 0, 128, 128);
+  c.strokeStyle = c.fillStyle = '#ffffff';
+  c.lineWidth = 5;
+  for (const [x, y] of [[32, 32], [96, 96]]) {
+    c.beginPath();
+    c.arc(x, y, 22, 0, 7);
+    c.stroke();
+    for (let i = 0; i < 4; i++) {
+      const a = (i * Math.PI) / 2;
+      c.beginPath();
+      c.ellipse(x + Math.cos(a) * 8, y + Math.sin(a) * 8, 8, 4.5, a, 0, 7);
+      c.fill();
+    }
+  }
+  for (const [x, y] of [[96, 32], [32, 96]]) {
+    c.beginPath();
+    c.moveTo(x, y - 9);
+    c.lineTo(x + 9, y);
+    c.lineTo(x, y + 9);
+    c.lineTo(x - 9, y);
+    c.fill();
+  }
+}));
+
+/** Ánh thép: các vệt sáng tối chéo để lưỡi đao phẳng vẫn thấy bóng. */
+const sheen = lazy(() => {
+  const t = pattern(128, (c) => {
+    const g = c.createLinearGradient(0, 0, 128, 128);
+    for (const [k, v] of [[0, 196], [0.12, 240], [0.2, 255], [0.27, 214], [0.5, 196], [0.62, 240], [0.7, 255], [0.77, 214], [1, 196]]) g.addColorStop(k, `rgb(${v},${v},${v})`);
+    c.fillStyle = g;
+    c.fillRect(0, 0, 128, 128);
+  });
+  t.repeat.set(0.035, 0.035);
+  return t;
+});
+
+/** Ánh viền: mép khối quay lên trời bắt sáng, tách nhân vật khỏi nền. */
+function edgeLight(shader: { fragmentShader: string }): void {
+  shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+    float edge = pow(1.0 - abs(normal.z), 3.0) * smoothstep(-0.35, 0.75, normal.y);
+    outgoingLight += (diffuseColor.rgb * 0.7 + vec3(0.1, 0.13, 0.15)) * edge * 0.7;
+    #include <opaque_fragment>`);
+}
+
+/** Đẩy độ tươi của màu vải lên chút ít, bù cho hoa văn làm dịu màu. */
+function rich(color: string): THREE.Color {
+  const hsl = { h: 0, s: 0, l: 0 };
+  const c = new THREE.Color(color);
+  c.getHSL(hsl);
+  return c.setHSL(hsl.h, Math.min(1, hsl.s * 1.15), Math.min(0.96, hsl.l * 1.14));
+}
+
 export function mat(color: string, finish: Finish = 'cloth'): THREE.Material {
   const key = color + finish;
   let m = mats.get(key);
   if (m) return m;
   const side = THREE.DoubleSide;
   switch (finish) {
-    case 'metal': m = new THREE.MeshStandardMaterial({ color, metalness: 0.72, roughness: 0.3, side }); break;
+    case 'metal': m = new THREE.MeshStandardMaterial({ color, metalness: 0.78, roughness: 0.26, side }); break;
+    case 'steel': m = new THREE.MeshStandardMaterial({ color, metalness: 0.35, roughness: 0.26, map: sheen(), side }); break;
+    case 'silk': m = new THREE.MeshPhysicalMaterial({ color: rich(color), map: brocade(), bumpMap: brocade(), bumpScale: 0.8, roughness: 0.55, sheen: 0.35, sheenRoughness: 0.35, sheenColor: rich(color), side }); break;
     case 'scale': m = new THREE.MeshStandardMaterial({ color, metalness: 0.5, roughness: 0.42, map: scales(), bumpMap: scales(), bumpScale: 2.2, side }); break;
     case 'skin': m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.5 }); break;
     case 'hair': m = new THREE.MeshPhysicalMaterial({ color: color === '#17191c' ? '#26262e' : color, roughness: 0.42, clearcoat: 0.35, clearcoatRoughness: 0.35, side }); break;
@@ -62,6 +147,7 @@ export function mat(color: string, finish: Finish = 'cloth'): THREE.Material {
     case 'glow': m = new THREE.MeshBasicMaterial({ color, side, toneMapped: false }); break;
     default: m = new THREE.MeshPhysicalMaterial({ color, roughness: 0.78, sheen: 0.6, sheenRoughness: 0.5, sheenColor: new THREE.Color(mix(color, '#ffffff', 0.4)), side });
   }
+  if (finish !== 'glow') m.onBeforeCompile = edgeLight;
   mats.set(key, m);
   return m;
 }
@@ -103,6 +189,29 @@ export function lathe(p: Parent, m: THREE.Material, pts: [number, number][], fla
   }
   const mesh = add(p, g, m);
   mesh.scale.z = flat;
+  return mesh;
+}
+/** Xếp nếp cho vạt áo: càng xuống gấu nếp càng sâu. Chỉ dùng cho khối `lathe` khép kín. */
+export function pleat(mesh: THREE.Mesh, folds: number, depth: number, top: number, bottom: number): THREE.Mesh {
+  const g = mesh.geometry;
+  const pos = g.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+    const t = Math.max(0, Math.min(1, (top - y) / (top - bottom)));
+    const a = Math.atan2(x, z);
+    const k = 1 + (Math.sin(a * folds) + Math.sin(a * folds * 2 + 1) * 0.3) * depth * t;
+    pos.setXYZ(i, x * k, y, z * k);
+  }
+  g.computeVertexNormals();
+  // Hai mép khối trùng nhau ở phía trước: san pháp tuyến để không lộ đường nối
+  const n = g.attributes.normal as THREE.BufferAttribute;
+  const rows = pos.count / 45, last = pos.count - rows;
+  const p = V(0, 0, 0), q = V(0, 0, 0);
+  for (let j = 0; j < rows; j++) {
+    p.fromBufferAttribute(n, j).add(q.fromBufferAttribute(n, last + j)).normalize();
+    n.setXYZ(j, p.x, p.y, p.z);
+    n.setXYZ(last + j, p.x, p.y, p.z);
+  }
   return mesh;
 }
 /** Ống thon dần theo đường cong. */
@@ -148,5 +257,9 @@ export function plate(p: Parent, m: THREE.Material, draw: (s: THREE.Shape) => vo
   const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 14 });
   g.translate(0, 0, -depth / 2);
   return add(p, g, m);
+}
+/** Vòng ôm quanh một khúc tay, trục theo hướng `dir`. */
+export function cuff(p: Parent, m: THREE.Material, at: THREE.Vector3, dir: THREE.Vector3, r: number, thick: number): void {
+  add(p, new THREE.TorusGeometry(r, thick, 10, 28), m, at.x, at.y, at.z).quaternion.setFromUnitVectors(V(0, 0, 1), dir.clone().normalize());
 }
 export const pole = (p: Parent, color: string, from: number, to: number, r = 1.15) => add(p, new THREE.CylinderGeometry(r, r, to - from, 14), mat(color, 'leather'), 0, (from + to) / 2, 0);

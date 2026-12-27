@@ -1,5 +1,6 @@
 import { FACTIONS, rosterOf, type FactionId } from '../data/factions';
 import { UNIT_BY_ID } from '../data/units';
+import { paintBackdrop } from '../render/backdrop';
 import { groupPortrait } from '../render/figures';
 import { ownedUnits, save, starsOf, wonHard } from '../save';
 import { h } from './dom';
@@ -24,7 +25,7 @@ export function factionScreen(root: HTMLElement, onPick: (id: FactionId) => void
         h('span', { class: 'flag-style' }, f.style),
         h('span', { class: 'flag-progress' }, progress)));
   });
-  root.replaceChildren(h('main', { class: 'choose' },
+  root.replaceChildren(h('main', { class: 'choose' }, h('div', { class: 'choose-scene' }, paintBackdrop()),
     h('header', {}, h('h1', {}, 'Tam Quốc Thủ Thành'), h('div', { class: 'choose-lead' },
       h('p', {}, 'Chọn phe để ra trận. Mỗi phe có chiến dịch và tiến độ riêng, đổi lúc nào cũng được.'),
       h('button', { class: 'btn', onclick: openProgress }, 'Lấy tiến độ từ máy khác'))),
