@@ -35,7 +35,7 @@ const POWER: Record<string, number> = {
   lacduong: 1.9, tythuy: 1.74, holaoquan: 1.48, huynhduong: 1.58, truonganloan: 1.68,
   thuongson: 1.23, bocduong: 1.25, baylo: 1.1, vaytieubai: 1.2, bachmonlau: 1.2,
   bachma: 1.15, dientan: 1.1, thoson: 1.1, osao: 1.1, giunghiep: 1.1,
-  binhduong: 1.18, catrau: 1.17, vikieu: 1.1, kythanh: 1.1, giamanh: 1.15,
+  binhduong: 1.18, catrau: 1.17, vikieu: 1.1, kythanh: 1.1, giamanh: 1.1,
   camdai: 1.1, vuotlo: 1.35, ngoclong: 1.1, ngankhanh: 1.1, banxa: 1.1,
   // Hậu Thế
   baococ: 1.55, ambinh: 1.55, nhacgia: 1.9, thaotay: 1.75, thoxuanhau: 1.6,

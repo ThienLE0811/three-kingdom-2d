@@ -152,6 +152,8 @@ export interface Chapter {
   lanes: [number, number][][];
   gold: number;
   hpMul: number;
+  /** Máu địch khi viễn chinh mượn trận này. Bỏ trống thì như `hpMul`; có khi trận gốc tính sẵn một cặp tướng mạnh của phe mà đội viễn chinh chưa chắc có. */
+  trekHp?: number;
   atkMul: number;
   waves: Group[][];
   unlocks: string[];

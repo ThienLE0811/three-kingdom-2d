@@ -232,7 +232,7 @@ export const BONDS: Bond[] = [
 
   { id: 'langky', name: 'Tịnh Châu lang kỵ', members: ['lubu', 'truonglieu', 'caothuan', 'tangba'], need: 3, special: true, atk: 0.3, speed: 0.25, desc: 'Có ba trong bốn người Lã Bố, Trương Liêu, Cao Thuận, Tạng Bá: họ tăng 30% sát thương và đánh nhanh hơn 25%.' },
   { id: 'phungnghi', name: 'Phụng Nghi đình', members: ['lubu', 'dieuthuyen'], need: 2, special: true, atk: 0.4, haste: 0.35, desc: 'Lã Bố và Điêu Thuyền: cả hai tăng 40% sát thương, tuyệt kỹ hồi nhanh hơn 35%.' },
-  { id: 'bachmon', name: 'Một kích một mưu', members: ['lubu', 'trancung'], need: 2, special: true, color: '#ffc93c', atk: 0.15, haste: 0.1, desc: 'Lã Bố chịu nghe lời Trần Cung: cả hai tăng 15% sát thương, tuyệt kỹ hồi nhanh hơn 10%.' },
+  { id: 'bachmon', name: 'Một kích một mưu', members: ['lubu', 'trancung'], need: 2, special: true, color: '#ffc93c', atk: 0.3, haste: 0.3, desc: 'Lã Bố chịu nghe lời Trần Cung: cả hai tăng 30% sát thương, tuyệt kỹ hồi nhanh hơn 30%.' },
   { id: 'tayluong', name: 'Quân bản bộ Tây Lương', members: ['dongtrac', 'hoahung', 'tuvinh', 'lynho'], need: 3, special: true, atk: 0.35, guard: 0.2, desc: 'Có ba trong bốn người Đổng Trác, Hoa Hùng, Từ Vinh, Lý Nho: họ tăng 35% sát thương và giảm 20% sát thương nhận vào.' },
   { id: 'nghiaphu', name: 'Nghĩa phụ nghĩa tử', members: ['dongtrac', 'lubu'], need: 2, haste: 0.25, desc: 'Đổng Trác và Lã Bố: tuyệt kỹ hồi nhanh hơn 25%.' },
   { id: 'honu', name: 'Hổ phụ sinh hổ nữ', members: ['lubu', 'lulinh'], need: 2, speed: 0.25, desc: 'Lã Bố và Lã Linh Khởi: cả hai đánh nhanh hơn 25%.' },

@@ -58,7 +58,7 @@ test('Lã Bố và Trần Cung cùng ra trận thì cả hai sáng màu liên k�
   const [b, lubu, cung] = pair('lubu', 'trancung', 6), bond = { name: 'Một kích một mưu', color: '#ffc93c' };
   expect(b.blessings(lubu)).toEqual([UNIT_BY_ID.lubu.aura!.named, bond]);
   expect(b.blessings(cung)).toEqual([UNIT_BY_ID.trancung.aura!.named, bond]);
-  expect(b.attackOf(cung)).toBeCloseTo(UNIT_BY_ID.trancung.atk * 1.15);
+  expect(b.attackOf(cung)).toBeCloseTo(UNIT_BY_ID.trancung.atk * 1.3);
   b.sell(cung);
   expect(b.blessings(lubu)).toEqual([UNIT_BY_ID.lubu.aura!.named]);
 });

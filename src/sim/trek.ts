@@ -330,7 +330,7 @@ export const flee = (t: Trek): Trek => ({ ...t, city: Math.max(1, t.city - TREK_
 
 export function trekBattle(t: Trek, rng: () => number = Math.random): Battle {
   const c = chapterOf(t), k = foePower(t);
-  const b = new Battle({ ...c, hpMul: c.hpMul * k, atkMul: c.atkMul * k }, rng, false, trekPerks(t));
+  const b = new Battle({ ...c, hpMul: (c.trekHp ?? c.hpMul) * k, atkMul: c.atkMul * k }, rng, false, trekPerks(t));
   b.cityHp = Math.min(t.city, b.maxCity);
   return b;
 }
