@@ -248,4 +248,9 @@ export const BONDS: Bond[] = [
   { id: 'anhemquan', name: 'Anh em họ Quan', members: ['quanhung', 'nganbinh'], need: 2, speed: 0.15, desc: 'Quan Hưng và Quan Ngân Bình: cả hai đánh nhanh hơn 15%.' },
   { id: 'danloi', name: 'Người quen dẫn lối', members: ['hahauba', 'khuongduy'], need: 2, atk: 0.2, desc: 'Hạ Hầu Bá và Khương Duy: cả hai tăng 20% sát thương.' },
   { id: 'doantruoc', name: 'Lời đoán về Chung Hội', members: ['tanhienanh', 'chunghoi'], need: 2, haste: 0.25, desc: 'Tân Hiến Anh và Chung Hội: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'hoadinh', name: 'Cha con dưới tiếng hạc', members: ['lukhang', 'lucco'], need: 2, atk: 0.2, desc: 'Lục Kháng và Lục Cơ: cả hai tăng 20% sát thương.' },
+  { id: 'haivuahan', name: 'Hai vua nhà Hán', members: ['luuthien', 'luuuyen'], need: 2, haste: 0.25, desc: 'Lưu Thiện và Lưu Uyên: tuyệt kỹ hồi nhanh hơn 25%.' },
+  { id: 'haitan', name: 'Hai kho mưu nhà Tấn', members: ['dodu', 'malong'], need: 2, atk: 0.2, desc: 'Đỗ Dự và Mã Long: cả hai tăng 20% sát thương.' },
+  { id: 'vongua', name: 'Vó ngựa phương Bắc', members: ['thoduchon', 'luuuyen', 'vanuong'], need: 2, atk: 0.15, speed: 0.15, desc: 'Có hai trong ba người Thổ Dục Hồn, Lưu Uyên, Văn Ương: họ tăng 15% sát thương và đánh nhanh hơn 15%.' },
+  { id: 'nuanhhung', name: 'Không nhường mày râu', members: ['nganbinh', 'tuanquan', 'tanhienanh'], need: 2, speed: 0.15, guard: 0.15, desc: 'Có hai trong ba người Quan Ngân Bình, Tuân Quán, Tân Hiến Anh: họ đánh nhanh hơn 15% và giảm 15% sát thương nhận vào.' },
 ];

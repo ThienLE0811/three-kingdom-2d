@@ -32,4 +32,7 @@ export const LOOKS = {
   nhanluong: { face: '#c97a4a', paint: '#17191c', robe: '#a88422', trim: '#6e3c18', hat: 'helmet', hatColor: '#8a6a1e', beard: 'wild', beardColor: '#17191c', weapon: 'guandao', flags: true },
   vansu: { face: '#e9c19a', paint: '#6e3c18', robe: '#c39a2b', trim: '#5a2d22', hat: 'helmet', hatColor: '#6e5a2a', beard: 'goatee', beardColor: '#17191c', weapon: 'bow', flags: true },
   manhhoach: { face: '#a8683f', paint: '#c8402b', robe: '#7a3a1c', trim: '#e8bd2f', hat: 'crown', hatColor: '#c7772e', beard: 'wild', beardColor: '#2a1c14', weapon: 'axe' },
+  dodu: { face: '#f6d9b4', robe: '#4a4a6c', trim: '#e6e2d4', hat: 'scholar', hatColor: '#2b2f52', beard: 'long', beardColor: '#57534a', weapon: 'staff' },
+  malong: { face: '#c98a5a', robe: '#5a4a34', trim: '#d9c78a', hat: 'helmet', hatColor: '#4a4038', beard: 'long', beardColor: '#57534a', weapon: 'crossbow', flags: true },
+  luuuyen: { face: '#d9a06c', robe: '#8c2f22', trim: '#f0cf7a', hat: 'crown', hatColor: '#b9862b', beard: 'long', beardColor: '#6a3a24', weapon: 'halberd', plumes: '#c8402b', flags: true },
 } satisfies Record<string, Look>;

@@ -105,7 +105,7 @@ export const FACTIONS: Faction[] = [
     id: 'hau', name: 'Hậu Thế', house: 'phe Hậu Thế', apart: true, lord: 'thuykinh', escorts: ['khuongduy', 'vanuong'], color: '#94621f', dark: '#452b10',
     style: 'Chỉ có lớp tướng trẻ sau thời Khổng Minh. Thủy Kính vừa chữa, vừa làm chậm, vừa đánh đau nhất game.',
     starters: ['daobinh', 'cungthu', 'thuykinh', 'khuongduy', 'truongbao', 'quanhung'],
-    line: ['truongbao', 'khuongduy', 'thuykinh', 'quanhung', 'vanuong', 'nganbinh', 'giacatchiem', 'luuthien', 'hahauba', 'lukhang', 'chunghoi', 'dangngai', 'tanhienanh', 'dinhphung'],
+    line: ['truongbao', 'khuongduy', 'thuykinh', 'quanhung', 'vanuong', 'nganbinh', 'giacatchiem', 'luuthien', 'malong', 'luuuyen', 'lucco', 'hahauba', 'thoduchon', 'dodu', 'lukhang', 'tuanquan', 'chunghoi', 'dangngai', 'tanhienanh', 'dinhphung'],
     chapters: [...HAU_CHAPTERS, ...HAU_CHAPTERS_2],
     acts: ['Lứa sau ra trận', 'Gương vỡ lại lành', 'Người cầm gương', 'Tám vua một bàn cờ'],
     endlessBosses: [

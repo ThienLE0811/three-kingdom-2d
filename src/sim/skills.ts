@@ -731,6 +731,76 @@ export const SKILLS: Record<string, (b: Battle, u: Unit) => boolean> = {
     return true;
   },
 
+  dodu(b, u) {
+    const hit = b.enemies.filter((e) => !e.dead).sort((a, c) => a.lane.len - a.d - (c.lane.len - c.d)).slice(0, 5);
+    if (!hit.length) return false;
+    b.events.push({ k: 'bolt', pts: [[u.x, u.y - 0.7], ...hit.map((e) => [e.x, e.y - 0.3] as [number, number])], color: '#cfe8a0' });
+    for (const [i, e] of hit.entries()) b.hurtEnemy(e, b.attackOf(u) * (2.5 + i), { magic: true });
+    return true;
+  },
+
+  malong(b, u) {
+    const best = crowd(b, 2.2);
+    if (!best) return false;
+    const { x, y } = best;
+    b.events.push({ k: 'ring', x, y, r: 2.2, color: '#8f9bb0' });
+    for (const e of b.near(x, y, 2.2)) {
+      b.hurtEnemy(e, b.attackOf(u) * (e.def.armor >= 40 ? 4.4 : 2.2), { magic: true });
+      if (!e.dead) b.stunEnemy(e, 2);
+    }
+    return true;
+  },
+
+  thoduchon(b, u) {
+    const hit = b.near(u.x, u.y, 3);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3, color: '#efe6d2' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.4);
+      if (!e.dead) b.slowEnemy(e, e.def.boss ? 0.22 : 0.45, 4);
+    }
+    hurry(b, u, 0.4, 6);
+    return true;
+  },
+
+  tuanquan(b, u) {
+    const hit = b.near(u.x, u.y, 2.2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 2.2, color: '#ffb59a' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.5);
+      if (!e.dead) b.pushEnemy(e, 1);
+    }
+    for (const o of b.units) {
+      if (o.down > 0) b.revive(o, 0.5);
+      protect(b, o, 0.25, 5);
+    }
+    return true;
+  },
+
+  lucco(b, u) {
+    const hit = b.near(u.x, u.y, 3.2);
+    if (!hit.length) return false;
+    b.events.push({ k: 'ring', x: u.x, y: u.y, r: 3.2, color: '#ffffff' });
+    for (const e of hit) {
+      b.hurtEnemy(e, b.attackOf(u) * 2.3, { magic: true });
+      if (!e.dead) b.pushEnemy(e, 1);
+    }
+    for (const o of b.units) if (Math.hypot(o.x - u.x, o.y - u.y) <= 3.2) cheer(b, o, 0.3, 6);
+    return true;
+  },
+
+  luuuyen(b, u) {
+    const best = crowd(b, 1.8);
+    if (!best) return false;
+    const { x, y } = best, dmg = b.attackOf(u) * 0.9;
+    for (let i = 0; i < 5; i++) b.shoot('arrow', u, best, i * 0.22, () => {
+      b.events.push({ k: 'ring', x, y, r: 1.8, color: '#ffc27a' });
+      for (const e of b.near(x, y, 1.8)) b.hurtEnemy(e, dmg);
+    });
+    return true;
+  },
+
   // ---------- Quần Hùng ----------
 
   congtontoan(b, u) {

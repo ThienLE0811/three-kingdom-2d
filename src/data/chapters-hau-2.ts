@@ -44,7 +44,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       [g('cung', 15, 0.4), g('thuan', 11, 0.6, 2, 1), g('trongtran', 2, 2.6, 3)],
       [g('thuan', 13, 0.55), g('dodu', 1, 1, 6), g('chuchi', 1, 1, 8, 1), g('cung', 12, 0.45, 5, 1), g('phap', 5, 1.4, 8), g('trongky', 3, 1.3, 9)],
     ],
-    unlocks: [],
+    unlocks: ['dodu'],
     intro: [
       { who: null, text: 'Mùa hè năm 281. Vườn dâu bên bờ Hán Thủy xanh um. Trên cây có một ông lão đang hái lá, dưới gốc là một cái giỏ thủng.' },
       { who: 'vanuong', text: 'Tiên sinh! Bọn cháu tìm khắp nơi. Sao tiên sinh bỏ đi mà không nói câu nào?' },
@@ -55,7 +55,8 @@ export const HAU_CHAPTERS_2: Chapter[] = [
     outro: [
       { who: 'dodu', text: 'Tôi khắc hai tấm bia ghi công, một tấm thả xuống nước, một tấm dựng trên núi. Nay phải khắc thêm tấm thứ ba, ghi rằng thua.' },
       { who: 'thuykinh', text: 'Viết được thế là tốt. Sách thì cứ cầm về, đọc xong nhớ trả.' },
-      { who: 'luuthien', text: 'Tiên sinh về với bọn cháu nhé? Trẫm bê giỏ dâu cho.' },
+      { who: 'dodu', text: 'Nhiều sách thế này thì đọc sao cho hết. Hay là tôi đi theo các vị, vừa đi vừa đọc?' },
+      { who: 'luuthien', text: 'Đông thì càng vui. Tiên sinh cũng về nhé? Trẫm bê giỏ dâu cho.' },
     ],
   },
   {
@@ -89,7 +90,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       [g('xungxa', 4, 3), g('thuan', 12, 0.55, 2, 1), g('phap', 4, 1.5, 5)],
       [g('thuan', 13, 0.55), g('malong', 1, 1, 6), g('xungxa', 2, 4, 4, 1), g('cung', 16, 0.38, 5, 1), g('phap', 5, 1.4, 8), g('trongky', 4, 1.3, 9)],
     ],
-    unlocks: [],
+    unlocks: ['malong'],
     intro: [
       { who: null, text: 'Mùa thu, gió cát Lương Châu thổi rát mặt. Hai bên lối đi xếp toàn đá đen, đao treo bên hông tự nhiên nghiêng hẳn sang một phía.' },
       { who: 'malong', text: 'Triều đình hỏi cần bao nhiêu quân. Ta thưa ba nghìn rưỡi, ai kéo nổi nỏ nặng thì lấy. Đủ rồi.' },
@@ -101,6 +102,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       { who: 'malong', text: 'Xe chắn hẹp đường, đá hút giáp sắt, vậy mà các ông cởi giáp ra đánh tay không. Ai bày kế ấy?' },
       { who: 'luuthien', text: 'Trẫm. Tại trẫm nóng quá nên cởi trước.' },
       { who: 'thuykinh', text: 'Tốt! Không phải kế nào cũng cần nghĩ.' },
+      { who: 'malong', text: 'Triều đình cho ta ba nghìn rưỡi quân rồi quên luôn ta ở đây. Các ông còn chỗ thì cho ta theo, nỏ ta tự mang.' },
     ],
   },
   {
@@ -134,7 +136,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       [g('trongky', 6, 1.1), g('ky', 14, 0.35, 2, 1), g('trongtran', 2, 2.6, 3)],
       [g('ky', 16, 0.32), g('thiepquy', 1, 1, 6), g('trongky', 5, 1.2, 4, 1), g('cung', 14, 0.42, 6, 1), g('phap', 5, 1.4, 8)],
     ],
-    unlocks: [],
+    unlocks: ['thoduchon'],
     intro: [
       { who: null, text: 'Tháng chạp. Tuyết ngập bụng ngựa. Từ phương bắc có tiếng hí vọng lại, mỗi lúc một gần.' },
       { who: 'thiepquy', text: 'Hai con ta tranh nhau vì ngựa cắn nhau, một đứa giận bỏ đi, đi mãi không về. Ta chẳng còn gì để tiếc. Xuống núi, lấy thóc!' },
@@ -145,7 +147,9 @@ export const HAU_CHAPTERS_2: Chapter[] = [
     outro: [
       { who: 'thiepquy', text: 'Thắng rồi còn chia thóc cho ta? Người Hán các ngươi có bệnh gì à?' },
       { who: 'nganbinh', text: 'Ông đi tìm người con bỏ đi ấy đi. Ngựa cắn nhau chứ người có cắn nhau đâu.' },
-      { who: null, text: 'Về sau người Tiên Ti có bài hát nhớ anh, hát mỗi khi tuyết xuống. Không ai nhớ bài ấy có từ mùa đông nào.' },
+      { who: 'thoduchon', text: 'Khỏi tìm, con đây. Con lùa ngựa đi về phía tây, đi được mấy trăm bước chúng lại hí lên mà quay đầu. Chúng nhớ nhà, chứ con thì không.' },
+      { who: 'thiepquy', text: 'Ừ. Ngựa nhớ. Vào ăn cơm đi.' },
+      { who: null, text: 'Hôm sau Thổ Dục Hồn lại lên đường, lần này đi cùng lớp hậu thế. Người em ở lại làm một bài hát nhớ anh, hát mỗi khi tuyết xuống.' },
     ],
   },
   {
@@ -274,7 +278,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       [g('thuan', 15, 0.48), g('linh', 24, 0.27, 2, 1), g('phap', 5, 1.4, 4)],
       [g('linh', 26, 0.26), g('tumaluan', 1, 1, 6), g('thuan', 13, 0.55, 3, 1), g('camtu', 7, 0.8, 6, 1), g('phap', 6, 1.3, 8), g('trongky', 4, 1.3, 9)],
     ],
-    unlocks: [],
+    unlocks: ['tuanquan'],
     intro: [
       { who: null, text: 'Mùa xuân năm 287. Trong triều Hứa Xương, phu xe được phong tướng quân, đầy tớ được phong khanh. Mũ ai cũng cài một cái đuôi.' },
       { who: 'tumaluan', text: 'Trẫm không biết chữ, nhưng có Tôn Tú đọc giúp. Hắn bảo tổ tiên báo mộng cho trẫm làm vua, thì trẫm làm!' },
@@ -286,6 +290,8 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       { who: 'tumaluan', text: 'Tôn Tú hại trẫm! Tôn Tú hại trẫm!' },
       { who: 'chunghoi', text: 'Ông ta lấy khăn che mặt mà kêu. Ngày trước tôi mà lên ngôi thật, chắc cũng tới cảnh này.' },
       { who: 'khuongduy', text: 'Biết thế là hơn ông ta một cái đầu rồi.' },
+      { who: 'tuanquan', text: 'Cháu là Tuân Quán, nhà ở Dĩnh Xuyên. Thành cháu bị vây, cháu vượt ra tìm quân cứu. Cụ Tuân Úc nhà cháu dặn: thấy người đáng theo thì theo!' },
+      { who: 'thuykinh', text: 'Người lớn trong thành ngồi bàn, còn cháu thì đi. Tốt lắm. Cứu thành trước, chuyện khác tính sau.' },
     ],
   },
   {
@@ -364,7 +370,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       [g('ky', 22, 0.24), g('camtu', 8, 0.7, 3, 1), g('phap', 5, 1.4, 4), g('xungxa', 2, 4, 5)],
       [g('thuan', 15, 0.5), g('tumadinh', 1, 1, 6), g('trongtran', 2, 2.6, 5), g('cung', 16, 0.38, 4, 1), g('phap', 6, 1.3, 8), g('trongky', 5, 1.2, 9, 1)],
     ],
-    unlocks: [],
+    unlocks: ['lucco'],
     intro: [
       { who: null, text: 'Tháng mười. Cờ lớn của Lục Cơ vừa dựng lên đã gãy cán. Hai mươi vạn quân dàn dọc sông, trống trận nghe xa mấy trăm dặm.' },
       { who: 'tumadinh', text: 'Người ta bảo ta mặt mũi đẹp mà đầu óc rỗng. Rỗng thì sao? Ta có Lục Cơ nghĩ giúp, có hoạn quan khen giúp.' },
@@ -375,7 +381,8 @@ export const HAU_CHAPTERS_2: Chapter[] = [
     outro: [
       { who: 'tumadinh', text: 'Lục Cơ đâu? Hoạn quan đâu? Ai nghĩ giúp ta bây giờ?' },
       { who: 'lukhang', text: 'Cơ à, về thôi con. Hạc ở Hoa Đình vẫn kêu mỗi sáng, cha nghe hộ con mấy năm nay rồi.' },
-      { who: null, text: 'Người con cởi mũ trắng, không nói được câu văn nào. Trên đường về, hai cha con đi rất chậm.' },
+      { who: 'lucco', text: 'Con viết cả nghìn bài văn, bài nào cũng hay. Giờ chỉ nghĩ ra được một câu: con đói.' },
+      { who: null, text: 'Người con cởi mũ trắng ra. Trên đường về, hai cha con đi rất chậm.' },
     ],
   },
   {
@@ -410,7 +417,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       [g('trongky', 7, 1), g('cung', 18, 0.35, 2, 1), g('trongtran', 3, 2.2, 3)],
       [g('ky', 20, 0.26), g('luuuyen', 1, 1, 6), g('trongky', 6, 1.1, 4, 1), g('cung', 16, 0.38, 6, 1), g('phap', 6, 1.3, 8), g('thichkhach', 7, 0.65, 9)],
     ],
-    unlocks: [],
+    unlocks: ['luuuyen'],
     intro: [
       { who: null, text: 'Đầu hè, cỏ cao tới ngực ngựa. Trên thành treo cờ chữ Hán, dưới cờ năm vạn kỵ binh Hung Nô.' },
       { who: 'luuuyen', text: 'Tổ tiên ta lấy công chúa nhà Hán, là cháu ngoại nhà Hán. Anh mất thì em nối. Nay ta nối nghiệp Hiếu Hoài Đế Lưu Thiện!' },
@@ -422,6 +429,7 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       { who: 'luuuyen', text: 'Đánh giỏi, thắng xong lại mời kẻ thua ăn cơm. Đúng là chỉ có Hoài Đế thôi. Thần có mắt không tròng.' },
       { who: 'luuthien', text: 'Thôi đừng lạy. Cái tên thụy "Hoài" ấy nghe buồn quá, đổi được không? Lấy chữ nào vui vui ấy.' },
       { who: 'thuykinh', text: 'Người ta thờ cháu lúc cháu chưa làm gì. Giờ thì cháu làm rồi đấy.' },
+      { who: 'luuuyen', text: 'Năm vạn kỵ binh này xin theo Hoài... à, theo Vui Đế!' },
     ],
   },
   {
@@ -465,13 +473,14 @@ export const HAU_CHAPTERS_2: Chapter[] = [
       { who: 'truongbao', text: 'Nhỏ thế này mà đủ chỗ cho cả thiên hạ à.' },
       { who: 'thuykinh', text: 'Vì họ không hỏi vườn to hay nhỏ, chỉ hỏi còn thiếu ai. Đếm đi, bên ta có thiếu ai không?' },
       { who: 'nganbinh', text: 'Thưa, đủ cả. Ngụy đủ, Thục đủ, Ngô đủ.' },
+      { who: 'thoduchon', text: 'Tiên Ti đủ. Hung Nô cũng đủ, đang tranh nhau chỗ buộc ngựa.' },
     ],
     outro: [
       { who: 'tumaviet', text: 'Đánh bảy năm, tám người, để lấy cái ghế chẳng ai được ngồi quá một mùa...' },
       { who: 'luuthien', text: 'Cha trẫm từng đứng chỗ này. Nhà nghèo, tai to, đi bán chiếu. Trẫm mà gặp, trẫm sẽ mua một cái.' },
       { who: 'vanuong', text: 'Tiên sinh, lần này tiên sinh có bỏ đi nữa không?' },
       { who: 'thuykinh', text: 'Đi đâu? Ở đây có đào, có dâu, có các cháu. Rót rượu đi.' },
-      { who: null, text: 'Hôm ấy có mười bốn người cùng uống dưới gốc đào. Không ai thề điều gì. Ai cũng hẹn sang năm lại tới.' },
+      { who: null, text: 'Hôm ấy có hai mươi người cùng uống dưới gốc đào. Không ai thề điều gì. Ai cũng hẹn sang năm lại tới.' },
     ],
   },
 ];
