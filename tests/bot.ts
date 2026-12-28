@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest';
 import { Battle, COLS, ROWS, makeRng, upgradeCost, dist } from '../src/sim/battle';
 import { EVENT_BY_ID } from '../src/data/events';
-import { ACT_SIZE, FACTION_BY_ID, type Faction } from '../src/data/factions';
+import { ACT_SIZE, FACTION_BY_ID, HOUSES, type Faction } from '../src/data/factions';
 import { HARD_SQUAD, harden } from '../src/data/hard';
 import { SQUAD_SIZE } from '../src/data/squad';
 import { perksOf, spentOn, upgradesOf, type Levels } from '../src/data/upgrades';
 import { UNIT_BY_ID } from '../src/data/units';
 import { accept, bondsAmong, choicesOf, depart, newTrek, offersOf, outcomeOf, recruits, settle, sizeOf, takeRoad, trekBattle, win } from '../src/sim/trek';
+import { LEAGUE_HEROES, leagueBattle, stageOf, suggest, type Stage } from '../src/sim/league';
+import { TIER_SIZE } from '../src/data/league';
 import type { UnitDef } from '../src/data/types';
 
 export function rosterFor(chapterIndex: number, f: Faction = FACTION_BY_ID.thuc): string[] {
@@ -149,4 +151,36 @@ export function checkChapters(faction: Faction, from: number, to: number, spend 
       expect(playChapter(i, 1, { faction, build: false }).state).toBe('lost');
     }, 30_000);
   }
+}
+
+/** Tướng của người chơi đều tay: tới chặng thứ mấy của Tụ nghĩa thì đã qua bấy nhiêu hồi ở mỗi phe. */
+export const leaguePool = (no: number): string[] => {
+  const acts = Math.floor((no - 1) / TIER_SIZE);
+  return LEAGUE_HEROES.filter((id) => HOUSES.some((f) => rosterFor(acts * ACT_SIZE, f).includes(id)));
+};
+
+/** Đội cho một ải của Tụ nghĩa. Mỗi hạt giống thích những tướng khác nhau nên ra một kiểu đội khác, 0 là đội xếp giúp trong game. */
+export function leagueTeam(s: Stage, seed: number, pool = leaguePool(s.no)): string[] {
+  const rng = makeRng(seed * 6151);
+  return suggest(s, pool, seed ? Object.fromEntries(pool.map((id) => [id, rng() * 4])) : {});
+}
+
+export function playLeague(s: Stage, team: string[], seed: number, build = true): Battle {
+  const b = leagueBattle(s, makeRng(seed * 101 + s.no));
+  b.autoSkill = true;
+  const line = trekLine(team);
+  return drive(b, s.rule.noSoldiers ? line.filter((id) => !UNIT_BY_ID[id].soldier) : line, { build });
+}
+
+/** Ải nào cũng phải qua được bằng ít nhất hai đội khác nhau, và bỏ mặc thì thua. */
+export function checkLeague(from: number, to: number): void {
+  for (let no = from; no <= to; no++) test(`ải ${no}: nhiều kiểu đội qua được, bỏ mặc thì thua`, () => {
+    const s = stageOf(no), won = new Set<string>();
+    for (let seed = 0; seed < 12 && won.size < 2; seed++) {
+      const team = leagueTeam(s, seed);
+      if (playLeague(s, team, seed).state === 'won') won.add(team.join());
+    }
+    expect(won.size).toBe(2);
+    expect(playLeague(s, leagueTeam(s, 0), 1, false).state).toBe('lost');
+  }, 60_000);
 }

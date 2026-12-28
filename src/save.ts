@@ -1,10 +1,12 @@
-import type { Faction, FactionId } from './data/factions';
+import { HOUSES, type Faction, type FactionId } from './data/factions';
 import { dailyBeats, joinDaily, type DailyRecord } from './data/day';
 import { FEATS, dueFeats, marksFrom, type Feat, type Fight, type Marks } from './data/feats';
 import { squadSize } from './data/hard';
 import { scenarioMark } from './data/scenarios';
+import { LEAGUE_LENGTH, TEAM_SLOTS } from './data/league';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
+import { LEAGUE_HEROES, readTeams, type Team, type Teams } from './sim/league';
 import { readTrek, type Trek } from './sim/trek';
 import { NO_PERKS, perksOf, readLevels, spentOn, type Levels, type Perks, type Upgrade } from './data/upgrades';
 
@@ -22,6 +24,10 @@ export interface Progress {
   daily?: DailyRecord;
   /** Mức viễn chinh cao nhất đã đi trọn. */
   trek?: number;
+  /** Số ải Tụ nghĩa đã qua. */
+  league?: number;
+  /** Các đội Tụ nghĩa người chơi tự lập. */
+  teams?: Teams;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
   faction?: FactionId;
   /** Đội hình người chơi đã chọn cho từng phe. */
@@ -48,6 +54,8 @@ interface SaveData extends Progress {
   dailySquad?: { day: string; ids: string[] };
   /** Chuyến viễn chinh đang đi, chỉ có trên máy này. */
   trekRun?: Trek;
+  /** Đội Tụ nghĩa đang dùng, chỉ nhớ trên máy này. */
+  team?: number;
   /** Tài khoản mà bản lưu này thuộc về; bỏ trống khi chưa từng kết nối. */
   account?: string;
 }
@@ -131,6 +139,43 @@ export function recordTrek(level: number, scenario: string): void {
   if (told || higher) changed(false);
 }
 
+// ---------- Tụ nghĩa ----------
+/** Số ải đã qua, cũng là ải xa nhất đang mở trừ một. */
+export const leagueWins = (): number => Math.min(save.league ?? 0, LEAGUE_LENGTH);
+
+/** Qua một ải. Trả về true khi đây là lần đầu. */
+export function recordLeague(no: number): boolean {
+  if (no <= leagueWins()) return false;
+  save.league = no;
+  changed(false);
+  return true;
+}
+
+/** Tướng đã mở ở cả bốn phe. */
+export function leagueOwned(): string[] {
+  const all = new Set(HOUSES.flatMap(ownedUnits));
+  return LEAGUE_HEROES.filter((id) => all.has(id));
+}
+
+/** Luôn đủ số đội, đội chưa lập thì trống. */
+export function teamsNow(): Team[] {
+  const owned = leagueOwned(), saved = readTeams(save.teams)?.list ?? [];
+  return Array.from({ length: TEAM_SLOTS }, (_, i) => ({ name: saved[i]?.name.trim() || `Đội ${i + 1}`, ids: (saved[i]?.ids ?? []).filter((id) => owned.includes(id)) }));
+}
+export const teamIndex = (): number => Math.min(Math.max(0, Math.trunc(save.team ?? 0) || 0), TEAM_SLOTS - 1);
+
+export function useTeam(index: number): void {
+  save.team = index;
+  persist();
+}
+
+export function setTeam(index: number, team: Partial<Team>): void {
+  const list = teamsNow().map((t, i) => (i === index ? { ...t, ...team } : t));
+  if (JSON.stringify(list) === JSON.stringify(save.teams?.list)) return;
+  save.teams = { at: Math.max(Date.now(), (save.teams?.at ?? 0) + 1), list };
+  changed(false);
+}
+
 export const wonHard = (id: string): boolean => !!save.hard?.[id];
 
 export function recordHard(id: string): void {
@@ -177,6 +222,14 @@ export function mergeProgress(from: Progress): number {
     save.trek = from.trek;
     joined = true;
   }
+  if ((from.league ?? 0) > (save.league ?? 0)) {
+    save.league = from.league;
+    joined = true;
+  }
+  if (from.teams && from.teams.at > (save.teams?.at ?? 0)) {
+    save.teams = from.teams;
+    joined = true;
+  }
   const adopt = !save.faction && from.faction;
   if (adopt) save.faction = from.faction;
   if (dailyBeats(from.daily, save.daily)) {
@@ -206,7 +259,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, league: own.league, teams: own.teams, team: own.team, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
   changed(true);
 }
 

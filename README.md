@@ -1,6 +1,6 @@
 # Tam Quốc Thủ Thành
 
-Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Phe thứ năm, Hậu Thế, kể chuyện sau khi Khổng Minh mất: 20 trận chia 4 hồi, chỉ dùng tướng đời sau, do Thủy Kính tiên sinh dẫn đầu. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của bốn phe đầu, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Mỗi ngày có một thử thách chung cho mọi người.
+Game thủ thành trên web theo cốt truyện Tam Quốc. Bốn phe Ngụy, Thục, Ngô, Quần Hùng, mỗi phe có 25 trận chia làm 5 hồi, đội hình và liên kết riêng. Phe Quần Hùng đi qua năm thế lực: Đổng Trác, Lã Bố, họ Viên, Mã Siêu và Mạnh Hoạch. Phe thứ năm, Hậu Thế, kể chuyện sau khi Khổng Minh mất: 20 trận chia 4 hồi, chỉ dùng tướng đời sau, do Thủy Kính tiên sinh dẫn đầu. Trận cuối mỗi hồi có chủ tướng địch đổi cách đánh khi còn nửa máu. Bản đồ nào đã thắng thì mở thêm bản Khó và chế độ vô tận. Viễn chinh là mười trận liền nhau trên bản đồ của bốn phe đầu, đi theo một trong mười kịch bản, với tướng, bảo vật, chuyện dọc đường và ngã rẽ. Tụ nghĩa cho người chơi tự lập đội từ tướng của bốn phe đầu, trong hạn mức điểm, rồi đi qua 30 ải. Mỗi ngày có một thử thách chung cho mọi người.
 
 ```bash
 npm install
@@ -30,6 +30,8 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Viễn chinh: kịch bản, người dẫn đầu, luật riêng, lời kể | `src/data/scenarios.ts` |
 | Viễn chinh: chuyện dọc đường và lối hiểm ở ngã rẽ | `src/data/events.ts` |
 | Viễn chinh: cách bốc bản đồ, tướng, phần thưởng | `src/sim/trek.ts`, `src/ui/trekDialog.ts` |
+| Tụ nghĩa: 30 ải, luật từng ải, sức địch, giá tướng, hạn mức điểm, liên kết khác phe | `src/data/league.ts` |
+| Tụ nghĩa: luật lập đội, nút "Xếp giúp", các hộp | `src/sim/league.ts`, `src/ui/leagueDialog.ts` |
 | Thử thách ngày: các luật lạ, số tướng trà quán mời, chung cờ | `src/sim/daily.ts`, `src/ui/dailyDialog.ts` |
 | Cách tính ngày, điểm trong ngày, chuỗi ngày | `src/data/day.ts` |
 | Thành tựu | `src/data/feats.ts`, `src/ui/featDialog.ts` |
@@ -62,6 +64,7 @@ Nhân vật là mô hình 3D dựng bằng three.js từ `look` của từng tư
 2. Thêm hàm cùng `id` trong `SKILLS` (`src/sim/skills.ts`).
 3. Đưa `id` vào `unlocks` của một chương, hoặc vào `starters` của phe trong `factions.ts`.
 4. Thêm `id` vào `line` của phe: thứ tự xếp đội hình giúp người chơi, cũng là thứ tự bot dùng khi đo độ khó.
+5. Tướng của bốn phe đầu thì thêm giá chiêu mộ vào `RANKS` trong `src/data/league.ts`.
 
 Mã chương là khóa lưu tiến độ của người chơi, nên đừng đổi `id` của chương đã phát hành.
 
@@ -69,7 +72,7 @@ Mỗi hồi gồm 5 trận liên tiếp (`ACT_SIZE`), nên số trận của m�
 
 Thêm chương mới thì thêm `id` vào **cuối** `CODE_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã tiến độ người chơi đang giữ. Thêm luôn hệ số bản Khó của chương đó vào `POWER` trong `src/data/hard.ts`, và mùa của nó vào `src/data/seasons.ts`.
 
-Hậu Thế được đánh dấu `apart` trong `factions.ts`: tướng, liên kết và bản đồ riêng của phe này không vào viễn chinh hay thử thách ngày, vì Thủy Kính cố ý mạnh hơn mọi người. Hai chế độ đó chỉ đọc `HOUSES`, `HOUSE_UNITS`, `HOUSE_BONDS`.
+Hậu Thế được đánh dấu `apart` trong `factions.ts`: tướng, liên kết và bản đồ riêng của phe này không vào viễn chinh hay thử thách ngày, vì Thủy Kính cố ý mạnh hơn mọi người. Hai chế độ đó, cùng với Tụ nghĩa, chỉ đọc `HOUSES`, `HOUSE_UNITS`, `HOUSE_BONDS`.
 
 Tướng nào cũng phải có hai hướng trong `src/data/branches*.ts`, nên thêm tướng mới thì viết luôn hai hướng cho người đó. Viễn chinh và thử thách ngày không có rẽ nhánh.
 
@@ -82,7 +85,7 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, hard, daily, marks, trek, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
+| `data/users/<id>/progress` | `{ stars, best, hard, daily, marks, trek, league, teams, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
 | `endless/<id>` | `{ best, daily }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
 
 Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cùng ngày thì cùng bản đồ, luật, tướng và đợt quân. Ngày đổi lúc 0 giờ Việt Nam. Vì vậy, sửa luật, danh sách tướng hay bản đồ rồi phát hành giữa ngày sẽ đổi luôn trận của hôm đó, còn điểm đã ghi vẫn giữ. `daily` chỉ giữ ngày chơi gần nhất: `{ day, score, streak }`, và không nằm trong mã tiến độ.
@@ -90,6 +93,8 @@ Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cù
 `marks` ghi thành tựu đã đạt, cùng tướng và liên kết đã dùng để đếm. Đừng đổi `id` của thành tựu đã phát hành. `marks` không nằm trong mã tiến độ, nhưng nạp mã xong thì các thành tựu tính theo sao và kỷ lục tự có lại.
 
 `trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật, kịch bản hay chuyện dọc đường đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Kịch bản đã đi trọn được ghi trong `marks` là `vc:<id>`. `tune` của kịch bản là hệ số sức địch đo bằng bot, để các kịch bản khó gần ngang nhau; đổi luật hay người dẫn đầu thì phải đo lại. Viễn chinh cũng không tính nâng cấp bằng sao.
+
+`league` là số ải Tụ nghĩa đã qua, `teams` là năm đội người chơi tự lập: `{ at, list: [{ name, ids }] }`, hai máy lệch nhau thì lấy lần sửa sau. Cả hai theo tài khoản nhưng không nằm trong mã tiến độ. Liên kết khác phe để riêng trong `CROSS_BONDS`, không vào `BONDS`, để các chế độ khác không bị đổi độ khó. Tụ nghĩa không tính nâng cấp bằng sao, nhưng có rẽ nhánh. Số cuối của mỗi ải trong `STAGES` là hệ số sức địch đo bằng bot với nhiều kiểu đội: ải đầu bot thắng khoảng 85%, ải cuối khoảng 45%. Đổi luật, giá tướng hay thứ tự ải thì phải đo lại.
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó chơi không nâng cấp ở hai hồi đầu. Từ hồi 3, trận được cân cho người có dùng sao: bot có nâng cấp phải được từ 2 sao, bot chưa nâng cấp gì vẫn phải thắng (riêng hồi 5 của Quần Hùng thì bot dùng một nửa số sao phải thắng).
 

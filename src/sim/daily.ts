@@ -4,26 +4,12 @@
  */
 import { HOUSES, HOUSE_BONDS, HOUSE_UNITS, rosterOf, type Faction } from '../data/factions';
 import { dayNumber } from '../data/day';
+import type { Rule } from '../data/rules';
 import { SQUAD_SIZE } from '../data/squad';
 import type { Chapter, Role } from '../data/types';
 import { UNIT_BY_ID, type Bond } from '../data/units';
 import { NO_PERKS, type Perks } from '../data/upgrades';
 import { makeRng, type Twist } from './battle';
-
-export interface Rule {
-  id: string;
-  name: string;
-  desc: string;
-  /** Số tướng được mang, nếu khác thường lệ. */
-  squad?: number;
-  /** Không có lính thường. */
-  noSoldiers?: boolean;
-  perks?: Partial<Perks>;
-  /** Loại lính địch này đổi thành loại khác. */
-  swap?: Record<string, string>;
-  /** Máu địch nhân lên bấy nhiêu lần. */
-  foeHp?: number;
-}
 
 /** Luật về quân mình. Mỗi ngày một luật. */
 export const TEAM_RULES: Rule[] = [

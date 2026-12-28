@@ -1,6 +1,7 @@
 /** Thành tựu: chỉ để khoe, không cộng sức mạnh. Tệp này không đụng tới bản lưu hay giao diện. */
 import type { DailyRecord } from './day';
 import { FACTIONS, FACTION_BY_ID, HOUSES, bondsOf, rosterOf, type Faction, type FactionId } from './factions';
+import { CROSS_BONDS, LEAGUE_LENGTH } from './league';
 import { SCENARIOS, scenarioMark } from './scenarios';
 import { generalsIn } from './squad';
 import type { Role } from './types';
@@ -17,13 +18,15 @@ export interface FeatState {
   daily?: DailyRecord;
   /** Mức viễn chinh cao nhất đã đi trọn. */
   trek?: number;
+  /** Số ải Tụ nghĩa đã qua. */
+  league?: number;
   marks?: Marks;
 }
 
 /** Tóm tắt một trận vừa kết thúc. */
 export interface Fight {
   chapter: string;
-  mode: 'story' | 'hard' | 'endless' | 'daily' | 'trek';
+  mode: 'story' | 'hard' | 'endless' | 'daily' | 'trek' | 'league';
   won: boolean;
   /** Số đợt dọn sạch, chỉ dùng cho vô tận và thử thách ngày. */
   cleared: number;
@@ -45,7 +48,7 @@ export interface Feat {
   desc: string;
   /** Xếp vào mục của phe này. Bỏ trống thì nằm ở mục chung. */
   faction?: FactionId;
-  group: 'phe' | 'binhphap' | 'votan' | 'vienchinh';
+  group: 'phe' | 'binhphap' | 'votan' | 'vienchinh' | 'tunghia';
   /** Đạt được nhờ một trận. */
   fight?: (f: Fight) => boolean;
   /** Đạt được khi đếm đủ. */
@@ -75,14 +78,15 @@ const NAMES: Record<FactionId, [win: string, bonds: string, roster: string]> = {
   hau: ['Hậu sinh khả úy', 'Gương vỡ lại lành', 'Tốt, tốt, tốt'],
 };
 
+const collect = (keys: { key: string; name: string }[]) => ({ marks = {} }: FeatState): Tally => {
+  const missing = keys.filter((k) => !marks[k.key]).map((k) => k.name);
+  return { have: keys.length - missing.length, need: keys.length, missing };
+};
+
 function ofFaction(f: Faction): Feat[] {
   const [win, bonds, roster] = NAMES[f.id];
   const n = f.chapters.length;
   const special = bondsOf(f).filter((b) => b.special), all = generalsIn(rosterOf(f));
-  const collect = (keys: { key: string; name: string }[]) => ({ marks = {} }: FeatState): Tally => {
-    const missing = keys.filter((k) => !marks[k.key]).map((k) => k.name);
-    return { have: keys.length - missing.length, need: keys.length, missing };
-  };
   const base = { faction: f.id, group: 'phe' } as const;
   return [
     { ...base, id: `thang-${f.id}`, name: win, desc: `Thắng cả ${n} trận của phe ${f.name}.`, tally: (s) => reach(f.chapters.filter((c) => s.stars[c.id]).length, n) },
@@ -142,9 +146,17 @@ const TREKS: Feat[] = [
   { id: 'vienchinh10', group: 'vienchinh', name: 'Thiên hạ vô song', desc: 'Đi trọn viễn chinh mức 10.', tally: trekTo(10) },
 ];
 
-export const FEATS: Feat[] = [...FACTIONS.flatMap((f) => [...ofFaction(f), ...TALES.filter((t) => t.faction === f.id)]), ...ARTS, ...STANDS, ...TREKS];
+const past = (no: number) => (s: FeatState) => reach(s.league ?? 0, no);
+const LEAGUE: Feat[] = [
+  { id: 'tunghia5', group: 'tunghia', name: 'Dựng cờ chiêu hiền', desc: 'Qua ải 5 của Tụ nghĩa.', tally: past(5) },
+  { id: 'tunghia15', group: 'tunghia', name: 'Nửa đường thiên hạ', desc: 'Qua ải 15 của Tụ nghĩa.', tally: past(15) },
+  { id: 'tunghia30', group: 'tunghia', name: 'Bốn bể một lá cờ', desc: `Qua cả ${LEAGUE_LENGTH} ải của Tụ nghĩa.`, tally: past(LEAGUE_LENGTH) },
+  { id: 'lk-cheo', group: 'tunghia', name: 'Thù cũ thành bạn', desc: 'Thắng ải với từng liên kết khác phe của Tụ nghĩa.', tally: collect(CROSS_BONDS.map((b) => ({ key: `lk:${b.id}`, name: b.name }))) },
+];
 
-const KEYS: ReadonlySet<string> = new Set([...FEATS.map((f) => f.id), ...generalsIn(UNITS.map((u) => u.id)).map((id) => `tuong:${id}`), ...BONDS.map((b) => `lk:${b.id}`), ...SCENARIOS.map((s) => scenarioMark(s.id))]);
+export const FEATS: Feat[] = [...FACTIONS.flatMap((f) => [...ofFaction(f), ...TALES.filter((t) => t.faction === f.id)]), ...ARTS, ...STANDS, ...TREKS, ...LEAGUE];
+
+const KEYS: ReadonlySet<string> = new Set([...FEATS.map((f) => f.id), ...generalsIn(UNITS.map((u) => u.id)).map((id) => `tuong:${id}`), ...[...BONDS, ...CROSS_BONDS].map((b) => `lk:${b.id}`), ...SCENARIOS.map((s) => scenarioMark(s.id))]);
 
 /** Dữ liệu tải về có thể sai hoặc do bản khác ghi, nên chỉ nhận những mã có thật. */
 export function readMarks(raw: unknown): Marks {
@@ -171,6 +183,7 @@ export function featSections(current: FactionId): { title: string; feats: Feat[]
   return [
     ofPhe(current),
     { title: 'Binh pháp', feats: ARTS },
+    { title: 'Tụ nghĩa', feats: LEAGUE },
     { title: 'Viễn chinh', feats: TREKS },
     { title: 'Vô tận và thử thách ngày', feats: STANDS },
     ...FACTIONS.filter((f) => f.id !== current).map((f) => ofPhe(f.id)),

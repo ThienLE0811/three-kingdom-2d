@@ -6,6 +6,7 @@ import { enemyLook, portrait } from '../render/figures';
 import { ownedUnits } from '../save';
 import { BRANCHES, FORK_LEVEL } from '../data/branches';
 import { HARD_SQUAD } from '../data/hard';
+import { LEAGUE_LENGTH } from '../data/league';
 import { SQUAD_SIZE } from '../data/squad';
 import { hasCloud } from '../cloud/host';
 import { h, openDialog } from './dom';
@@ -63,6 +64,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Bản Khó. '), `Mở ở mỗi trận sau khi thắng. Địch mạnh hơn, chỉ mang được ${HARD_SQUAD} tướng, thắng thì nhận huy hiệu Khó.`),
       h('li', {}, h('strong', {}, 'Thủ vô tận. '), 'Mở ở mỗi bản đồ sau khi thắng. Địch mạnh dần mãi, tướng nâng được tới cấp 10. Kỷ lục là số đợt đã dọn sạch.'),
       h('li', {}, h('strong', {}, 'Viễn chinh. '), 'Chọn một trong mười kịch bản rồi đánh mười trận liền nhau, bắt đầu với ba tướng. Thắng mỗi trận được chọn tướng, bảo vật hoặc sửa thành, rồi gặp chuyện dọc đường hoặc ngã rẽ. Thành không tự lành, vỡ là đi lại từ đầu. Đi trọn thì mở mức khó hơn. Đóng trang rồi mở lại vẫn đi tiếp được trên máy này.'),
+      h('li', {}, h('strong', {}, 'Tụ nghĩa. '), `Tự lập đội từ tướng đã mở của Ngụy, Thục, Ngô và Quần Hùng rồi đi qua ${LEAGUE_LENGTH} ải. Mỗi tướng tốn điểm chiêu mộ, đội phải trong hạn mức, cứ năm ải hạn mức lại tăng. Tướng khác phe đứng chung có liên kết riêng. Tướng đang là chủ tướng địch của ải thì không vào đội được.`),
       h('li', {}, h('strong', {}, 'Thử thách ngày. '), 'Mỗi ngày một trận vô tận với hai luật lạ. Trà quán mời 12 tướng của Ngụy, Thục, Ngô và Quần Hùng, ai cũng chọn trong nhóm đó và gặp cùng những đợt quân. Ba tướng một phe đứng chung thì mạnh hơn. Trận đổi lúc 0 giờ, giờ Việt Nam.'),
       h('li', {}, h('strong', {}, 'Thành tựu. '), 'Có cả thành tựu theo điển tích, ví dụ thắng Xích Bích mà không dùng Gia Cát Lượng. Xem ở mục "Thành tựu".'),
       hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận và điểm thử thách ngày với những người cùng mở trang này.')),

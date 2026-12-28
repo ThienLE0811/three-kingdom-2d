@@ -110,9 +110,10 @@ ul { list-style: none; padding: 0; }
 /* Hẹp vừa đủ để xếp hai hàng, không che lá cờ nào trên bản đồ */
 .title-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; max-width: 400px; }
 /* Nằm trên bảng trận, vì hàng nút bên trái đã chật */
-.daily-go, .trek-go, .feat-go { position: fixed; right: clamp(12px, 2.4vw, 36px); top: clamp(14px, 3vh, 34px); width: calc(min(350px, 32vw) / 3 - 5px); min-height: 46px; padding-inline: 4px; white-space: nowrap; }
-.trek-go { margin-right: calc(min(350px, 32vw) / 3 + 2.5px); }
-.daily-go { margin-right: calc(min(350px, 32vw) / 3 * 2 + 5px); }
+.daily-go, .trek-go, .league-go, .feat-go { position: fixed; right: clamp(12px, 2.4vw, 36px); top: clamp(14px, 3vh, 34px); width: calc(min(350px, 32vw) / 4 - 4px); min-height: 46px; padding-inline: 2px; font-size: clamp(13px, 1.2vw, 15.5px); white-space: nowrap; }
+.league-go { margin-right: calc(min(350px, 32vw) / 4 + 1.3px); }
+.trek-go { margin-right: calc(min(350px, 32vw) / 2 + 2.6px); }
+.daily-go { margin-right: calc(min(350px, 32vw) / 4 * 3 + 4px); }
 
 .node {
   position: absolute;
@@ -457,7 +458,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .pick .card-name { white-space: normal; text-align: center; text-wrap: balance; min-height: 2.2em; display: grid; place-items: center; }
 .pick .card-sub { font-size: 13.5px; color: #b9d5cf; white-space: normal; }
 .pick[aria-pressed="true"] { border-color: var(--gold); border-top-color: var(--role); background: var(--azurite); }
-.pick[aria-pressed="false"] .card-face { filter: grayscale(0.75) brightness(0.6); }
+.pick[aria-pressed="false"] .card-face canvas { filter: grayscale(0.75) brightness(0.6); }
 .pick[aria-pressed="false"] .card-name { color: #b9d5cf; }
 .pick-mark { display: none; position: absolute; right: 0; top: 0; width: 20px; height: 20px; place-items: center; font: 800 14px/1 var(--text); color: var(--ink); background: var(--gold); border-radius: 0 0 0 4px; }
 .pick[aria-pressed="true"] .pick-mark { display: grid; }
@@ -474,6 +475,38 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .special em { font-style: normal; font-weight: 800; font-size: 0.82em; color: #7c1f12; background: var(--gold); border-radius: 3px; padding: 1px 6px; margin-right: 2px; white-space: nowrap; }
 .squad-go { position: sticky; bottom: 0; display: flex; align-items: center; gap: 20px; margin: 14px -24px 0; padding: 12px 24px; background: var(--deep); border-top: 1.5px solid rgb(233 197 103 / 0.4); }
 .squad-go .btn { flex: none; min-width: 200px; }
+/* ---------- Tụ nghĩa ---------- */
+.squad-say { flex: 1; min-width: 0; }
+.squad-say .squad-info { min-height: 2.7em; }
+.squad-state { margin-bottom: 3px; line-height: 1.3; color: #ffb8a3; }
+.squad-state strong { color: #ffd84d; font-variant-numeric: lining-nums tabular-nums; }
+.squad-filter, .teams { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.teams { margin: 16px 0 8px; }
+.teams .btn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.team-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.team-tools label { font-weight: 800; }
+.team-name { width: 13em; max-width: 60vw; font: 500 17px/1.2 var(--text); color: var(--silk-pale); background: var(--ink); border: 1.5px solid var(--gold); border-radius: 3px; padding: 8px 10px; }
+.pick-price { position: absolute; left: 0; bottom: 0; min-width: 20px; padding: 2px 5px; font: 800 14px/1.1 var(--text); text-align: center; color: #ffd84d; background: rgb(11 39 48 / 0.88); border-radius: 0 4px 0 0; font-variant-numeric: lining-nums; }
+.pick.barred { opacity: 0.45; }
+.cross { margin-top: 12px; }
+.cross summary { cursor: pointer; font-weight: 800; color: var(--gold); }
+.cross .plain-list { margin: 10px 0 4px; font-size: 15.5px; line-height: 1.33; }
+.cross-away { color: #ffb8a3; }
+.sheet.league { width: min(760px, calc(100vw - 24px)); }
+.stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; margin: 16px 0 0; padding: 0; list-style: none; }
+.stage-list li { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.stage-tier { grid-column: 1 / -1; color: #b9d5cf; }
+.stage-tier strong { color: var(--gold); }
+.stage { min-height: 42px; font: 700 23px/1 var(--display); color: rgb(247 236 202 / 0.45); background: var(--ink); border: 2px solid transparent; border-radius: 3px; cursor: pointer; }
+.stage:disabled { cursor: default; }
+.stage.won { color: var(--ink); background: var(--gold); }
+.stage.next { color: #fff3cd; background: #b3291d; }
+.stage[aria-pressed="true"] { border-color: #fff6cf; box-shadow: 0 0 0 2px var(--ink) inset; }
+.stage-brief { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px 16px; margin-top: 18px; padding-top: 16px; border-top: 1.5px solid rgb(233 197 103 / 0.4); }
+.stage-brief h3 { font-size: 27px; color: #fff3cd; }
+.stage-brief .daily-rules { grid-column: 1 / -1; margin: 0; }
+.stage-foes { display: flex; gap: 4px; }
+.stage-foes canvas { border-radius: 4px; }
 /* ---------- Viễn chinh ---------- */
 .trek-levels { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 14px; font-weight: 800; }
 .trek-levels span { margin-right: 6px; }
@@ -614,7 +647,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .title-block h1 br { display: none; }
   .title-block h1 { font-size: 34px; -webkit-text-stroke: 0; }
   .title-actions { margin: 0; max-width: none; }
-  .daily-go, .trek-go, .feat-go { position: static; width: auto; min-height: 0; margin: 0; }
+  .daily-go, .trek-go, .league-go, .feat-go { position: static; width: auto; min-height: 0; margin: 0; }
   .acts { position: static; order: -1; gap: 6px; padding: 0 14px 12px; }
   .act { justify-items: center; grid-template-columns: 1fr; text-align: center; min-height: 48px; padding: 6px 4px; }
   .act-name { display: none; }
@@ -635,6 +668,9 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .trek-levels { display: grid; grid-template-columns: repeat(5, 1fr); }
   .trek-levels span { display: none; }
   .trek-road { gap: 3px; }
+  .stage-list { grid-template-columns: 1fr; }
+  .stage-brief { grid-template-columns: 1fr; }
+  .squad-say .squad-info { min-height: 0; height: 4em; }
   .trek-road li { font-size: 18px; min-height: 28px; }
   .offers, .offers.roads, .offers.tales { grid-template-columns: 1fr; }
   .offer { grid-template-columns: 96px 1fr; justify-items: start; text-align: left; gap: 2px 12px; padding: 10px; }
@@ -679,6 +715,8 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .squad-go { margin: 8px -14px 0; padding: 6px 14px; gap: 14px; }
   .squad-go .btn { min-width: 150px; min-height: 40px; padding: 8px 12px; }
   .squad-info { min-height: 0; height: 4em; overflow: auto; font-size: 14px; }
+  .squad-say .squad-info { min-height: 0; height: 2.7em; }
+  .squad-state { margin: 0; font-size: 14px; }
   .title-block h1 { font-size: 38px; }
   .acts { left: auto; right: 300px; top: 8px; bottom: auto; gap: 5px; }
   .act { grid-template-columns: auto auto; padding: 8px 5px; font-size: 12.5px; gap: 4px; }
@@ -693,7 +731,7 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   /* Một hàng thôi, để không che các trận trên bản đồ */
   .title-actions { position: fixed; left: 14px; right: 300px; bottom: 10px; margin: 0; max-width: none; gap: 5px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .title-actions .btn { flex: none; }
-  .daily-go, .trek-go, .feat-go { position: static; width: auto; min-height: 0; margin: 0; }
+  .daily-go, .trek-go, .league-go, .feat-go { position: static; width: auto; min-height: 0; margin: 0; }
   .roomy { display: none; }
   .title-actions .btn { padding: 8px 10px; font-size: 14px; }
   .node { font-size: 14px; padding: 2px; }

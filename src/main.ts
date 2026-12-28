@@ -14,7 +14,9 @@ import { battleScreen } from './ui/battleScreen';
 import { muster } from './ui/squadDialog';
 import { musterDaily } from './ui/dailyDialog';
 import { openTrek } from './ui/trekDialog';
+import { openLeague } from './ui/leagueDialog';
 import type { Trek } from './sim/trek';
+import type { Stage } from './sim/league';
 import { prepareBattle } from './ui/prepare';
 import { factionScreen } from './ui/factionScreen';
 import { onProgress, persist, save } from './save';
@@ -48,7 +50,7 @@ function showMap(focus?: number): void {
   leave();
   screen = 'map';
   playMusic('calm');
-  leave = campaignScreen(app, current(), { start: march, change: choose, daily: openDaily, trek: () => march(0, 'trek') }, focus);
+  leave = campaignScreen(app, current(), { start: march, change: choose, daily: openDaily, trek: () => march(0, 'trek'), league: () => openLeague(current(), { go: playLeague, cancel: () => {} }) }, focus);
 }
 
 /** Chọn đội hình rồi vào trận. */
@@ -72,6 +74,15 @@ function playTrek(t: Trek): void {
   unlockAudio();
   const map = () => showMap(), faction = FACTION_BY_ID[t.faction];
   leave = battleScreen(app, faction, 0, 'trek', { map, play: () => playTrek(t), march: () => openTrek(current(), { go: playTrek, cancel: map }), onward: (news) => openTrek(faction, { go: playTrek, cancel: map }, news) }, { trek: t });
+}
+
+/** Một ải Tụ nghĩa với đội vừa xếp. */
+function playLeague(stage: Stage, squad: string[]): void {
+  leave();
+  screen = 'battle';
+  unlockAudio();
+  const map = () => showMap();
+  leave = battleScreen(app, current(), 0, 'league', { map, play: () => playLeague(stage, squad), march: (no) => openLeague(current(), { go: playLeague, cancel: map }, no) }, { league: { stage, squad } });
 }
 
 /** Thử thách của hôm nay: xem luật, chọn tướng rồi vào trận. */

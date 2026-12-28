@@ -1,6 +1,7 @@
 import { describe, expect, it, test } from 'vitest';
 import { FACTIONS, FACTION_BY_ID, bondsOf, rosterOf, type FactionId } from '../src/data/factions';
 import { FEATS, dueFeats, featSections, marksFrom, readMarks, type FeatState, type Fight } from '../src/data/feats';
+import { CROSS_BONDS } from '../src/data/league';
 import { SCENARIOS, scenarioMark } from '../src/data/scenarios';
 import { generalsIn } from '../src/data/squad';
 import { playChapter } from './bot';
@@ -91,8 +92,8 @@ describe('điều kiện của từng trận', () => {
 test('đếm tiến độ: đủ mới đạt, mọi thành tựu loại đếm đều có thể đủ', () => {
   const all = FACTIONS.flatMap((f) => f.chapters.map((c) => c.id));
   const every = (n: number) => Object.fromEntries(all.map((id) => [id, n]));
-  const marks = Object.fromEntries([...SCENARIOS.map((s) => scenarioMark(s.id)), ...FACTIONS.flatMap((f) => [...generalsIn(rosterOf(f)).map((id) => `tuong:${id}`), ...bondsOf(f).map((b) => `lk:${b.id}`)])].map((k) => [k, 1]));
-  const full: FeatState = { stars: every(3), best: every(30), trek: 10, hard: every(1), daily: { day: '2026-12-26', score: 5, streak: 7 }, marks };
+  const marks = Object.fromEntries([...SCENARIOS.map((s) => scenarioMark(s.id)), ...CROSS_BONDS.map((b) => `lk:${b.id}`), ...FACTIONS.flatMap((f) => [...generalsIn(rosterOf(f)).map((id) => `tuong:${id}`), ...bondsOf(f).map((b) => `lk:${b.id}`)])].map((k) => [k, 1]));
+  const full: FeatState = { stars: every(3), best: every(30), trek: 10, league: 30, hard: every(1), daily: { day: '2026-12-26', score: 5, streak: 7 }, marks };
   expect(readMarks(marks)).toEqual(marks);
   expect(dueFeats(full).sort()).toEqual(FEATS.filter((f) => f.tally).map((f) => f.id).sort());
   expect(dueFeats({ stars: {}, best: {} })).toEqual([]);
