@@ -71,7 +71,7 @@ function stages(faction: Faction, exits: LeagueExits, first: number): void {
   draw();
   const d: HTMLDialogElement = openDialog('sheet league', 'Tụ nghĩa', [
     h('header', {}, h('h2', {}, 'Tụ nghĩa'), h('button', { class: 'btn', onclick: () => d.close() }, 'Để sau')),
-    h('p', {}, `Tự lập đội từ tướng của cả bốn phe rồi đi qua ${LEAGUE_LENGTH} ải. Mỗi tướng tốn từ 1 đến 5 điểm chiêu mộ, tổng của đội phải trong hạn mức. Mỗi ải có luật riêng nên phải đổi đội dọc đường. Thua thì sửa đội rồi đánh lại, không mất gì. Thắng lại ải cũ với đội rẻ hơn thì tổng điểm giảm, dễ leo hạng hơn. Nâng cấp bằng sao không tính.`),
+    h('p', {}, `Tự lập đội từ tướng của cả bốn phe rồi đi qua ${LEAGUE_LENGTH} ải. Mỗi tướng tốn từ 1 đến 6 điểm chiêu mộ, tổng của đội phải trong hạn mức. Mỗi ải có luật riêng nên phải đổi đội dọc đường. Thua thì sửa đội rồi đánh lại, không mất gì. Thắng lại ải cũ với đội rẻ hơn thì tổng điểm giảm, dễ leo hạng hơn. Nâng cấp bằng sao không tính.`),
     h('div', { class: 'daily-now' }, rank.el, boardButton()),
     h('ol', { class: 'stage-list', 'aria-label': `Đã qua ${won} trên ${LEAGUE_LENGTH} ải` }, ...BUDGETS.map((budget, t) => h('li', {},
       h('span', { class: 'stage-tier' }, h('strong', {}, `Chặng ${t + 1}`), ` ${budget} điểm`),

@@ -12,15 +12,17 @@ export const TEAM_SLOTS = 5;
 export const TEAM_NAME = 20;
 
 /**
- * Điểm chiêu mộ của từng tướng, từ 5 xuống 1. Dựa trên hơn hai nghìn trận bot đánh với đội bốc ngẫu nhiên,
- * và giá quân lương với những người bot dùng chưa khéo như mưu sĩ.
+ * Điểm chiêu mộ của từng tướng, từ 6 xuống 1. Dựa trên hai mươi nghìn trận bot đánh trên chính các ải ở đây, đội bốc ngẫu nhiên:
+ * một nửa là đội đầy đủ, một nửa là đội 3 đến 5 người, vì bảng xếp hạng thưởng cho đội ít điểm.
+ * Đổi giá thì điểm đã lên bảng xếp hạng không còn so được với điểm mới.
  */
 const RANKS: [points: number, ids: string][] = [
-  [5, 'lubu quanvu dienvi luubi taothao dongtrac tonquyen chudu lucton giacatluong'],
-  [4, 'masieu truonglieu nguydien truongcap tuhoang tonkien caothuan trancung vienthieu lynho nguyetanh tangba hoangtrung tumay giahu'],
-  [3, 'huachu khuongduy camninh dinhphung nhactien trinhpho hoangcai trieuvan truongphi tonsach nhanluong manhhoach lumong chucdung tonthuonghuong thaisutu lukhang mocloc tuanuc bangthong quachgia chunghoi hoada lotuc phapchinh daikieu dieuthuyen vansu taophi dangngai'],
-  [2, 'hahaudon truongbao bangduc taonhan quanhung hoahung quanbinh tuthu tieukieu chanco lulinh tuthinh congtontoan hahauuyen handuong tuvinh'],
-  [1, 'vucam chuthai mitruc'],
+  [6, 'lubu'],
+  [5, 'quanvu dongtrac chudu lucton nguyetanh lukhang lynho tangba vienthieu'],
+  [4, 'masieu tonkien trancung giahu luubi giacatluong bangthong taothao dienvi tonquyen chucdung mocloc'],
+  [3, 'huachu khuongduy camninh trinhpho hoangcai manhhoach lumong tonthuonghuong thaisutu tuanuc quachgia chunghoi phapchinh vansu taophi dangngai hoangtrung nguydien tuthu truonglieu truongcap tumay tuhoang lulinh congtontoan'],
+  [2, 'bangduc quanhung hoahung quanbinh tieukieu chanco tuthinh handuong tuvinh truongphi trieuvan nhactien tonsach lotuc daikieu dinhphung caothuan dieuthuyen nhanluong'],
+  [1, 'vucam chuthai mitruc hoada truongbao hahaudon hahauuyen taonhan'],
 ];
 export const PRICES: Record<string, number> = Object.fromEntries(RANKS.flatMap(([n, ids]) => ids.split(' ').map((id) => [id, n])));
 
@@ -77,12 +79,12 @@ export const STAGE_RULES: Record<string, StageRule> = Object.fromEntries(RULES.m
  * Số nhân đo bằng bot với nhiều kiểu đội khác nhau, xem tests/balance-league.test.ts.
  */
 export const STAGES: [chapter: string, rule: string, power: number][] = [
-  ['nguuchu', 'thuong', 1.7], ['duyenchau', 'vongua', 1.8], ['tythuy', 'nam', 2.9], ['huynhduong', 'chiaphe', 1.4], ['hoike', 'thanhnut', 1.4],
-  ['quando', 'muaten', 1.15], ['bacvong', 'hulua', 1.24], ['tuyenthanh', 'bongdem', 0.7], ['tanda', 'tuongkhien', 0.92], ['gianglang', 'xahauphuong', 1.15],
-  ['xichbich', 'chieu', 1.24], ['vaytieubai', 'giaplaca', 0.72], ['nhutu', 'khonglinh', 1.02], ['bachlang', 'gap', 1.04], ['phanthanh', 'duongxa', 0.78],
-  ['hopphi', 'nam', 1.93], ['osao', 'khocan', 0.5], ['bachde', 'camquat', 1.43], ['quanglang', 'vongua', 0.95], ['giamanh', 'vodanh', 0.6],
-  ['thachdinh', 'chiaphe', 1.3], ['lieudong', 'daycung', 1.25], ['nhaidinh', 'duonghep', 0.93], ['camdai', 'gap', 0.79], ['taylang', 'thanhnut', 1.5],
-  ['hoainam', 'khonglinh', 1.9], ['ngankhanh', 'hulua', 1.18], ['tacoc', 'duongxa', 1.95], ['vuxuong', 'tuongkhien', 1.55], ['truongan', 'thuong', 1.98],
+  ['nguuchu', 'thuong', 1.71], ['duyenchau', 'vongua', 1.84], ['tythuy', 'nam', 2.9], ['huynhduong', 'chiaphe', 1.4], ['hoike', 'thanhnut', 1.21],
+  ['quando', 'muaten', 1.22], ['bacvong', 'hulua', 1.31], ['tuyenthanh', 'bongdem', 0.73], ['tanda', 'tuongkhien', 0.94], ['gianglang', 'xahauphuong', 1.18],
+  ['xichbich', 'chieu', 1.23], ['vaytieubai', 'giaplaca', 0.73], ['nhutu', 'khonglinh', 1.05], ['bachlang', 'gap', 1.09], ['phanthanh', 'duongxa', 0.78],
+  ['hopphi', 'nam', 1.87], ['osao', 'khocan', 0.5], ['bachde', 'camquat', 1.61], ['quanglang', 'vongua', 0.95], ['giamanh', 'vodanh', 0.68],
+  ['thachdinh', 'chiaphe', 1.31], ['lieudong', 'daycung', 1.44], ['nhaidinh', 'duonghep', 1.04], ['camdai', 'gap', 0.79], ['taylang', 'thanhnut', 1.68],
+  ['hoainam', 'khonglinh', 2.04], ['ngankhanh', 'hulua', 1.29], ['tacoc', 'duongxa', 2.25], ['vuxuong', 'tuongkhien', 1.63], ['truongan', 'thuong', 1.99],
 ];
 export const LEAGUE_LENGTH = STAGES.length;
 

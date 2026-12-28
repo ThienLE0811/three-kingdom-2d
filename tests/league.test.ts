@@ -13,9 +13,9 @@ const ALL = Array.from({ length: LEAGUE_LENGTH }, (_, i) => stageOf(i + 1));
 const ruled = (rule: string) => ALL.find((s) => s.rule.id === rule)!;
 
 describe('số liệu', () => {
-  it('mỗi tướng của bốn phe có đúng một giá từ 1 đến 5, không có tên lạ', () => {
+  it('mỗi tướng của bốn phe có đúng một giá từ 1 đến 6, không có tên lạ', () => {
     expect(Object.keys(PRICES).sort()).toEqual([...LEAGUE_HEROES].sort());
-    for (const n of Object.values(PRICES)) expect(n >= 1 && n <= 5).toBe(true);
+    for (const n of Object.values(PRICES)) expect(n >= 1 && n <= 6).toBe(true);
   });
   it('liên kết khác phe: không phe nào tự có đủ người, lời tả đúng con số và đủ tên', () => {
     const ids = [...BONDS, ...CROSS_BONDS].map((b) => b.id);
@@ -42,7 +42,9 @@ describe('luật lập đội', () => {
   const s = ruled('thuong');
   it('vượt điểm, thừa người, hay chưa có ai thì chưa ra trận được', () => {
     expect(problemOf(s, [])).toContain('chưa có ai');
-    expect(problemOf(s, ['lubu', 'quanvu', 'dienvi', 'taothao', 'luubi'])).toContain('5 điểm');
+    const rich = ['lubu', 'quanvu', 'dienvi', 'taothao', 'luubi'];
+    expect(costOf(rich)).toBeGreaterThan(s.budget);
+    expect(problemOf(s, rich)).toContain(`vượt hạn mức ${costOf(rich) - s.budget} điểm`);
     expect(problemOf(s, LEAGUE_HEROES.filter((id) => PRICES[id] < 3 && !s.bosses.includes(id)).slice(0, 9))).toContain('thừa 1 người');
     expect(problemOf(s, ['lubu', 'quanvu', 'luubi', 'taothao'])).toBe('');
   });
