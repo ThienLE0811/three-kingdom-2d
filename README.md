@@ -53,6 +53,7 @@ npm run build    # ra thư mục dist/, đặt lên hosting tĩnh nào cũng đ�
 | Chuẩn bị hình của trận từng chút lúc còn ở bản đồ | `src/ui/prepare.ts`, `src/render/ahead.ts` |
 | Bảng xếp hạng | `src/cloud/board.ts`, `src/cloud/rank.ts`, `src/ui/boardDialog.ts` |
 | Lưu tiến độ theo tài khoản, mã tiến độ | `src/cloud/progress.ts`, `src/cloud/code.ts`, `src/ui/progressDialog.ts` |
+| Mã đội hình của Tụ nghĩa | `src/cloud/code.ts`, `src/ui/teamDialog.ts` |
 
 `src/sim` không phụ thuộc trình duyệt nên chạy được trong test. `tests/bot.ts` là một bot tự chơi: mỗi chương, bot phải thắng từ 2 sao trở lên (từ hồi 3 thì tính cả nâng cấp bằng sao), còn không đặt tướng nào thì phải thua. Sau khi chỉnh số, chạy `npm test` để biết chương nào đã thành quá khó hay quá dễ.
 
@@ -64,7 +65,7 @@ Nhân vật là mô hình 3D dựng bằng three.js từ `look` của từng tư
 2. Thêm hàm cùng `id` trong `SKILLS` (`src/sim/skills.ts`).
 3. Đưa `id` vào `unlocks` của một chương, hoặc vào `starters` của phe trong `factions.ts`.
 4. Thêm `id` vào `line` của phe: thứ tự xếp đội hình giúp người chơi, cũng là thứ tự bot dùng khi đo độ khó.
-5. Tướng của bốn phe đầu thì thêm giá chiêu mộ vào `RANKS` trong `src/data/league.ts`.
+5. Tướng của bốn phe đầu thì thêm giá chiêu mộ vào `RANKS` trong `src/data/league.ts`, và thêm `id` vào **cuối** `HERO_ORDER` trong `src/cloud/code.ts`. Đổi thứ tự ở đó sẽ làm hỏng các mã đội người chơi đã gửi cho nhau.
 
 Mã chương là khóa lưu tiến độ của người chơi, nên đừng đổi `id` của chương đã phát hành.
 

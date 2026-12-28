@@ -2,7 +2,7 @@ import { decodeProgress, encodeProgress } from '../cloud/code';
 import { hasCloud } from '../cloud/host';
 import { onSync, syncState, type SyncState } from '../cloud/progress';
 import { mergeProgress, save } from '../save';
-import { h, openDialog, setText } from './dom';
+import { copyField, h, openDialog, setText } from './dom';
 
 const SYNC_TEXT: Record<SyncState, string> = {
   loading: 'Đang đọc tiến độ trên tài khoản…',
@@ -20,20 +20,10 @@ export function openProgress(): void {
 
   const mine = h('input', { id: 'code-mine', readonly: true, class: 'code', onfocus: () => mine.select() });
   const copied = h('p', { class: 'code-note', role: 'status' });
-  async function copy(): Promise<void> {
-    try {
-      await navigator.clipboard.writeText(mine.value);
-      setText(copied, 'Đã sao chép mã.');
-    } catch {
-      mine.focus();
-      mine.select();
-      setText(copied, 'Trình duyệt không cho tự sao chép. Mã đã được bôi đen, bạn sao chép bằng tay nhé.');
-    }
-  }
 
   const own = h('div', {},
     h('label', { for: 'code-mine' }, 'Mã của bạn lúc này. Chơi thêm thì mã đổi, nên hãy lấy mã mới trước khi sang máy khác.'),
-    h('div', { class: 'code-row' }, mine, h('button', { class: 'btn', onclick: () => { void copy(); } }, 'Sao chép')), copied);
+    h('div', { class: 'code-row' }, mine, h('button', { class: 'btn', onclick: () => { void copyField(mine, copied); } }, 'Sao chép')), copied);
   const none = h('p', {}, 'Thắng trận đầu tiên là có mã để mang đi.');
   function drawCode(): void {
     const has = Object.keys(save.stars).length > 0;

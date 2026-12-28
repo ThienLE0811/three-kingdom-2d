@@ -12,6 +12,7 @@ import { fill, h, openDialog, setText } from './dom';
 import { prepareBattle } from './prepare';
 import { foeRow } from './squadDialog';
 import { pickSquad } from './squadPicker';
+import { openTeamCode } from './teamDialog';
 
 interface LeagueExits { go: (stage: Stage, squad: string[]) => void; cancel: () => void }
 
@@ -115,6 +116,13 @@ function gather(faction: Faction, exits: LeagueExits, no: number): void {
       ruleBox(s),
       h('div', { class: 'teams', role: 'group', 'aria-label': 'Đội đã lưu' }, ...slots),
       h('div', { class: 'team-tools' }, h('label', {}, 'Tên đội ', name),
+        h('button', { class: 'btn', onclick: () => openTeamCode(at, (slot, ids) => {
+          useTeam(at = slot);
+          setTeam(at, { ids });
+          picker.set(ids);
+          drawTeams();
+          say('Đã nhận đội', `${ids.map((id) => UNIT_BY_ID[id].name).join(', ')}, lưu ở ${teamsNow()[at].name}.`);
+        }) }, 'Mã đội'),
         h('button', { class: 'btn', onclick: () => {
           const ids = suggest(s, owned);
           setTeam(at, { ids });

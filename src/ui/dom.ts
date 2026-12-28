@@ -37,3 +37,15 @@ export function openDialog(cls: string, label: string, body: HTMLElement[], opts
 export function fill(el: HTMLElement, ...children: Child[]): void {
   el.replaceChildren(...children.filter((c): c is Node | string => !!c));
 }
+
+/** Sao chép mã trong ô, rồi báo kết quả vào `note`. */
+export async function copyField(field: HTMLInputElement, note: HTMLElement): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(field.value);
+    setText(note, 'Đã sao chép mã.');
+  } catch {
+    field.focus();
+    field.select();
+    setText(note, 'Trình duyệt không cho tự sao chép. Mã đã được bôi đen, bạn sao chép bằng tay nhé.');
+  }
+}
