@@ -67,7 +67,7 @@ export function openGuide(faction: Faction): void {
       h('li', {}, h('strong', {}, 'Tụ nghĩa. '), `Tự lập đội từ tướng đã mở của Ngụy, Thục, Ngô và Quần Hùng rồi đi qua ${LEAGUE_LENGTH} ải. Mỗi tướng tốn điểm chiêu mộ, đội phải trong hạn mức, cứ năm ải hạn mức lại tăng. Tướng khác phe đứng chung có liên kết riêng. Tướng đang là chủ tướng địch của ải thì không vào đội được. Bấm "Mã đội" để gửi đội cho bạn bè hoặc dùng đội của họ.`),
       h('li', {}, h('strong', {}, 'Thử thách ngày. '), 'Mỗi ngày một trận vô tận với hai luật lạ. Trà quán mời 12 tướng của Ngụy, Thục, Ngô và Quần Hùng, ai cũng chọn trong nhóm đó và gặp cùng những đợt quân. Ba tướng một phe đứng chung thì mạnh hơn. Trận đổi lúc 0 giờ, giờ Việt Nam.'),
       h('li', {}, h('strong', {}, 'Thành tựu. '), 'Có cả thành tựu theo điển tích, ví dụ thắng Xích Bích mà không dùng Gia Cát Lượng. Xem ở mục "Thành tựu".'),
-      hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận và điểm thử thách ngày với những người cùng mở trang này.')),
+      hasCloud() && h('li', {}, h('strong', {}, 'Xếp hạng. '), 'Ghi danh ở mục "Xếp hạng" để so kỷ lục vô tận, điểm thử thách ngày và thành tích Tụ nghĩa với những người cùng mở trang này.')),
     h('h2', {}, 'Quân địch'),
     h('ul', { class: 'plain-list' }, ...foes,
       h('li', {}, h('strong', {}, 'Xung xa. '), ENEMY_BY_ID.xungxa.hint)),

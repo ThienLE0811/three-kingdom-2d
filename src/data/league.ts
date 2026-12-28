@@ -85,3 +85,32 @@ export const STAGES: [chapter: string, rule: string, power: number][] = [
   ['hoainam', 'khonglinh', 1.9], ['ngankhanh', 'hulua', 1.18], ['tacoc', 'duongxa', 1.95], ['vuxuong', 'tuongkhien', 1.55], ['truongan', 'thuong', 1.98],
 ];
 export const LEAGUE_LENGTH = STAGES.length;
+
+/** Hạn mức điểm của ải `no`, đếm từ 1. */
+export const budgetOf = (no: number): number => BUDGETS[Math.floor((no - 1) / TIER_SIZE)];
+
+/** Điểm của đội rẻ nhất từng thắng mỗi ải, khóa là số thứ tự ải. */
+export type Lows = Record<string, number>;
+/** Thành tích để xếp hạng: đã qua bao nhiêu ải, và tổng điểm của các đội rẻ nhất. */
+export interface LeagueRecord { no: number; points: number }
+
+/** Ải đã qua mà chưa ghi điểm, vì thắng từ trước khi có bảng xếp hạng, thì tính bằng hạn mức. */
+export const leagueRecord = (no: number, lows: Lows = {}): LeagueRecord | undefined =>
+  no > 0 ? { no, points: Array.from({ length: no }, (_, i) => lows[i + 1] ?? budgetOf(i + 1)).reduce((a, b) => a + b, 0) } : undefined;
+
+/** Qua nhiều ải hơn thì hơn, bằng nhau thì ít điểm hơn là hơn. */
+export const leagueBeats = (a?: LeagueRecord, b?: LeagueRecord): boolean => !!a && (!b || a.no > b.no || (a.no === b.no && a.points < b.points));
+
+/** Dữ liệu tải về có thể sai, nên chỉ nhận ải có thật và điểm trong hạn mức. */
+export function readLows(raw: unknown): Lows {
+  if (!raw || typeof raw !== 'object') return {};
+  return Object.fromEntries(Object.entries(raw).filter(([k, n]) => {
+    const no = Number(k);
+    return String(no) === k && Number.isInteger(no) && no >= 1 && no <= LEAGUE_LENGTH && Number.isInteger(n) && n >= 1 && n <= budgetOf(no);
+  }));
+}
+
+export function readLeagueRecord(raw: unknown): LeagueRecord | undefined {
+  const { no, points } = (raw ?? {}) as Partial<LeagueRecord>;
+  return Number.isInteger(no) && no! >= 1 && no! <= LEAGUE_LENGTH && Number.isInteger(points) && points! >= no! && points! <= leagueRecord(no!)!.points ? { no: no!, points: points! } : undefined;
+}

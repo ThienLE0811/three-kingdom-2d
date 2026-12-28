@@ -86,8 +86,8 @@ Tiến độ luôn được lưu trong `localStorage` của trình duyệt. Ngo�
 
 | Tài liệu | Nội dung | Quyền |
 | --- | --- | --- |
-| `data/users/<id>/progress` | `{ stars, best, hard, daily, marks, trek, league, teams, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
-| `endless/<id>` | `{ best, daily }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
+| `data/users/<id>/progress` | `{ stars, best, hard, daily, marks, trek, league, leagueLow, teams, faction, squads, hardSquads, upgrades, chosen }` | chỉ chính người đó đọc và ghi |
+| `endless/<id>` | `{ best, daily, league }`, có tài liệu là đã ghi danh | ai cũng đọc, chính người đó và chủ trang ghi |
 
 Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cùng ngày thì cùng bản đồ, luật, tướng và đợt quân. Ngày đổi lúc 0 giờ Việt Nam. Vì vậy, sửa luật, danh sách tướng hay bản đồ rồi phát hành giữa ngày sẽ đổi luôn trận của hôm đó, còn điểm đã ghi vẫn giữ. `daily` chỉ giữ ngày chơi gần nhất: `{ day, score, streak }`, và không nằm trong mã tiến độ.
 
@@ -95,7 +95,7 @@ Thử thách ngày tính ra từ ngày (`dailyOf`), không cần máy chủ: cù
 
 `trek` là mức viễn chinh cao nhất đã đi trọn. Chuyến đang đi (`trekRun`) chỉ nằm trên máy đang chơi. Cả hai không có trong mã tiến độ. Mọi thứ của một chuyến bốc ra từ hạt giống của nó, nên mở lại trang không bốc lại được phần thưởng; đừng đổi `id` của bảo vật, kịch bản hay chuyện dọc đường đã phát hành, vì chuyến đang đi có món đó sẽ bị bỏ. Kịch bản đã đi trọn được ghi trong `marks` là `vc:<id>`. `tune` của kịch bản là hệ số sức địch đo bằng bot, để các kịch bản khó gần ngang nhau; đổi luật hay người dẫn đầu thì phải đo lại. Viễn chinh cũng không tính nâng cấp bằng sao.
 
-`league` là số ải Tụ nghĩa đã qua, `teams` là năm đội người chơi tự lập: `{ at, list: [{ name, ids }] }`, hai máy lệch nhau thì lấy lần sửa sau. Cả hai theo tài khoản nhưng không nằm trong mã tiến độ. Liên kết khác phe để riêng trong `CROSS_BONDS`, không vào `BONDS`, để các chế độ khác không bị đổi độ khó. Tụ nghĩa không tính nâng cấp bằng sao, nhưng có rẽ nhánh. Số cuối của mỗi ải trong `STAGES` là hệ số sức địch đo bằng bot với nhiều kiểu đội: ải đầu bot thắng khoảng 85%, ải cuối khoảng 45%. Đổi luật, giá tướng hay thứ tự ải thì phải đo lại.
+`league` là số ải Tụ nghĩa đã qua, `leagueLow` là điểm của đội rẻ nhất từng thắng mỗi ải, hai máy lệch nhau thì lấy số nhỏ hơn. Trên bảng xếp hạng, `league` là `{ no, points }`: ai qua nhiều ải hơn thì đứng trên, bằng nhau thì tổng điểm ít hơn đứng trên, ải chưa ghi điểm tính bằng hạn mức. `teams` là năm đội người chơi tự lập: `{ at, list: [{ name, ids }] }`, hai máy lệch nhau thì lấy lần sửa sau. Cả ba theo tài khoản nhưng không nằm trong mã tiến độ. Liên kết khác phe để riêng trong `CROSS_BONDS`, không vào `BONDS`, để các chế độ khác không bị đổi độ khó. Tụ nghĩa không tính nâng cấp bằng sao, nhưng có rẽ nhánh. Số cuối của mỗi ải trong `STAGES` là hệ số sức địch đo bằng bot với nhiều kiểu đội: ải đầu bot thắng khoảng 85%, ải cuối khoảng 45%. Đổi luật, giá tướng hay thứ tự ải thì phải đo lại.
 
 Nâng cấp mua bằng sao không nằm trong mã tiến độ: nạp mã xong thì có đủ sao để chọn lại. Vô tận không tính nâng cấp, để kỷ lục của mọi người so được với nhau. Bot đo độ khó chơi không nâng cấp ở hai hồi đầu. Từ hồi 3, trận được cân cho người có dùng sao: bot có nâng cấp phải được từ 2 sao, bot chưa nâng cấp gì vẫn phải thắng (riêng hồi 5 của Quần Hùng thì bot dùng một nửa số sao phải thắng).
 

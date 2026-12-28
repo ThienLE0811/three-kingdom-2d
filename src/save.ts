@@ -3,7 +3,7 @@ import { dailyBeats, joinDaily, type DailyRecord } from './data/day';
 import { FEATS, dueFeats, marksFrom, type Feat, type Fight, type Marks } from './data/feats';
 import { squadSize } from './data/hard';
 import { scenarioMark } from './data/scenarios';
-import { LEAGUE_LENGTH, TEAM_SLOTS } from './data/league';
+import { LEAGUE_LENGTH, TEAM_SLOTS, budgetOf, leagueRecord, readLows, type LeagueRecord, type Lows } from './data/league';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
 import { LEAGUE_HEROES, readTeams, type Team, type Teams } from './sim/league';
@@ -26,6 +26,8 @@ export interface Progress {
   trek?: number;
   /** Số ải Tụ nghĩa đã qua. */
   league?: number;
+  /** Điểm của đội rẻ nhất từng thắng mỗi ải Tụ nghĩa. Chỉ có giảm. */
+  leagueLow?: Lows;
   /** Các đội Tụ nghĩa người chơi tự lập. */
   teams?: Teams;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
@@ -143,12 +145,28 @@ export function recordTrek(level: number, scenario: string): void {
 /** Số ải đã qua, cũng là ải xa nhất đang mở trừ một. */
 export const leagueWins = (): number => Math.min(save.league ?? 0, LEAGUE_LENGTH);
 
-/** Qua một ải. Trả về true khi đây là lần đầu. */
-export function recordLeague(no: number): boolean {
-  if (no <= leagueWins()) return false;
-  save.league = no;
-  changed(false);
-  return true;
+export const leagueLows = (): Lows => readLows(save.leagueLow);
+export const myLeague = (): LeagueRecord | undefined => leagueRecord(leagueWins(), leagueLows());
+
+function lower(to: Lows, from: Lows): boolean {
+  let any = false;
+  for (const [no, n] of Object.entries(from)) if (n < (to[no] ?? Infinity)) {
+    to[no] = n;
+    any = true;
+  }
+  return any;
+}
+
+/** `first`: lần đầu qua ải này. `was`: mốc điểm cũ của ải, chỉ có khi lần này rẻ hơn. */
+export interface LeagueWin { first: boolean; was?: number }
+
+/** Qua một ải với đội tốn `points` điểm. */
+export function recordLeague(no: number, points: number): LeagueWin {
+  const first = no > leagueWins(), old = leagueLows()[no] ?? budgetOf(no);
+  if (first) save.league = no;
+  const less = lower(save.leagueLow ??= {}, { [no]: points });
+  if (first || less) changed(false);
+  return { first, was: !first && points < old ? old : undefined };
 }
 
 /** Tướng đã mở ở cả bốn phe. */
@@ -226,6 +244,7 @@ export function mergeProgress(from: Progress): number {
     save.league = from.league;
     joined = true;
   }
+  if (from.leagueLow && lower(save.leagueLow ??= {}, from.leagueLow)) joined = true;
   if (from.teams && from.teams.at > (save.teams?.at ?? 0)) {
     save.teams = from.teams;
     joined = true;
@@ -259,7 +278,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, league: own.league, teams: own.teams, team: own.team, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, league: own.league, leagueLow: own.leagueLow, teams: own.teams, team: own.team, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
   changed(true);
 }
 

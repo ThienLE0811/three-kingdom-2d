@@ -1,13 +1,17 @@
 /** Các hộp của Tụ nghĩa: chọn ải, tự lập đội theo điểm chiêu mộ, và kết quả sau mỗi ải. */
+import { board, joined, onBoard } from '../cloud/board';
+import { hasCloud } from '../cloud/host';
+import { LEAGUE } from '../cloud/rank';
 import { ENEMY_BY_ID } from '../data/enemies';
 import { HOUSES, rosterOf, type Faction } from '../data/factions';
 import { BUDGETS, CROSS_BONDS, LEAGUE_LENGTH, PRICES, STAGE_RULES, STAGES, TEAM_NAME, TIER_SIZE } from '../data/league';
 import type { Chapter } from '../data/types';
 import { UNIT_BY_ID } from '../data/units';
 import { portrait } from '../render/figures';
-import { leagueOwned, leagueWins, setTeam, teamIndex, teamsNow, useTeam } from '../save';
+import { leagueLows, leagueOwned, leagueWins, myLeague, setTeam, type LeagueWin, teamIndex, teamsNow, useTeam } from '../save';
 import type { Battle } from '../sim/battle';
 import { HOME, LEAGUE_BONDS, LEAGUE_HEROES, barOf, costOf, houseNames, problemOf, stageOf, suggest, type Stage } from '../sim/league';
+import { myRank, openBoard } from './boardDialog';
 import { fill, h, openDialog, setText } from './dom';
 import { prepareBattle } from './prepare';
 import { foeRow } from './squadDialog';
@@ -24,12 +28,24 @@ export function openLeague(faction: Faction, exits: LeagueExits, no?: number): v
   else stages(faction, exits, Math.min(leagueWins() + 1, LEAGUE_LENGTH));
 }
 
+/** Dòng thứ hạng tự cập nhật. `stop` gọi khi đóng hộp. */
+function rankLine(cls: string, text: (rank: string) => string): { el: HTMLElement; stop: () => void } {
+  const el = h('p', { class: cls, role: 'status' }), draw = () => setText(el, text(myRank(LEAGUE)));
+  draw();
+  return { el, stop: onBoard(draw) };
+}
+const boardButton = () => hasCloud() && h('button', { class: 'btn', onclick: () => openBoard(LEAGUE) }, 'Xếp hạng');
+
 const bossNames = (s: Stage) => s.bosses.map((id) => ENEMY_BY_ID[id].name).join(', ');
 const ruleBox = (s: Stage) => h('ul', { class: 'daily-rules' }, h('li', {}, h('strong', {}, s.rule.name), h('span', {}, s.rule.desc)));
 
 /** Ba mươi ải, xếp theo chặng năm ải một. */
 function stages(faction: Faction, exits: LeagueExits, first: number): void {
-  const won = leagueWins();
+  const won = leagueWins(), lows = leagueLows();
+  const rank = rankLine('daily-status', (r) => {
+    const mine = myLeague();
+    return mine ? `Đã qua ${mine.no}/${LEAGUE_LENGTH} ải, tổng ${mine.points} điểm${r && `, ${r}`}.` : 'Bạn chưa qua ải nào.';
+  });
   let chosen = first, taken = false;
   const nodes = STAGES.map((_, i) => {
     const no = i + 1, open = no <= won + 1, state = no <= won ? 'đã qua' : open ? 'đang chờ' : 'chưa mở';
@@ -43,7 +59,8 @@ function stages(faction: Faction, exits: LeagueExits, first: number): void {
       h('div', { class: 'stage-foes' }, ...s.bosses.map((id) => portrait(ENEMY_BY_ID[id].look!, 72, '#6e2b25'))),
       h('div', {},
         h('h3', {}, `Ải ${chosen}: ${c.name}`),
-        h('p', {}, `Ở ${c.place}. Chủ tướng địch: ${bossNames(s)}.`)),
+        h('p', {}, `Ở ${c.place}. Chủ tướng địch: ${bossNames(s)}.`),
+        !!lows[chosen] && h('p', { class: 'stage-low' }, `Đội rẻ nhất đã thắng: ${lows[chosen]}/${s.budget} điểm.`)),
       h('button', { class: 'btn primary big', autofocus: true, onclick: () => {
         taken = true;
         d.close();
@@ -54,12 +71,16 @@ function stages(faction: Faction, exits: LeagueExits, first: number): void {
   draw();
   const d: HTMLDialogElement = openDialog('sheet league', 'Tụ nghĩa', [
     h('header', {}, h('h2', {}, 'Tụ nghĩa'), h('button', { class: 'btn', onclick: () => d.close() }, 'Để sau')),
-    h('p', {}, `Tự lập đội từ tướng của cả bốn phe rồi đi qua ${LEAGUE_LENGTH} ải. Mỗi tướng tốn từ 1 đến 5 điểm chiêu mộ, tổng của đội phải trong hạn mức. Mỗi ải có luật riêng nên phải đổi đội dọc đường. Thua thì sửa đội rồi đánh lại, không mất gì. Nâng cấp bằng sao không tính.`),
+    h('p', {}, `Tự lập đội từ tướng của cả bốn phe rồi đi qua ${LEAGUE_LENGTH} ải. Mỗi tướng tốn từ 1 đến 5 điểm chiêu mộ, tổng của đội phải trong hạn mức. Mỗi ải có luật riêng nên phải đổi đội dọc đường. Thua thì sửa đội rồi đánh lại, không mất gì. Thắng lại ải cũ với đội rẻ hơn thì tổng điểm giảm, dễ leo hạng hơn. Nâng cấp bằng sao không tính.`),
+    h('div', { class: 'daily-now' }, rank.el, boardButton()),
     h('ol', { class: 'stage-list', 'aria-label': `Đã qua ${won} trên ${LEAGUE_LENGTH} ải` }, ...BUDGETS.map((budget, t) => h('li', {},
       h('span', { class: 'stage-tier' }, h('strong', {}, `Chặng ${t + 1}`), ` ${budget} điểm`),
       ...nodes.slice(t * TIER_SIZE, (t + 1) * TIER_SIZE)))),
     detail,
-  ], { onClose: () => { if (!taken) exits.cancel(); } });
+  ], { onClose: () => {
+    rank.stop();
+    if (!taken) exits.cancel();
+  } });
 }
 
 /** Các liên kết chỉ có ở đây, để biết mà gom người. */
@@ -134,24 +155,29 @@ function gather(faction: Faction, exits: LeagueExits, no: number): void {
   });
 }
 
-/** Hết một ải. `first` là lần đầu qua ải này. */
-export function leagueOver(s: Stage, battle: Battle, won: boolean, first: boolean, news: HTMLElement | null, exits: { map: () => void; again: () => void; gather: (no: number) => void }): void {
+/** Hết một ải. `win` bỏ trống khi thua. */
+export function leagueOver(s: Stage, squad: string[], battle: Battle, win: LeagueWin | null, news: HTMLElement | null, exits: { map: () => void; again: () => void; gather: (no: number) => void }): void {
   const leave = (fn: () => void) => () => { d.close(); fn(); };
-  const { place }: Chapter = s.chapter, last = s.no === LEAGUE_LENGTH, raised = won && first && !last && tierOf(s.no + 1) > tierOf(s.no);
+  const won = !!win, first = !!win?.first;
+  const { place }: Chapter = s.chapter, last = s.no === LEAGUE_LENGTH, raised = first && !last && tierOf(s.no + 1) > tierOf(s.no);
   const next = !last && stageOf(s.no + 1);
+  const rank = rankLine('result-rank', (r) => (r ? `Bạn đang ${r} ở Tụ nghĩa.` : board.phase === 'ready' && board.canWrite && !joined() ? 'Ghi danh ở bảng xếp hạng để so với người khác.' : ''));
   const d: HTMLDialogElement = openDialog('sheet result', won ? 'Qua ải' : 'Thành thất thủ', [
     h('h2', {}, won ? (last ? 'Bốn bể một lá cờ' : `Qua ải ${s.no}`) : 'Thành thất thủ'),
     h('p', {}, won
       ? `${place} còn ${battle.cityHp}/${battle.maxCity} độ bền.${last ? ` Bạn đã đi hết ${LEAGUE_LENGTH} ải với đội do chính mình lập.` : ''}`
       : `Bạn cầm cự được đến đợt ${battle.wave}/${battle.totalWaves}. Bạn không mất gì, sửa đội rồi thử lại. ${s.rule.id === STAGE_RULES.thuong.id ? '' : `Nhớ luật của ải: ${s.rule.desc}`}`),
+    won ? h('p', {}, `Đội của bạn tốn ${costOf(squad)}/${s.budget} điểm.${win.was ? ` Đây là mốc mới, mốc cũ là ${win.was} điểm.` : ''}`) : null,
+    won ? rank.el : null,
     raised ? h('p', { class: 'result-note' }, `Sang chặng mới, hạn mức tăng lên ${BUDGETS[tierOf(s.no + 1)]} điểm.`) : null,
     won && next ? h('p', { class: 'result-note' }, `Ải ${next.no}, ${next.chapter.name}. ${next.rule.name}: ${next.rule.desc}`) : null,
     news,
     h('div', { class: 'result-actions' },
       h('button', { class: 'btn', onclick: leave(exits.map) }, 'Về bản đồ'),
+      won && boardButton(),
       h('button', { class: 'btn', autofocus: won && last, onclick: leave(exits.again) }, 'Đánh lại'),
       won
         ? next && h('button', { class: 'btn primary', autofocus: true, onclick: leave(() => exits.gather(next.no)) }, `Sang ải ${next.no}`)
         : h('button', { class: 'btn primary', autofocus: true, onclick: leave(() => exits.gather(s.no)) }, 'Sửa đội')),
-  ].filter(Boolean) as HTMLElement[], { closable: false });
+  ].filter(Boolean) as HTMLElement[], { closable: false, onClose: rank.stop });
 }

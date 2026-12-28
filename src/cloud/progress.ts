@@ -7,7 +7,7 @@ import { dailyBeats, readDaily } from '../data/day';
 import { readMarks } from '../data/feats';
 import { HARD_SQUAD } from '../data/hard';
 import { SQUAD_SIZE, generalsIn } from '../data/squad';
-import { LEAGUE_LENGTH } from '../data/league';
+import { LEAGUE_LENGTH, readLows, type Lows } from '../data/league';
 import { TREK_LEVELS } from '../data/trek';
 import { readLevels, type Levels } from '../data/upgrades';
 import { CHOICES, mergeProgress, save, useAccount, type Progress } from '../save';
@@ -67,16 +67,18 @@ function readChosen(data: unknown): Record<string, number> {
 
 const readMark = (n: unknown, top: number): number | undefined => (Number.isInteger(n) && (n as number) > 0 ? Math.min(n as number, top) : undefined);
 
+const cheaper = (mine: Lows, theirs: Lows) => Object.entries(mine).some(([no, n]) => n < (theirs[no] ?? Infinity));
+
 /** Máy này có gì mà tài khoản chưa có không? */
 function ahead(theirs: Progress): boolean {
   return beats(save.stars, theirs.stars) || beats(save.best, theirs.best) || beats(save.hard ?? {}, theirs.hard ?? {}) || beats(save.chosen ?? {}, theirs.chosen ?? {}) || dailyBeats(save.daily, theirs.daily) || beats(save.marks ?? {}, theirs.marks ?? {}) || (save.trek ?? 0) > (theirs.trek ?? 0)
-    || (save.league ?? 0) > (theirs.league ?? 0) || (save.teams?.at ?? 0) > (theirs.teams?.at ?? 0)
+    || (save.league ?? 0) > (theirs.league ?? 0) || cheaper(readLows(save.leagueLow), theirs.leagueLow ?? {}) || (save.teams?.at ?? 0) > (theirs.teams?.at ?? 0)
     || CHOICES.some((kind) => FACTIONS.some((f) => save[kind]?.[f.id] && !theirs[kind]?.[f.id]));
 }
 
 function read(data: Record<string, unknown> | undefined): Progress {
   const faction = data?.faction as FactionId;
-  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), hard: readScores(data?.hard, 1), daily: readDaily(data?.daily), marks: readMarks(data?.marks), trek: readMark(data?.trek, TREK_LEVELS), league: readMark(data?.league, LEAGUE_LENGTH), teams: readTeams(data?.teams), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads, SQUAD_SIZE), hardSquads: readSquads(data?.hardSquads, HARD_SQUAD), upgrades: readUpgrades(data?.upgrades), chosen: readChosen(data?.chosen) };
+  return { stars: readScores(data?.stars, MAX_STARS), best: readScores(data?.best, MAX_BEST), hard: readScores(data?.hard, 1), daily: readDaily(data?.daily), marks: readMarks(data?.marks), trek: readMark(data?.trek, TREK_LEVELS), league: readMark(data?.league, LEAGUE_LENGTH), leagueLow: readLows(data?.leagueLow), teams: readTeams(data?.teams), faction: Object.hasOwn(FACTION_BY_ID, faction ?? '') ? faction : undefined, squads: readSquads(data?.squads, SQUAD_SIZE), hardSquads: readSquads(data?.hardSquads, HARD_SQUAD), upgrades: readUpgrades(data?.upgrades), chosen: readChosen(data?.chosen) };
 }
 
 const path = () => `data/users/${session!.me}/progress`;
@@ -111,7 +113,7 @@ export async function pushProgress(): Promise<void> {
         ...(save.daily && { daily: save.daily }),
         marks: save.marks ?? {},
         ...(save.trek && { trek: save.trek }),
-        ...(save.league && { league: save.league }),
+        ...(save.league && { league: save.league, leagueLow: readLows(save.leagueLow) }),
         ...(save.teams && { teams: save.teams }),
         ...(save.faction && { faction: save.faction }),
         ...Object.fromEntries(CHOICES.map((kind) => [kind, save[kind] ?? {}])),

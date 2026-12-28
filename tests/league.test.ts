@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ENEMY_BY_ID } from '../src/data/enemies';
 import { FACTION_BY_ID, HOUSES, HOUSE_BONDS, rosterOf } from '../src/data/factions';
-import { BUDGETS, CROSS_BONDS, LEAGUE_LENGTH, PRICES, STAGES, STAGE_RULES, TEAM_NAME, TEAM_SLOTS, TIER_SIZE } from '../src/data/league';
+import { BUDGETS, CROSS_BONDS, LEAGUE_LENGTH, leagueBeats, leagueRecord, readLeagueRecord, readLows, PRICES, STAGES, STAGE_RULES, TEAM_NAME, TEAM_SLOTS, TIER_SIZE } from '../src/data/league';
 import { PHASES } from '../src/data/phases';
 import { SQUAD_SIZE } from '../src/data/squad';
 import { BONDS, UNIT_BY_ID } from '../src/data/units';
@@ -100,6 +100,22 @@ describe('trận đánh', () => {
   });
 });
 
+describe('điểm xếp hạng', () => {
+  it('ải chưa ghi điểm tính bằng hạn mức, qua xa hơn thì hơn, bằng nhau thì ít điểm hơn', () => {
+    expect(leagueRecord(0)).toBeUndefined();
+    expect(leagueRecord(6)).toEqual({ no: 6, points: 5 * 20 + 22 });
+    expect(leagueRecord(6, { 1: 12, 6: 20, 9: 3 })).toEqual({ no: 6, points: 112 });
+    expect([leagueBeats({ no: 6, points: 122 }, { no: 5, points: 40 }), leagueBeats({ no: 5, points: 90 }, { no: 5, points: 91 }), leagueBeats({ no: 5, points: 90 }, { no: 5, points: 90 })]).toEqual([true, true, false]);
+    expect([leagueBeats(undefined, undefined), leagueBeats({ no: 1, points: 9 }), leagueBeats(undefined, { no: 1, points: 9 })]).toEqual([false, true, false]);
+  });
+  it('bỏ số liệu sai', () => {
+    expect(readLows({ 1: 12, 2: 21, 3: 0, 0: 5, 31: 9, '04': 9, x: 3, 5: '7', 6: 22 })).toEqual({ 1: 12, 6: 22 });
+    for (const bad of [null, 'x', 4]) expect(readLows(bad)).toEqual({});
+    expect(readLeagueRecord({ no: 3, points: 41 })).toEqual({ no: 3, points: 41 });
+    for (const bad of [null, {}, { no: 0, points: 0 }, { no: 31, points: 200 }, { no: 3, points: 61 }, { no: 3, points: 2 }, { no: 2.5, points: 9 }]) expect(readLeagueRecord(bad)).toBeUndefined();
+  });
+});
+
 describe('lưu đội', () => {
   async function fresh(data: object = {}) {
     vi.resetModules();
@@ -128,9 +144,19 @@ describe('lưu đội', () => {
     m.setTeam(1, { name: '  ' });
     expect(m.teamsNow().map((t) => t.name)).toEqual(['Đội 1', 'Đội 2', 'Đội 3', 'Đội 4', 'Đội 5']);
   });
+  it('thắng lại với đội rẻ hơn thì hạ tổng điểm, đắt hơn thì giữ mốc cũ', async () => {
+    const m = await fresh({ league: 2 });
+    expect(m.myLeague()).toEqual({ no: 2, points: 40 });
+    expect(m.recordLeague(1, 14)).toEqual({ first: false, was: 20 });
+    expect(m.recordLeague(1, 18)).toEqual({ first: false, was: undefined });
+    expect(m.recordLeague(3, 19)).toEqual({ first: true, was: undefined });
+    expect(m.myLeague()).toEqual({ no: 3, points: 14 + 20 + 19 });
+    m.mergeProgress({ stars: {}, best: {}, leagueLow: { 1: 16, 2: 11 } });
+    expect(m.leagueLows()).toEqual({ 1: 14, 2: 11, 3: 19 });
+  });
   it('gộp hai máy: ải lấy mốc xa hơn, đội lấy lần sửa sau', async () => {
     const m = await fresh({ league: 4 });
-    expect([m.recordLeague(4), m.recordLeague(5), m.leagueWins()]).toEqual([false, true, 5]);
+    expect([m.recordLeague(4, 20).first, m.recordLeague(5, 20).first, m.leagueWins()]).toEqual([false, true, 5]);
     m.setTeam(0, { ids: ['quanvu'] });
     const mine = m.save.teams!;
     m.mergeProgress({ stars: {}, best: {}, league: 3, teams: { at: 1, list: [{ name: 'Cũ', ids: [] }] } });

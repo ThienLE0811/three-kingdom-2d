@@ -4,7 +4,7 @@
  */
 import { ENEMY_BY_ID } from '../data/enemies';
 import { FACTION_BY_ID, HOUSES, HOUSE_BONDS, HOUSE_UNITS, rosterOf, type Faction, type FactionId } from '../data/factions';
-import { BUDGETS, CROSS_BONDS, PRICES, STAGES, STAGE_RULES, TEAM_NAME, TEAM_SLOTS, TIER_SIZE, type StageRule } from '../data/league';
+import { CROSS_BONDS, PRICES, STAGES, STAGE_RULES, TEAM_NAME, TEAM_SLOTS, budgetOf, type StageRule } from '../data/league';
 import { SQUAD_SIZE } from '../data/squad';
 import { ROLE_NAME, type Chapter, type Role } from '../data/types';
 import { UNIT_BY_ID, type Bond } from '../data/units';
@@ -34,7 +34,7 @@ export const HOME: Record<string, FactionId> = Object.fromEntries(LEAGUE_HEROES.
 export function stageOf(no: number): Stage {
   const [id, ruleId, power] = STAGES[no - 1], c = CHAPTERS[id], rule = STAGE_RULES[ruleId], swap = rule.swap ?? {};
   return {
-    no, rule, budget: BUDGETS[Math.floor((no - 1) / TIER_SIZE)], size: rule.squad ?? SQUAD_SIZE,
+    no, rule, budget: budgetOf(no), size: rule.squad ?? SQUAD_SIZE,
     chapter: { ...c, hpMul: (c.trekHp ?? c.hpMul) * power, atkMul: c.atkMul * power, waves: c.waves.map((w) => w.map((g) => ({ ...g, type: swap[g.type] ?? g.type }))) },
     bosses: [...new Set(c.waves.flat().map((g) => g.type).filter((t) => ENEMY_BY_ID[t].boss))],
   };

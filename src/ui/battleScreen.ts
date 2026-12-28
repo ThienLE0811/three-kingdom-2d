@@ -9,7 +9,7 @@ import { UNIT_BY_ID } from '../data/units';
 import { dailySquad, type Daily } from '../sim/daily';
 import { debutIn } from '../sim/endless';
 import { firstBattleTip } from '../sim/tips';
-import { leagueBattle, leagueSoldiers, type Stage } from '../sim/league';
+import { costOf, leagueBattle, leagueSoldiers, type Stage } from '../sim/league';
 import { boostText, chapterOf, flee, soldiersOf, trekBattle, win, type Trek } from '../sim/trek';
 import { TREK_LENGTH } from '../data/trek';
 import { Battle, ROWS, STEP, levelAtk, upgradeCost, type BattleEvent, type Enemy, type Unit } from '../sim/battle';
@@ -492,7 +492,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     if (trek && next?.done) recordTrek(trek.level, trek.scenario);
     // Hết chuyến thì mở sẵn một chuyến mới: đi trọn thì ở mức kế, thành vỡ thì ở mức cũ.
     if (trek) setTrek(next && !next.done ? next.trek : freshTrek(trek.level + (won ? 1 : 0), faction, trek.scenario));
-    const passed = !!league && won && recordLeague(league.stage.no);
+    const passed = league && won ? recordLeague(league.stage.no, costOf(league.squad)) : null;
     const story = won && mode === 'story';
     const fresh = story && !save.stars[chapter.id] ? chapter.unlocks : [];
     if (won && hard) recordHard(chapter.id);
@@ -512,7 +512,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     setTimeout(() => {
       if (!alive) return;
       playMusic('calm');
-      if (league) leagueOver(league.stage, battle, won, passed, earned, { map: exits.map, again: () => exits.play(index, mode), gather: (no) => exits.march(no, mode) });
+      if (league) leagueOver(league.stage, league.squad, battle, passed, earned, { map: exits.map, again: () => exits.play(index, mode), gather: (no) => exits.march(no, mode) });
       else if (trek && next && !next.done) exits.onward?.(earned);
       else if (trek) trekOver(next?.trek ?? trek, won, save.trek !== best, earned, { map: exits.map, again: () => exits.march(index, mode) });
       else if (endless) endlessResult();

@@ -1,10 +1,10 @@
 import { dayLabel, today } from '../data/day';
 import { FACTIONS } from '../data/factions';
 import { board, joinBoard, joined, leaveBoard, namesOf, onBoard } from '../cloud/board';
-import { ALL_MAPS, DAILY, rankPlayers, visibleRows } from '../cloud/rank';
+import { ALL_MAPS, DAILY, LEAGUE, rankPlayers, visibleRows } from '../cloud/rank';
 import { fill, h, openDialog, setText } from './dom';
 
-/** Hạng của người chơi ở một bản đồ hoặc ở thử thách hôm nay, bỏ trống khi chưa có. */
+/** Hạng của người chơi ở một bản đồ, ở thử thách hôm nay hoặc ở Tụ nghĩa, bỏ trống khi chưa có. */
 export function myRank(map: string): string {
   const rows = rankPlayers(board.players, map, today());
   const mine = rows.find((r) => r.id === board.me);
@@ -14,10 +14,12 @@ export function myRank(map: string): string {
 export function openBoard(map: string): void {
   const select = h('select', { id: 'board-map', onchange: () => { void draw(); } },
     h('option', { value: DAILY }, `Thử thách hôm nay (${dayLabel(today())})`),
+    h('option', { value: LEAGUE }, 'Tụ nghĩa'),
     h('option', { value: ALL_MAPS }, 'Vô tận: cộng mọi bản đồ'),
     ...FACTIONS.map((f) => h('optgroup', { label: `Phe ${f.name}` }, ...f.chapters.map((c) => h('option', { value: c.id }, c.place)))));
   select.value = map;
   const note = h('p', { class: 'board-note', role: 'status' });
+  const how = h('p', { class: 'board-how' }, 'Ai qua nhiều ải hơn thì đứng trên. Bằng nhau thì so tổng điểm chiêu mộ của đội rẻ nhất từng thắng ở mỗi ải, ít hơn đứng trên.');
   const list = h('ol', { class: 'board-list' });
   const member = h('div', { class: 'board-member' });
 
@@ -25,6 +27,7 @@ export function openBoard(map: string): void {
   async function draw(): Promise<void> {
     const mine = ++turn;
     drawMember();
+    how.hidden = select.value !== LEAGUE;
     const rows = visibleRows(rankPlayers(board.players, select.value, today()), board.me);
     setText(note, noteText(rows.length));
     const names = rows.length ? await namesOf(rows.map((r) => r.id)) : {};
@@ -32,14 +35,14 @@ export function openBoard(map: string): void {
     fill(list, ...rows.map((r) => h('li', { class: r.id === board.me ? 'me' : '' },
       h('span', { class: 'board-rank' }, String(r.rank)),
       h('span', { class: 'board-name' }, names[r.id], r.id === board.me && ' (bạn)'),
-      h('span', { class: 'board-score' }, `${r.score} đợt`))));
+      h('span', { class: 'board-score' }, r.points === undefined ? `${r.score} đợt` : `${r.score} ải, ${r.points} điểm`))));
   }
 
   function noteText(count: number): string {
     if (board.phase === 'off') return 'Không kết nối được bảng xếp hạng. Hãy đăng nhập claude.ai rồi mở lại trang. Kỷ lục của bạn vẫn lưu trên máy này.';
     if (board.slow) return count ? 'Mạng đang chậm, thứ hạng có thể chưa mới nhất.' : 'Chưa tải được bảng xếp hạng, vẫn đang thử lại.';
     if (board.phase === 'loading') return 'Đang tải bảng xếp hạng…';
-    return count ? '' : select.value === DAILY ? 'Hôm nay chưa ai lên bảng.' : 'Chưa ai lên bảng ở đây.';
+    return count ? '' : select.value === DAILY ? 'Hôm nay chưa ai lên bảng.' : select.value === LEAGUE ? 'Chưa ai qua ải nào.' : 'Chưa ai lên bảng ở đây.';
   }
 
   // Chỉ dựng lại khi trạng thái đổi, để nút đang được chọn bằng bàn phím không mất tiêu điểm.
@@ -53,10 +56,10 @@ export function openBoard(map: string): void {
     if (kind === 'none') fill(member);
     else if (kind === 'view') fill(member, h('p', {}, 'Tài khoản này chỉ xem được bảng. Muốn ghi danh, hãy nhờ chủ trang cấp quyền Contributor.'));
     else if (kind === 'out') fill(member,
-      h('p', {}, 'Ghi danh thì mọi kỷ lục vô tận và điểm thử thách ngày của bạn, cả cũ lẫn mới, sẽ tự lên bảng. Ai mở được trang này đều thấy tên tài khoản claude.ai của bạn.'),
+      h('p', {}, 'Ghi danh thì mọi kỷ lục vô tận, điểm thử thách ngày và thành tích Tụ nghĩa của bạn, cả cũ lẫn mới, sẽ tự lên bảng. Ai mở được trang này đều thấy tên tài khoản claude.ai của bạn.'),
       error, h('button', { class: 'btn primary', disabled: board.busy, onclick: joinBoard }, board.busy ? 'Đang ghi danh…' : 'Ghi danh'));
     else fill(member,
-      h('p', {}, 'Bạn đã ghi danh. Kỷ lục mới sẽ tự lên bảng.'),
+      h('p', {}, 'Bạn đã ghi danh. Kỷ lục mới ở vô tận, thử thách ngày và Tụ nghĩa sẽ tự lên bảng.'),
       error, h('button', { class: 'btn', disabled: board.busy, onclick: leaveBoard }, board.busy ? 'Đang rút tên…' : 'Rút tên'));
   }
 
@@ -64,7 +67,7 @@ export function openBoard(map: string): void {
   const d = openDialog('sheet board', 'Bảng xếp hạng', [
     h('header', {}, h('h2', {}, 'Bảng xếp hạng'), h('button', { class: 'btn', onclick: () => d.close() }, 'Đóng')),
     h('label', { class: 'board-pick', for: 'board-map' }, 'Xếp theo ', select),
-    note, list, member,
+    how, note, list, member,
   ], { onClose: stop });
   void draw();
 }

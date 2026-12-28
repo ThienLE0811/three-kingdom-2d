@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS } from '../src/data/factions';
 import { upgradesOf } from '../src/data/upgrades';
 import { CODE_ORDER, decodeProgress, encodeProgress } from '../src/cloud/code';
-import { ALL_MAPS, DAILY, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
+import { ALL_MAPS, DAILY, LEAGUE, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
 import { readScores } from '../src/cloud/scores';
 
 const ids = FACTIONS.flatMap((f) => f.chapters.map((c) => c.id));
@@ -67,6 +67,11 @@ describe('xếp hạng', () => {
     const list = [on('a', '2026-12-26', 9), on('b', '2026-12-25', 30), on('c', '2026-12-26', 14), { id: 'd', best: { holao: 60 } }];
     expect(rankPlayers(list, DAILY, '2026-12-26').map((r) => [r.id, r.score])).toEqual([['c', 14], ['a', 9]]);
     expect(rankPlayers(list, DAILY)).toEqual([]);
+  });
+  it('Tụ nghĩa: nhiều ải đứng trước, bằng ải thì ít điểm đứng trước, bằng cả hai thì đồng hạng', () => {
+    const on = (id: string, no: number, points: number): Player => ({ id, best: {}, league: { no, points } });
+    const list = [on('a', 7, 140), on('b', 9, 190), on('c', 7, 120), on('d', 7, 140), { id: 'e', best: { holao: 60 } }];
+    expect(rankPlayers(list, LEAGUE).map((r) => [r.id, r.rank, r.score, r.points])).toEqual([['b', 1, 9, 190], ['c', 2, 7, 120], ['a', 3, 7, 140], ['d', 3, 7, 140]]);
   });
   it('luôn thấy dòng của mình', () => {
     const rows = rankPlayers(players, 'holao');
@@ -273,6 +278,35 @@ describe('kho dữ liệu chung', () => {
     // Trận bắt đầu từ hôm trước kết thúc muộn thì không kéo ngày lùi lại.
     b.recordDaily('2026-12-26', 40);
     expect(b.save.daily).toEqual(next);
+  });
+
+  it('Tụ nghĩa: số ải, điểm và đội theo tài khoản, ghi danh thì lên bảng, máy cũ hơn không kéo thành tích xuống', async () => {
+    const a = await machine(fakeCloud(docs, 'u1'));
+    await a.connectCloud();
+    a.recordLeague(1, 15);
+    a.recordLeague(2, 20);
+    a.setTeam(0, { name: 'Hổ Lao', ids: ['quanvu', 'lubu'] });
+    await settle();
+    expect(docs.has('endless/u1')).toBe(false);
+    await a.joinBoard();
+    expect(docs.get('endless/u1')).toEqual({ best: {}, league: { no: 2, points: 35 } });
+    expect(docs.get('data/users/u1/progress')).toMatchObject({ league: 2, leagueLow: { 1: 15, 2: 20 } });
+
+    // Máy B chơi lúc mất mạng: qua ải 1 rẻ hơn, chưa biết ải 2.
+    const b = await machine(fakeCloud(docs, 'u1'));
+    b.recordLeague(1, 11);
+    await b.connectCloud();
+    await settle();
+    await settle();
+    expect(b.myLeague()).toEqual({ no: 2, points: 31 });
+    expect(b.teamsNow()[0].ids).toEqual(['quanvu', 'lubu']);
+    expect(docs.get('endless/u1')).toEqual({ best: {}, league: { no: 2, points: 31 } });
+    // Lập kỷ lục khác thì thành tích Tụ nghĩa vẫn còn trên bảng.
+    b.recordEndless('holao', 8);
+    await settle();
+    expect(docs.get('endless/u1')).toEqual({ best: { holao: 8 }, league: { no: 2, points: 31 } });
+    b.useAccount('u2');
+    expect(b.myLeague()).toBeUndefined();
   });
 
   it('thành tựu: hai máy gộp lại, đủ thì tự đạt, tài khoản khác không thấy', async () => {
