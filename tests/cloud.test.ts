@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FACTIONS } from '../src/data/factions';
 import { upgradesOf } from '../src/data/upgrades';
 import { CODE_ORDER, decodeProgress, encodeProgress } from '../src/cloud/code';
-import { ALL_MAPS, DAILY, LEAGUE, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
+import { ALL_MAPS, DAILY, LEAGUE, WEEKLY, rankPlayers, visibleRows, type Player } from '../src/cloud/rank';
 import { readScores } from '../src/cloud/scores';
 
 const ids = FACTIONS.flatMap((f) => f.chapters.map((c) => c.id));
@@ -72,6 +72,12 @@ describe('xếp hạng', () => {
     const on = (id: string, no: number, points: number): Player => ({ id, best: {}, league: { no, points } });
     const list = [on('a', 7, 140), on('b', 9, 190), on('c', 7, 120), on('d', 7, 140), { id: 'e', best: { holao: 60 } }];
     expect(rankPlayers(list, LEAGUE).map((r) => [r.id, r.rank, r.score, r.points])).toEqual([['b', 1, 9, 190], ['c', 2, 7, 120], ['a', 3, 7, 140], ['d', 3, 7, 140]]);
+  });
+  it('Tụ nghĩa tuần: chỉ tính điểm của tuần đang xem', () => {
+    const on = (id: string, week: string, no: number, points: number): Player => ({ id, best: {}, league: { no: 30, points: 90 }, weekly: { week, no, points } });
+    const list = [on('a', '2026-12-28', 2, 30), on('b', '2026-12-21', 5, 60), on('c', '2026-12-28', 2, 25), on('d', '2026-12-28', 3, 60), { id: 'e', best: {}, league: { no: 30, points: 90 } }];
+    expect(rankPlayers(list, WEEKLY, '2027-01-01').map((r) => [r.id, r.rank, r.score, r.points])).toEqual([['d', 1, 3, 60], ['c', 2, 2, 25], ['a', 3, 2, 30]]);
+    expect(rankPlayers(list, WEEKLY, '2027-01-04')).toEqual([]);
   });
   it('luôn thấy dòng của mình', () => {
     const rows = rankPlayers(players, 'holao');
@@ -307,6 +313,35 @@ describe('kho dữ liệu chung', () => {
     expect(docs.get('endless/u1')).toEqual({ best: { holao: 8 }, league: { no: 2, points: 31 } });
     b.useAccount('u2');
     expect(b.myLeague()).toBeUndefined();
+  });
+
+  it('Tụ nghĩa tuần: lên tài khoản và lên bảng, hai máy gộp từng ải, tuần mới thay tuần cũ', async () => {
+    const week = '2026-12-28', next = '2027-01-04';
+    const a = await machine(fakeCloud(docs, 'u1'));
+    await a.connectCloud();
+    await a.joinBoard();
+    a.recordWeek(week, 1, 15);
+    a.recordWeek(week, 2, 20);
+    await settle();
+    expect(docs.get('data/users/u1/progress')).toMatchObject({ weekly: { week, lows: { 1: 15, 2: 20 } } });
+    expect(docs.get('endless/u1')).toEqual({ best: {}, weekly: { week, no: 2, points: 35 } });
+    const b = await machine(fakeCloud(docs, 'u1'));
+    b.recordWeek(week, 1, 11);
+    await b.connectCloud();
+    await settle();
+    await settle();
+    expect(docs.get('endless/u1')).toEqual({ best: {}, weekly: { week, no: 2, points: 31 } });
+    b.recordEndless('holao', 8);
+    b.recordWeek(next, 1, 19);
+    await settle();
+    expect(docs.get('endless/u1')).toEqual({ best: { holao: 8 }, weekly: { week: next, no: 1, points: 19 } });
+    // Máy A còn giữ điểm tuần cũ, chơi tiếp thì nhận tuần mới chứ không kéo ngược lại.
+    a.recordWin('holao', 2);
+    await settle();
+    expect(docs.get('endless/u1')).toMatchObject({ weekly: { week: next, no: 1, points: 19 } });
+    expect(a.save.weekly).toEqual({ week: next, lows: { 1: 19 } });
+    b.useAccount('u2');
+    expect([b.save.weekly, b.save.weekTeam]).toEqual([undefined, undefined]);
   });
 
   it('thành tựu: hai máy gộp lại, đủ thì tự đạt, tài khoản khác không thấy', async () => {

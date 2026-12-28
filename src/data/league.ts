@@ -74,11 +74,13 @@ const RULES: StageRule[] = [
 ];
 export const STAGE_RULES: Record<string, StageRule> = Object.fromEntries(RULES.map((r) => [r.id, r]));
 
+export type StageRow = [chapter: string, rule: string, power: number];
+
 /**
  * Ba mươi ải: bản đồ, luật, và máu cùng sức đánh của địch nhân lên bấy nhiêu lần so với trận gốc.
  * Số nhân đo bằng bot với nhiều kiểu đội khác nhau, xem tests/balance-league.test.ts.
  */
-export const STAGES: [chapter: string, rule: string, power: number][] = [
+export const STAGES: StageRow[] = [
   ['nguuchu', 'thuong', 1.71], ['duyenchau', 'vongua', 1.84], ['tythuy', 'nam', 2.9], ['huynhduong', 'chiaphe', 1.4], ['hoike', 'thanhnut', 1.21],
   ['quando', 'muaten', 1.22], ['bacvong', 'hulua', 1.31], ['tuyenthanh', 'bongdem', 0.73], ['tanda', 'tuongkhien', 0.94], ['gianglang', 'xahauphuong', 1.18],
   ['xichbich', 'chieu', 1.23], ['vaytieubai', 'giaplaca', 0.73], ['nhutu', 'khonglinh', 1.05], ['bachlang', 'gap', 1.09], ['phanthanh', 'duongxa', 0.78],

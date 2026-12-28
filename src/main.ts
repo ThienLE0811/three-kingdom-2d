@@ -8,6 +8,7 @@ import './styles.css';
 import { FACTION_BY_ID, type FactionId } from './data/factions';
 import type { Mode } from './data/hard';
 import { today } from './data/day';
+import { weekOf } from './data/week';
 import { dailyOf, type Daily } from './sim/daily';
 import { campaignScreen } from './ui/campaignScreen';
 import { battleScreen } from './ui/battleScreen';
@@ -17,6 +18,7 @@ import { openTrek } from './ui/trekDialog';
 import { openLeague } from './ui/leagueDialog';
 import type { Trek } from './sim/trek';
 import type { Stage } from './sim/league';
+import { weekPlan } from './sim/week';
 import { prepareBattle } from './ui/prepare';
 import { factionScreen } from './ui/factionScreen';
 import { onProgress, persist, save } from './save';
@@ -81,8 +83,10 @@ function playLeague(stage: Stage, squad: string[]): void {
   leave();
   screen = 'battle';
   unlockAudio();
-  const map = () => showMap();
-  leave = battleScreen(app, current(), 0, 'league', { map, play: () => playLeague(stage, squad), march: (no) => openLeague(current(), { go: playLeague, cancel: map }, no) }, { league: { stage, squad } });
+  const { week } = stage, map = () => showMap(), march = (no: number) => openLeague(current(), { go: playLeague, cancel: map }, no, week);
+  // Qua đêm Chủ nhật thì "Đánh lại" mở đề của tuần mới. Lính của tuần theo phe chung cho mọi người.
+  const again = () => (week && week !== weekOf(today()) ? march(stage.no) : playLeague(stage, squad));
+  leave = battleScreen(app, week ? weekPlan(week).faction : current(), 0, 'league', { map, play: again, march }, { league: { stage, squad } });
 }
 
 /** Thử thách của hôm nay: xem luật, chọn tướng rồi vào trận. */

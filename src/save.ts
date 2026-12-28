@@ -6,6 +6,7 @@ import { scenarioMark } from './data/scenarios';
 import { LEAGUE_LENGTH, TEAM_SLOTS, budgetOf, leagueRecord, readLows, type LeagueRecord, type Lows } from './data/league';
 import { fitSquad, generalsIn, hasLeft } from './data/squad';
 import { UNIT_BY_ID } from './data/units';
+import { joinWeek, readWeek, weekBeats, type WeekRecord } from './data/week';
 import { LEAGUE_HEROES, readTeams, type Team, type Teams } from './sim/league';
 import { readTrek, type Trek } from './sim/trek';
 import { NO_PERKS, perksOf, readLevels, spentOn, type Levels, type Perks, type Upgrade } from './data/upgrades';
@@ -28,6 +29,8 @@ export interface Progress {
   league?: number;
   /** Điểm của đội rẻ nhất từng thắng mỗi ải Tụ nghĩa. Chỉ có giảm. */
   leagueLow?: Lows;
+  /** Thành tích Tụ nghĩa của tuần chơi gần nhất. */
+  weekly?: WeekRecord;
   /** Các đội Tụ nghĩa người chơi tự lập. */
   teams?: Teams;
   /** Phe đang chơi; bỏ trống khi chưa chọn lần nào. */
@@ -56,6 +59,8 @@ interface SaveData extends Progress {
   dailySquad?: { day: string; ids: string[] };
   /** Chuyến viễn chinh đang đi, chỉ có trên máy này. */
   trekRun?: Trek;
+  /** Đội cho Tụ nghĩa tuần, chỉ dùng trong tuần đó. */
+  weekTeam?: { week: string; ids: string[] };
   /** Đội Tụ nghĩa đang dùng, chỉ nhớ trên máy này. */
   team?: number;
   /** Tài khoản mà bản lưu này thuộc về; bỏ trống khi chưa từng kết nối. */
@@ -169,6 +174,27 @@ export function recordLeague(no: number, points: number): LeagueWin {
   return { first, was: !first && points < old ? old : undefined };
 }
 
+/** Thành tích của tuần này, bỏ trống khi chưa qua ải nào. */
+export function weekNow(week: string): WeekRecord | undefined {
+  const r = readWeek(save.weekly);
+  return r?.week === week ? r : undefined;
+}
+
+/** Qua một ải của tuần. Trận bắt đầu từ tuần trước mà nay đã có điểm tuần mới thì thôi. */
+export function recordWeek(week: string, no: number, points: number): LeagueWin {
+  const mine = readWeek(save.weekly), old = mine?.week === week ? mine.lows[no] : undefined, now = { week, lows: { [no]: points } };
+  if (weekBeats(now, mine)) {
+    save.weekly = joinWeek(mine, now);
+    changed(false);
+  }
+  return { first: old === undefined, was: old !== undefined && points < old ? old : undefined };
+}
+
+export function setWeekTeam(week: string, ids: string[]): void {
+  save.weekTeam = { week, ids };
+  persist();
+}
+
 /** Tướng đã mở ở cả bốn phe. */
 export function leagueOwned(): string[] {
   const all = new Set(HOUSES.flatMap(ownedUnits));
@@ -245,6 +271,10 @@ export function mergeProgress(from: Progress): number {
     joined = true;
   }
   if (from.leagueLow && lower(save.leagueLow ??= {}, from.leagueLow)) joined = true;
+  if (weekBeats(from.weekly, readWeek(save.weekly))) {
+    save.weekly = joinWeek(readWeek(save.weekly), from.weekly);
+    joined = true;
+  }
   if (from.teams && from.teams.at > (save.teams?.at ?? 0)) {
     save.teams = from.teams;
     joined = true;
@@ -278,7 +308,7 @@ export function useAccount(id: string): void {
   }
   write(`${KEY}:${save.account}`, save);
   const own = read(`${KEY}:${id}`);
-  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, league: own.league, leagueLow: own.leagueLow, teams: own.teams, team: own.team, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
+  Object.assign(save, { stars: own.stars ?? {}, best: own.best ?? {}, hard: own.hard, marks: own.marks, daily: own.daily, dailySquad: own.dailySquad, trek: own.trek, trekRun: own.trekRun, league: own.league, leagueLow: own.leagueLow, weekly: own.weekly, weekTeam: own.weekTeam, teams: own.teams, team: own.team, faction: own.faction, squads: own.squads, hardSquads: own.hardSquads, upgrades: own.upgrades, chosen: own.chosen, account: id });
   changed(true);
 }
 

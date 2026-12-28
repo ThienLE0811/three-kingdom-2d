@@ -9,6 +9,8 @@ import { UNIT_BY_ID } from '../src/data/units';
 import { accept, bondsAmong, choicesOf, depart, newTrek, offersOf, outcomeOf, recruits, settle, sizeOf, takeRoad, trekBattle, win } from '../src/sim/trek';
 import { LEAGUE_HEROES, leagueBattle, stageOf, suggest, type Stage } from '../src/sim/league';
 import { TIER_SIZE } from '../src/data/league';
+import { WEEKS } from '../src/data/weeks';
+import { weekPlan } from '../src/sim/week';
 import type { UnitDef } from '../src/data/types';
 
 export function rosterFor(chapterIndex: number, f: Faction = FACTION_BY_ID.thuc): string[] {
@@ -183,4 +185,17 @@ export function checkLeague(from: number, to: number): void {
     expect(won.size).toBe(2);
     expect(playLeague(s, leagueTeam(s, 0), 1, false).state).toBe('lost');
   }, 60_000);
+}
+
+/** Đề tuần nào cũng qua được cả năm ải với tướng của tuần. Chia `parts` phần để chạy cùng lúc. */
+export function checkWeeks(part: number, parts: number): void {
+  for (let i = part; i < WEEKS.length; i += parts) {
+    const w = weekPlan(new Date(Date.UTC(2026, 11, 28 + i * 7)).toISOString().slice(0, 10));
+    test(`tuần ${w.week}: ải nào cũng có đội qua được`, () => {
+      for (const s of w.stages) {
+        const won = Array.from({ length: 12 }, (_, seed) => seed).some((seed) => playLeague(s, leagueTeam(s, seed, w.heroes), seed).state === 'won');
+        expect(won, `ải ${s.no}`).toBe(true);
+      }
+    }, 60_000);
+  }
 }

@@ -18,7 +18,7 @@ import { enemyLook, portrait, preparePortrait } from '../render/figures';
 import { playEvent, playUi, unlockAudio } from '../audio';
 import { playMusic } from '../music';
 import { musicOn, toggleMusic, toggleSound } from './sound';
-import { enlist, fieldedUnits, holdTrek, perksFor, persist, recordDaily, recordEndless, recordFight, recordHard, recordLeague, recordTrek, recordWin, save, setTrek, squadOf, starsLeft, wonHard } from '../save';
+import { enlist, fieldedUnits, holdTrek, perksFor, persist, recordDaily, recordEndless, recordFight, recordHard, recordTrek, recordWin, save, setTrek, squadOf, starsLeft, wonHard } from '../save';
 import { fill, h, openDialog, setText, starRow } from './dom';
 import { dailyScore, streakText } from './dailyDialog';
 import { newFeats } from './featDialog';
@@ -26,7 +26,7 @@ import { battleReport } from './report';
 import { mustChoose } from './squadDialog';
 import { canBuyUpgrade, openUpgrades } from './upgradeDialog';
 import { tellStory } from './story';
-import { leagueOver } from './leagueDialog';
+import { leagueOver, recordStage } from './leagueDialog';
 import { freshTrek, trekOver } from './trekDialog';
 import { CARD_FACE, FOE_FACE, fieldWidth, prepareBattle, rememberField } from './prepare';
 import { board, joined, onBoard } from '../cloud/board';
@@ -492,7 +492,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
     if (trek && next?.done) recordTrek(trek.level, trek.scenario);
     // Hết chuyến thì mở sẵn một chuyến mới: đi trọn thì ở mức kế, thành vỡ thì ở mức cũ.
     if (trek) setTrek(next && !next.done ? next.trek : freshTrek(trek.level + (won ? 1 : 0), faction, trek.scenario));
-    const passed = league && won ? recordLeague(league.stage.no, costOf(league.squad)) : null;
+    const passed = league && won ? recordStage(league.stage, costOf(league.squad)) : null;
     const story = won && mode === 'story';
     const fresh = story && !save.stars[chapter.id] ? chapter.unlocks : [];
     if (won && hard) recordHard(chapter.id);
@@ -678,7 +678,7 @@ export function battleScreen(root: HTMLElement, faction: Faction, index: number,
   raf = requestAnimationFrame(frame);
   if (daily) announce(`Thử thách ngày ${dayLabel(daily.day)}`, daily.rules.map((r) => `${r.name}: ${r.desc}`).join(' '));
   else if (trek) announce(`Viễn chinh, trận ${trek.route.length}/${TREK_LENGTH}`, `${chapter.name}, ${chapter.place}. ${trek.boost ? `Riêng trận này: ${boostText(trek.boost)}.` : `Thành còn ${battle.cityHp}/${battle.maxCity} độ bền.`}`);
-  else if (league) announce(`Tụ nghĩa, ải ${league.stage.no}`, `${chapter.name}, ${chapter.place}. ${league.stage.rule.name}: ${league.stage.rule.desc}`);
+  else if (league) announce(`Tụ nghĩa${league.stage.week ? ' tuần' : ''}, ải ${league.stage.no}`, `${chapter.name}, ${chapter.place}. ${league.stage.rule.name}: ${league.stage.rule.desc}`);
   else if (endless) announce('Thủ vô tận', `${chapter.place}. Cứ 5 đợt có chủ tướng địch, qua được thì thành được sửa 2 độ bền.`);
   else if (hard) announce('Bản Khó', `${chapter.place}. Máu và sức đánh của địch hơn ${hardExtra(chapter)}.`);
   else tellStory(chapter, 'intro', () => { talking = false; });

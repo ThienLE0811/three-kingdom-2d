@@ -4,7 +4,7 @@
  */
 import { ENEMY_BY_ID } from '../data/enemies';
 import { FACTION_BY_ID, HOUSES, HOUSE_BONDS, HOUSE_UNITS, rosterOf, type Faction, type FactionId } from '../data/factions';
-import { CROSS_BONDS, PRICES, STAGES, STAGE_RULES, TEAM_NAME, TEAM_SLOTS, budgetOf, type StageRule } from '../data/league';
+import { CROSS_BONDS, PRICES, STAGES, STAGE_RULES, TEAM_NAME, TEAM_SLOTS, budgetOf, type StageRow, type StageRule } from '../data/league';
 import { SQUAD_SIZE } from '../data/squad';
 import { ROLE_NAME, type Chapter, type Role } from '../data/types';
 import { UNIT_BY_ID, type Bond } from '../data/units';
@@ -14,6 +14,8 @@ import { Battle } from './battle';
 export interface Stage {
   /** Số thứ tự của ải, từ 1. */
   no: number;
+  /** Thứ Hai của tuần, chỉ có ở ải của Tụ nghĩa tuần. */
+  week?: string;
   /** Trận gốc, đã đổi loại lính theo luật và nhân sức địch. */
   chapter: Chapter;
   rule: StageRule;
@@ -31,14 +33,17 @@ export const LEAGUE_BONDS: Bond[] = [...CROSS_BONDS, ...HOUSE_BONDS];
 /** Ai từng theo hai phe thì chỉ tính cho phe đứng trước, để luật mỗi phe hai người không lách được. */
 export const HOME: Record<string, FactionId> = Object.fromEntries(LEAGUE_HEROES.map((id) => [id, HOUSES.find((f) => rosterOf(f).includes(id))!.id]));
 
-export function stageOf(no: number): Stage {
-  const [id, ruleId, power] = STAGES[no - 1], c = CHAPTERS[id], rule = STAGE_RULES[ruleId], swap = rule.swap ?? {};
+/** Dựng một ải từ dòng số liệu của nó. */
+export function makeStage(no: number, [id, ruleId, power]: StageRow, budget: number): Stage {
+  const c = CHAPTERS[id], rule = STAGE_RULES[ruleId], swap = rule.swap ?? {};
   return {
-    no, rule, budget: budgetOf(no), size: rule.squad ?? SQUAD_SIZE,
+    no, rule, budget, size: rule.squad ?? SQUAD_SIZE,
     chapter: { ...c, hpMul: (c.trekHp ?? c.hpMul) * power, atkMul: c.atkMul * power, waves: c.waves.map((w) => w.map((g) => ({ ...g, type: swap[g.type] ?? g.type }))) },
     bosses: [...new Set(c.waves.flat().map((g) => g.type).filter((t) => ENEMY_BY_ID[t].boss))],
   };
 }
+
+export const stageOf = (no: number): Stage => makeStage(no, STAGES[no - 1], budgetOf(no));
 
 export const costOf = (ids: string[]): number => ids.reduce((n, id) => n + PRICES[id], 0);
 

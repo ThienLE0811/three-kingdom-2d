@@ -503,6 +503,10 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
 .sheet.league { width: min(760px, calc(100vw - 24px)); }
 .stage-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 22px; margin: 16px 0 0; padding: 0; list-style: none; }
 .stage-list li { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.daily-rules + .team-tools { margin-top: 12px; }
+.stage-list.week { grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.week-heroes { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 8px 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: 14px; line-height: 1.15; text-align: center; }
+.week-heroes canvas { display: block; margin: 0 auto 3px; border-radius: 4px; }
 .stage-tier { grid-column: 1 / -1; color: #b9d5cf; }
 .stage-tier strong { color: var(--gold); }
 .stage { min-height: 42px; font: 700 23px/1 var(--display); color: rgb(247 236 202 / 0.45); background: var(--ink); border: 2px solid transparent; border-radius: 3px; cursor: pointer; }
@@ -677,7 +681,8 @@ dialog::backdrop { background: rgb(11 39 48 / 0.62); }
   .trek-levels { display: grid; grid-template-columns: repeat(5, 1fr); }
   .trek-levels span { display: none; }
   .trek-road { gap: 3px; }
-  .stage-list { grid-template-columns: 1fr; }
+  .stage-list:not(.week) { grid-template-columns: 1fr; }
+  .week-heroes { grid-template-columns: repeat(4, 1fr); font-size: 13px; }
   .stage-brief { grid-template-columns: 1fr; }
   .squad-say .squad-info { min-height: 0; height: 4em; }
   .trek-road li { font-size: 18px; min-height: 28px; }

@@ -1,9 +1,10 @@
 /**
- * Bảng xếp hạng chung. Mỗi người một tài liệu `endless/<id>` = { best: { <bản đồ>: <số đợt> }, daily: <thử thách ngày>, league: <Tụ nghĩa> },
+ * Bảng xếp hạng chung. Mỗi người một tài liệu `endless/<id>` = { best: { <bản đồ>: <số đợt> }, daily: <thử thách ngày>, league: <Tụ nghĩa>, weekly: <Tụ nghĩa tuần> },
  * chỉ chính họ (và chủ trang) ghi được. Có tài liệu nghĩa là đã ghi danh.
  */
 import { dailyBeats, joinDaily, readDaily } from '../data/day';
 import { leagueBeats, readLeagueRecord } from '../data/league';
+import { readWeek, readWeekScore, weekScore, weekScoreBeats } from '../data/week';
 import { myLeague, save } from '../save';
 import { isRefused, readFresh, writeQueue, type Session } from './host';
 import type { Player } from './rank';
@@ -47,7 +48,7 @@ export function startBoard(s: Session): void {
   updateBoard({ me: s.me, canWrite: s.canWrite });
   let first = true;
   s.db.collection(COLLECTION).onSnapshot((snap) => {
-    const players = snap.docs.map((d) => ({ id: d.id, best: readScores(d.data()?.best, MAX_BEST), daily: readDaily(d.data()?.daily), league: readLeagueRecord(d.data()?.league) }));
+    const players = snap.docs.map((d) => ({ id: d.id, best: readScores(d.data()?.best, MAX_BEST), daily: readDaily(d.data()?.daily), league: readLeagueRecord(d.data()?.league), weekly: readWeekScore(d.data()?.weekly) }));
     if (snap.metadata.fromCache) return updateBoard({ players, phase: players.length ? 'ready' : board.phase });
     updateBoard({ players, phase: 'ready', slow: false });
     // Kỷ lục lập lúc mất mạng hoặc đóng trang giữa trận: gửi bù khi mở trang.
@@ -62,9 +63,10 @@ async function writeBest(create: boolean): Promise<void> {
   const mine = readScores(save.best, MAX_BEST);
   const theirDaily = readDaily(snap.data()?.daily), myDaily = readDaily(save.daily);
   const theirLeague = readLeagueRecord(snap.data()?.league), ours = myLeague(), further = leagueBeats(ours, theirLeague);
-  if (snap.exists && !beats(mine, theirs) && !dailyBeats(myDaily, theirDaily) && !further) return;
-  const daily = joinDaily(theirDaily, myDaily), league = further ? ours : theirLeague;
-  await session!.db.doc(myPath()).set({ best: mergeScores(theirs, mine), ...(daily && { daily }), ...(league && { league }) });
+  const theirWeek = readWeekScore(snap.data()?.weekly), myWeek = weekScore(readWeek(save.weekly)), fresher = weekScoreBeats(myWeek, theirWeek);
+  if (snap.exists && !beats(mine, theirs) && !dailyBeats(myDaily, theirDaily) && !further && !fresher) return;
+  const daily = joinDaily(theirDaily, myDaily), league = further ? ours : theirLeague, weekly = fresher ? myWeek : theirWeek;
+  await session!.db.doc(myPath()).set({ best: mergeScores(theirs, mine), ...(daily && { daily }), ...(league && { league }), ...(weekly && { weekly }) });
 }
 
 /** Gửi kỷ lục mới nếu đã ghi danh. Hỏng thì thôi: lần sau sẽ gửi bù. */

@@ -5,6 +5,7 @@ import { CROSS_BONDS, LEAGUE_LENGTH } from './league';
 import { SCENARIOS, scenarioMark } from './scenarios';
 import { generalsIn } from './squad';
 import type { Role } from './types';
+import { WEEK_LENGTH, weekScore, type WeekRecord } from './week';
 import { BONDS, UNITS, UNIT_BY_ID } from './units';
 
 /** Mọi thứ đã đạt, giá trị luôn là 1: mã thành tựu, `tuong:<tướng đã dùng>`, `lk:<liên kết đã kích hoạt>`, `vc:<kịch bản viễn chinh đã đi trọn>`. */
@@ -20,6 +21,8 @@ export interface FeatState {
   trek?: number;
   /** Số ải Tụ nghĩa đã qua. */
   league?: number;
+  /** Thành tích Tụ nghĩa của tuần chơi gần nhất. */
+  weekly?: WeekRecord;
   marks?: Marks;
 }
 
@@ -151,6 +154,7 @@ const LEAGUE: Feat[] = [
   { id: 'tunghia5', group: 'tunghia', name: 'Dựng cờ chiêu hiền', desc: 'Qua ải 5 của Tụ nghĩa.', tally: past(5) },
   { id: 'tunghia15', group: 'tunghia', name: 'Nửa đường thiên hạ', desc: 'Qua ải 15 của Tụ nghĩa.', tally: past(15) },
   { id: 'tunghia30', group: 'tunghia', name: 'Bốn bể một lá cờ', desc: `Qua cả ${LEAGUE_LENGTH} ải của Tụ nghĩa.`, tally: past(LEAGUE_LENGTH) },
+  { id: 'tuan5', group: 'tunghia', name: 'Trọn một tuần trăng', desc: `Qua cả ${WEEK_LENGTH} ải của một tuần Tụ nghĩa.`, tally: (s) => reach(weekScore(s.weekly)?.no ?? 0, WEEK_LENGTH) },
   { id: 'lk-cheo', group: 'tunghia', name: 'Thù cũ thành bạn', desc: 'Thắng ải với từng liên kết khác phe của Tụ nghĩa.', tally: collect(CROSS_BONDS.map((b) => ({ key: `lk:${b.id}`, name: b.name }))) },
 ];
 

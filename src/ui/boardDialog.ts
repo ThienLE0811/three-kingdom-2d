@@ -1,10 +1,11 @@
 import { dayLabel, today } from '../data/day';
 import { FACTIONS } from '../data/factions';
+import { weekLabel, weekOf } from '../data/week';
 import { board, joinBoard, joined, leaveBoard, namesOf, onBoard } from '../cloud/board';
-import { ALL_MAPS, DAILY, LEAGUE, rankPlayers, visibleRows } from '../cloud/rank';
+import { ALL_MAPS, DAILY, LEAGUE, WEEKLY, rankPlayers, visibleRows } from '../cloud/rank';
 import { fill, h, openDialog, setText } from './dom';
 
-/** Hạng của người chơi ở một bản đồ, ở thử thách hôm nay hoặc ở Tụ nghĩa, bỏ trống khi chưa có. */
+/** Hạng của người chơi ở một bản đồ, ở thử thách hôm nay hoặc ở một kiểu Tụ nghĩa, bỏ trống khi chưa có. */
 export function myRank(map: string): string {
   const rows = rankPlayers(board.players, map, today());
   const mine = rows.find((r) => r.id === board.me);
@@ -14,7 +15,8 @@ export function myRank(map: string): string {
 export function openBoard(map: string): void {
   const select = h('select', { id: 'board-map', onchange: () => { void draw(); } },
     h('option', { value: DAILY }, `Thử thách hôm nay (${dayLabel(today())})`),
-    h('option', { value: LEAGUE }, 'Tụ nghĩa'),
+    h('option', { value: WEEKLY }, `Tụ nghĩa tuần này (${weekLabel(weekOf(today()))})`),
+    h('option', { value: LEAGUE }, 'Tụ nghĩa, 30 ải'),
     h('option', { value: ALL_MAPS }, 'Vô tận: cộng mọi bản đồ'),
     ...FACTIONS.map((f) => h('optgroup', { label: `Phe ${f.name}` }, ...f.chapters.map((c) => h('option', { value: c.id }, c.place)))));
   select.value = map;
@@ -27,7 +29,7 @@ export function openBoard(map: string): void {
   async function draw(): Promise<void> {
     const mine = ++turn;
     drawMember();
-    how.hidden = select.value !== LEAGUE;
+    how.hidden = select.value !== LEAGUE && select.value !== WEEKLY;
     const rows = visibleRows(rankPlayers(board.players, select.value, today()), board.me);
     setText(note, noteText(rows.length));
     const names = rows.length ? await namesOf(rows.map((r) => r.id)) : {};
@@ -42,7 +44,7 @@ export function openBoard(map: string): void {
     if (board.phase === 'off') return 'Không kết nối được bảng xếp hạng. Hãy đăng nhập claude.ai rồi mở lại trang. Kỷ lục của bạn vẫn lưu trên máy này.';
     if (board.slow) return count ? 'Mạng đang chậm, thứ hạng có thể chưa mới nhất.' : 'Chưa tải được bảng xếp hạng, vẫn đang thử lại.';
     if (board.phase === 'loading') return 'Đang tải bảng xếp hạng…';
-    return count ? '' : select.value === DAILY ? 'Hôm nay chưa ai lên bảng.' : select.value === LEAGUE ? 'Chưa ai qua ải nào.' : 'Chưa ai lên bảng ở đây.';
+    return count ? '' : select.value === DAILY ? 'Hôm nay chưa ai lên bảng.' : select.value === WEEKLY ? 'Tuần này chưa ai qua ải nào.' : select.value === LEAGUE ? 'Chưa ai qua ải nào.' : 'Chưa ai lên bảng ở đây.';
   }
 
   // Chỉ dựng lại khi trạng thái đổi, để nút đang được chọn bằng bàn phím không mất tiêu điểm.
